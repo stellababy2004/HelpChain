@@ -57,6 +57,14 @@ from .case_event import CaseEvent  # noqa: F401
 from .calendar_event import CalendarEvent  # noqa: F401
 from .case_participant import CaseParticipant  # noqa: F401
 from .case_collaborator import CaseCollaborator  # noqa: F401
+from .parent_communication import (  # noqa: F401
+    AnnouncementRecipient,
+    EventRecipient,
+    ParentAccessToken,
+    ParentContact,
+    SchoolAnnouncement,
+    SchoolEvent,
+)
 
 # Split models (not present in `backend.models`)
 from .refresh_token import RefreshToken  # noqa: F401
@@ -118,6 +126,12 @@ __all__ = [
     "CalendarEvent",
     "CaseParticipant",
     "CaseCollaborator",
+    "ParentContact",
+    "ParentAccessToken",
+    "SchoolAnnouncement",
+    "AnnouncementRecipient",
+    "SchoolEvent",
+    "EventRecipient",
     "VolunteerRequestState",
     "VolunteerMatchFeedback",
     "EmailSendEvent",

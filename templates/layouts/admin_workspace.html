@@ -76,6 +76,9 @@
                   <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/team') else '' }}" href="{{ url_for('admin.admin_team') }}" {% if current_path.startswith('/admin/team') %}aria-current="page"{% endif %}>Équipe</a>
                 {% endif %}
                 <a class="hc-admin-shellnav__link {{ 'is-active' if is_home_active else '' }}" href="{{ url_for('admin.admin_home') }}" {% if is_home_active %}aria-current="page"{% endif %}>Accueil</a>
+                {% if admin_role == 'admin' and current_user.structure_id is not none %}
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/parent-communications') else '' }}" href="{{ url_for('parent_communications.admin_index', lang='bg') }}" {% if current_path.startswith('/admin/parent-communications') %}aria-current="page"{% endif %}>Родители / Parents</a>
+                {% endif %}
                 {% if adaptive_global_admin or adaptive_module_enabled('calendar') %}
                   <a class="hc-admin-shellnav__link {{ 'is-active' if is_calendar_active else '' }}" href="{{ url_for('admin.admin_calendar') }}" {% if is_calendar_active %}aria-current="page"{% endif %}>{{ _('Calendrier') }}</a>
                 {% endif %}

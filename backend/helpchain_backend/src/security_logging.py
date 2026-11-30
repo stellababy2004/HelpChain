@@ -39,7 +39,8 @@ def log_security_event(event_type: str, **fields):
         if has_request_context():
             req_ip = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
             req_ip = req_ip or request.remote_addr
-            req_route = request.path
+            # Never persist URL path parameters (e.g. parent magic-link secrets).
+            req_route = request.url_rule.rule if request.url_rule else "<unmatched-route>"
             req_method = request.method
             req_ua = request.headers.get("User-Agent")
 

@@ -1,0 +1,277 @@
+"""Isolated parent portal. It never authenticates an admin, volunteer, or legacy user."""
+from __future__ import annotations
+
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
+from functools import wraps
+
+from flask import Blueprint, abort, current_app, flash, make_response, redirect, render_template, render_template_string, request, session, url_for
+from flask_login import current_user
+from sqlalchemy import update
+
+from backend.extensions import db, limiter
+from backend.models import OrganizationLogo, Structure
+from ..security_logging import log_security_event
+from ..models import (AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
+                      SchoolAnnouncement, SchoolEvent, utc_now)
+from .admin import _current_structure_id, _is_global_admin, admin_required, admin_role_required
+
+parent_bp = Blueprint("parent_portal", __name__, url_prefix="/parents")
+parent_admin_bp = Blueprint("parent_communications", __name__, url_prefix="/admin/parent-communications")
+TOKEN_TTL_HOURS = 24
+
+
+def _hash(raw: str) -> str:
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _as_utc(value):
+    return value.replace(tzinfo=UTC) if value is not None and value.tzinfo is None else value
+
+
+def _parent_id() -> int | None:
+    value = session.get("parent_contact_id")
+    return int(value) if str(value or "").isdigit() else None
+
+
+def _parent_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        parent_id, structure_id = _parent_id(), session.get("parent_structure_id")
+        if not parent_id or not structure_id:
+            return redirect(url_for("parent_portal.parent_start"), code=303)
+        contact = ParentContact.query.filter_by(id=parent_id, structure_id=int(structure_id), is_active=True, deleted_at=None).first()
+        if contact is None:
+            session.pop("parent_contact_id", None)
+            session.pop("parent_structure_id", None)
+            abort(403)
+        return view(contact, *args, **kwargs)
+    return wrapped
+
+
+def _admin_structure_id() -> int:
+    if _is_global_admin() or not getattr(current_user, "structure_id", None):
+        abort(404)
+    return int(_current_structure_id())
+
+
+def _issue_token(contact: ParentContact) -> str:
+    raw = secrets.token_urlsafe(32)
+    now = utc_now()
+    ParentAccessToken.query.filter_by(parent_contact_id=contact.id, used_at=None).update({"used_at": now}, synchronize_session=False)
+    db.session.add(ParentAccessToken(parent_contact_id=contact.id, structure_id=contact.structure_id,
+                                     token_hash=_hash(raw), expires_at=now + timedelta(hours=TOKEN_TTL_HOURS)))
+    return raw
+
+
+def _queue_invitation(contact: ParentContact, raw: str) -> None:
+    # Local/test safety is fail-closed: no external mail is sent unless explicitly enabled.
+    if not current_app.config.get("PARENT_COMMUNICATION_EMAIL_ENABLED", False):
+        return
+    from ..services.notification_jobs import enqueue_email_notification
+    link = url_for("parent_portal.parent_consume", token=raw, _external=True)
+    template = "parent_magic_link_bg" if contact.preferred_locale == "bg" else "parent_magic_link_fr"
+    enqueue_email_notification(recipient=contact.email, subject="HelpChain", template=template,
+                               context={"parent_link": link, "locale": contact.preferred_locale},
+                               purpose="parent_access", structure_id=contact.structure_id)
+
+
+def _parent_locale(default="fr"):
+    selected = request.args.get("lang", "").lower()
+    if selected in ("bg", "fr"):
+        session["parent_ui_locale"] = selected
+    return session.get("parent_ui_locale") if session.get("parent_ui_locale") in ("bg", "fr") else default
+
+
+@parent_bp.get("/")
+def parent_start():
+    if _parent_id() and session.get("parent_structure_id"):
+        return redirect(url_for("parent_portal.parent_home"), code=303)
+    bg = _parent_locale(request.accept_languages.best_match(["bg", "fr"], default="fr")) == "bg"
+    return render_template("parent_portal_start.html", bg=bg,
+        title="Родителски портал" if bg else "Portail parents",
+        subtitle="Сигурна връзка между училището и семейството." if bg else "Un lien sécurisé entre l’école et les familles.")
+
+
+@parent_bp.get("/access/<token>")
+@limiter.limit("10 per minute")
+def parent_consume(token: str):
+    now, digest = utc_now(), _hash(token)
+    row = ParentAccessToken.query.filter_by(token_hash=digest).first()
+    if not row or row.used_at is not None or _as_utc(row.expires_at) <= now:
+        log_security_event("parent_magic_link_rejected", actor_type="anonymous", meta={"reason": "invalid_or_expired"})
+        return render_template("parent_portal_invalid.html", bg=_parent_locale() == "bg",
+            title="Lien invalide ou expiré", subtitle="Accès sécurisé"), 400
+    claimed = db.session.execute(update(ParentAccessToken).where(ParentAccessToken.id == row.id,
+        ParentAccessToken.used_at.is_(None), ParentAccessToken.expires_at > now).values(used_at=now).execution_options(synchronize_session=False)).rowcount == 1
+    if not claimed:
+        db.session.rollback()
+        return render_template("parent_portal_invalid.html", bg=_parent_locale() == "bg",
+            title="Lien invalide ou expiré", subtitle="Accès sécurisé"), 400
+    contact = ParentContact.query.filter_by(id=row.parent_contact_id, structure_id=row.structure_id, is_active=True, deleted_at=None).first()
+    if not contact:
+        db.session.rollback(); abort(403)
+    db.session.commit()
+    session.pop("admin_logged_in", None)
+    session.pop("volunteer_id", None)
+    session["parent_contact_id"] = contact.id
+    session["parent_structure_id"] = contact.structure_id
+    session["parent_authenticated"] = True
+    log_security_event("parent_magic_link_consumed", actor_type="parent", meta={"structure_id": contact.structure_id})
+    return redirect(url_for("parent_portal.parent_home"), code=303)
+
+
+@parent_bp.get("/school-logo.png")
+@_parent_required
+def parent_school_logo(contact):
+    logo = db.session.get(OrganizationLogo, contact.structure_id)
+    if logo is None:
+        abort(404)
+    response = make_response(logo.png_data)
+    response.headers["Content-Type"] = "image/png"
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@parent_bp.get("/home")
+@_parent_required
+def parent_home(contact):
+    announcements = (SchoolAnnouncement.query.join(AnnouncementRecipient).filter(
+        SchoolAnnouncement.structure_id == contact.structure_id, AnnouncementRecipient.parent_contact_id == contact.id).all())
+    events = (SchoolEvent.query.join(EventRecipient).filter(SchoolEvent.structure_id == contact.structure_id,
+        EventRecipient.parent_contact_id == contact.id).all())
+    messages = (db.session.query(SchoolAnnouncement, AnnouncementRecipient)
+        .join(AnnouncementRecipient, AnnouncementRecipient.announcement_id == SchoolAnnouncement.id)
+        .filter(SchoolAnnouncement.structure_id == contact.structure_id,
+                AnnouncementRecipient.parent_contact_id == contact.id)
+        .order_by(SchoolAnnouncement.published_at.desc()).all())
+    event_items = (db.session.query(SchoolEvent, EventRecipient)
+        .join(EventRecipient, EventRecipient.event_id == SchoolEvent.id)
+        .filter(SchoolEvent.structure_id == contact.structure_id,
+                EventRecipient.parent_contact_id == contact.id)
+        .order_by(SchoolEvent.starts_at.asc()).all())
+    unread = sum(1 for _, recipient in messages if recipient.acknowledged_at is None)
+    school = db.session.get(Structure, contact.structure_id)
+    school_logo = db.session.get(OrganizationLogo, contact.structure_id) is not None
+    return render_template("parent_portal_home.html", bg=_parent_locale(contact.preferred_locale) == "bg",
+                           messages=messages, event_items=event_items, unread=unread, events=events,
+                           school_name=school.name if school else "", school_logo=school_logo)
+
+
+@parent_bp.post("/announcements/<int:announcement_id>/ack")
+@_parent_required
+def ack(contact, announcement_id):
+    recipient = AnnouncementRecipient.query.join(SchoolAnnouncement).filter(AnnouncementRecipient.announcement_id == announcement_id,
+        AnnouncementRecipient.parent_contact_id == contact.id, SchoolAnnouncement.structure_id == contact.structure_id).first_or_404()
+    if recipient.acknowledged_at is None:
+        recipient.acknowledged_at = utc_now(); db.session.commit()
+    return redirect(url_for("parent_portal.parent_home"), code=303)
+
+
+@parent_bp.post("/events/<int:event_id>/rsvp")
+@_parent_required
+def rsvp(contact, event_id):
+    response = request.form.get("response")
+    if response not in {"yes", "no"}: abort(400)
+    recipient = EventRecipient.query.join(SchoolEvent).filter(EventRecipient.event_id == event_id,
+        EventRecipient.parent_contact_id == contact.id, SchoolEvent.structure_id == contact.structure_id).first_or_404()
+    recipient.response, recipient.responded_at = response, utc_now(); db.session.commit()
+    return redirect(url_for("parent_portal.parent_home"), code=303)
+
+
+@parent_bp.post("/logout")
+@_parent_required
+def parent_logout(contact):
+    for key in ("parent_contact_id", "parent_structure_id", "parent_authenticated"): session.pop(key, None)
+    return redirect(url_for("parent_portal.parent_start"), code=303)
+
+
+@parent_admin_bp.get("/")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def admin_index():
+    sid = _admin_structure_id()
+    contacts = ParentContact.query.filter_by(structure_id=sid, deleted_at=None).order_by(ParentContact.id.desc()).all()
+    bg = _parent_locale() == "bg"
+    school = db.session.get(Structure, sid)
+    return render_template("parent_portal_admin.html", contacts=contacts, bg=bg,
+        school_name=school.name if school else "",
+        title="Комуникация с родители" if bg else "Communication parents",
+        subtitle="Управление на училищните съобщения и събития." if bg else "Espace de gestion réservé à l’établissement.")
+
+
+@parent_admin_bp.post("/contacts")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("20 per hour")
+def create_contact():
+    sid = _admin_structure_id(); email = (request.form.get("email") or "").strip().lower(); locale = request.form.get("locale") or "fr"
+    if not email or len(email) > 255 or locale not in {"fr", "bg"}: abort(400)
+    contact = ParentContact.query.filter_by(structure_id=sid, email=email).first()
+    if contact is None:
+        contact = ParentContact(structure_id=sid, email=email, preferred_locale=locale); db.session.add(contact)
+    else:
+        contact.is_active, contact.deleted_at, contact.preferred_locale = True, None, locale
+    raw = _issue_token(contact); db.session.commit(); _queue_invitation(contact, raw)
+    log_security_event("parent_contact_invited", actor_type="admin", meta={"structure_id": sid})
+    flash("Invitation créée.", "success")
+    return redirect(url_for("parent_communications.admin_index"), code=303)
+
+
+@parent_admin_bp.post("/contacts/<int:contact_id>/delete")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def delete_contact(contact_id):
+    sid = _admin_structure_id(); contact = ParentContact.query.filter_by(id=contact_id, structure_id=sid, deleted_at=None).first_or_404()
+    contact.is_active, contact.deleted_at, contact.retention_until = False, utc_now(), utc_now() + timedelta(days=30)
+    db.session.commit(); log_security_event("parent_contact_deactivated", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.admin_index"), code=303)
+
+
+def _selected_contacts(sid: int):
+    raw_ids = request.form.getlist("parent_contact_id")
+    ids = [int(value) for value in raw_ids if value.isdigit()]
+    return ParentContact.query.filter(ParentContact.structure_id == sid, ParentContact.id.in_(ids), ParentContact.is_active.is_(True), ParentContact.deleted_at.is_(None)).all()
+
+
+@parent_admin_bp.post("/announcements")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def create_announcement():
+    sid = _admin_structure_id(); title = (request.form.get("title") or "").strip(); body = (request.form.get("body") or "").strip()
+    if not title or not body or len(title) > 200: abort(400)
+    recipients = _selected_contacts(sid)
+    if not recipients: abort(400)
+    announcement = SchoolAnnouncement(structure_id=sid, created_by_admin_id=current_user.id, title=title, body=body)
+    db.session.add(announcement); db.session.flush()
+    for contact in recipients: db.session.add(AnnouncementRecipient(announcement_id=announcement.id, parent_contact_id=contact.id))
+    db.session.commit(); log_security_event("school_announcement_published", actor_type="admin", meta={"structure_id": sid, "recipient_count": len(recipients)})
+    from ..services.parent_email_notifications import notify_parent_contacts
+    school = db.session.get(Structure, sid)
+    notify_parent_contacts(recipients, kind="announcement", school_name=school.name if school else "HelpChain")
+    return redirect(url_for("parent_communications.admin_index"), code=303)
+
+
+@parent_admin_bp.post("/events")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def create_event():
+    sid = _admin_structure_id(); title = (request.form.get("title") or "").strip(); starts_raw = (request.form.get("starts_at") or "").strip()
+    if not title or len(title) > 200: abort(400)
+    try:
+        starts_at = datetime.fromisoformat(starts_raw)
+        starts_at = starts_at.replace(tzinfo=UTC) if starts_at.tzinfo is None else starts_at.astimezone(UTC)
+    except ValueError: abort(400)
+    recipients = _selected_contacts(sid)
+    if not recipients: abort(400)
+    event = SchoolEvent(structure_id=sid, created_by_admin_id=current_user.id, title=title,
+                        description=(request.form.get("description") or "").strip() or None, starts_at=starts_at)
+    db.session.add(event); db.session.flush()
+    for contact in recipients: db.session.add(EventRecipient(event_id=event.id, parent_contact_id=contact.id))
+    db.session.commit(); log_security_event("school_event_published", actor_type="admin", meta={"structure_id": sid, "recipient_count": len(recipients)})
+    from ..services.parent_email_notifications import notify_parent_contacts
+    school = db.session.get(Structure, sid)
+    notify_parent_contacts(recipients, kind="event", school_name=school.name if school else "HelpChain")
+    return redirect(url_for("parent_communications.admin_index"), code=303)
