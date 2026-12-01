@@ -220,7 +220,7 @@ def create_contact():
         contact.is_active, contact.deleted_at, contact.preferred_locale = True, None, locale
     raw = _issue_token(contact); db.session.commit(); _queue_invitation(contact, raw)
     log_security_event("parent_contact_invited", actor_type="admin", meta={"structure_id": sid})
-    flash("Invitation créée.", "success")
+    flash("Поканата е създадена." if _parent_locale() == "bg" else "Invitation créée.", "success")
     return redirect(url_for("parent_communications.admin_index"), code=303)
 
 
