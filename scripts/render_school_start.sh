@@ -23,7 +23,7 @@ if [[ -z "${SECRET_KEY:-}" || "${SECRET_KEY}" == "dev-only-change-me" ]]; then
 fi
 
 if [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" == "true" ]]; then
-  if [[ "${PARENT_COMMUNICATION_EMAIL_ALLOWLIST:-}" != "stiliana.stoyanova@outlook.fr" || "${MAIL_MOCK:-false}" != "False" && "${MAIL_MOCK:-false}" != "false" ]]; then
+  if [[ "${PARENT_COMMUNICATION_EMAIL_ALLOWLIST:-}" != "stiliana.stoanova@outlook.fr" || "${MAIL_MOCK:-false}" != "False" && "${MAIL_MOCK:-false}" != "false" ]]; then
     echo '[SCHOOL] Refusing email-enabled start: restricted test allowlist and real-mail mode required' >&2
     exit 1
   fi
