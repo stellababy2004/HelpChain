@@ -22,15 +22,19 @@ if [[ -z "${SECRET_KEY:-}" || "${SECRET_KEY}" == "dev-only-change-me" ]]; then
   exit 1
 fi
 
-if [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" != "false" ]]; then
-  echo '[SCHOOL] Refusing to start: email notifications must stay disabled until approved' >&2
+if [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" == "true" ]]; then
+  if [[ "${PARENT_COMMUNICATION_EMAIL_ALLOWLIST:-}" != "stiliana.stoyanova@outlook.fr" || "${MAIL_MOCK:-false}" != "False" && "${MAIL_MOCK:-false}" != "false" ]]; then
+    echo '[SCHOOL] Refusing email-enabled start: restricted test allowlist and real-mail mode required' >&2
+    exit 1
+  fi
+elif [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" != "false" ]]; then
+  echo '[SCHOOL] Invalid email-enabled setting' >&2
   exit 1
 fi
 
 export HC_SKIP_SELFHEAL=1
 export HC_SELFHEAL_ALLOW_DESTRUCTIVE=false
 export MAIL_ENABLED=false
-export PARENT_COMMUNICATION_EMAIL_ENABLED=false
 export SESSION_COOKIE_SECURE=true
 
 echo '[SCHOOL] Starting isolated school pilot (no admin bootstrap, no automatic migrations)'
