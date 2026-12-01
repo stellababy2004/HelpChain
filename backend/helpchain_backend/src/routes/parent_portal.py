@@ -255,6 +255,7 @@ def create_announcement():
     from ..services.parent_email_notifications import notify_parent_contacts
     school = db.session.get(Structure, sid)
     notify_parent_contacts(recipients, kind="announcement", school_name=school.name if school else "HelpChain")
+    flash("Съобщението е публикувано." if _parent_locale() == "bg" else "Annonce publiée.", "success")
     return redirect(url_for("parent_communications.admin_index"), code=303)
 
 
@@ -278,4 +279,5 @@ def create_event():
     from ..services.parent_email_notifications import notify_parent_contacts
     school = db.session.get(Structure, sid)
     notify_parent_contacts(recipients, kind="event", school_name=school.name if school else "HelpChain")
+    flash("Събитието е публикувано." if _parent_locale() == "bg" else "Événement publié.", "success")
     return redirect(url_for("parent_communications.admin_index"), code=303)
