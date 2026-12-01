@@ -23,8 +23,18 @@ if [[ -z "${SECRET_KEY:-}" || "${SECRET_KEY}" == "dev-only-change-me" ]]; then
 fi
 
 if [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" == "true" ]]; then
-  if [[ "${PARENT_COMMUNICATION_EMAIL_ALLOWLIST:-}" != "stiliana.stoanova@outlook.fr" || "${MAIL_MOCK:-false}" != "False" && "${MAIL_MOCK:-false}" != "false" ]]; then
-    echo '[SCHOOL] Refusing email-enabled start: restricted test allowlist and real-mail mode required' >&2
+  if [[ "${MAIL_MOCK:-false}" != "False" && "${MAIL_MOCK:-false}" != "false" ]]; then
+    echo '[SCHOOL] Refusing email-enabled start: real-mail mode required' >&2
+    exit 1
+  fi
+  if [[ "${SCHOOL_PARENT_ROLLOUT_ENABLED:-false}" == "true" ]]; then
+    # Rollout requires a nonempty explicit recipient list; never send to all parents.
+    if [[ -z "${PARENT_COMMUNICATION_EMAIL_ALLOWLIST:-}" ]]; then
+      echo '[SCHOOL] Refusing rollout: recipient allowlist required' >&2
+      exit 1
+    fi
+  elif [[ "${PARENT_COMMUNICATION_EMAIL_ALLOWLIST:-}" != "stiliana.stoanova@outlook.fr" ]]; then
+    echo '[SCHOOL] Refusing email-enabled start: test-only allowlist required until rollout is approved' >&2
     exit 1
   fi
 elif [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" != "false" ]]; then
