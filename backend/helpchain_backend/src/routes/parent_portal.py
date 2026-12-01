@@ -75,7 +75,7 @@ def _queue_invitation(contact: ParentContact, raw: str) -> None:
         return
     from ..services.notification_jobs import enqueue_email_notification
     link = url_for("parent_portal.parent_consume", token=raw, _external=True)
-    template = "parent_magic_link_bg" if contact.preferred_locale == "bg" else "parent_magic_link_fr"
+    template = "emails/parent_magic_link_bg.html" if contact.preferred_locale == "bg" else "emails/parent_magic_link_fr.html"
     enqueue_email_notification(recipient=contact.email, subject="HelpChain", template=template,
                                context={"parent_link": link, "locale": contact.preferred_locale},
                                purpose="parent_access", structure_id=contact.structure_id)
