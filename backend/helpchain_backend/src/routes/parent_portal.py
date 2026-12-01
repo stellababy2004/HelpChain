@@ -105,14 +105,18 @@ def parent_consume(token: str):
     row = ParentAccessToken.query.filter_by(token_hash=digest).first()
     if not row or row.used_at is not None or _as_utc(row.expires_at) <= now:
         log_security_event("parent_magic_link_rejected", actor_type="anonymous", meta={"reason": "invalid_or_expired"})
-        return render_template("parent_portal_invalid.html", bg=_parent_locale() == "bg",
-            title="Lien invalide ou expiré", subtitle="Accès sécurisé"), 400
+        bg = _parent_locale() == "bg"
+        return render_template("parent_portal_invalid.html", bg=bg,
+            title="Невалиден или изтекъл линк" if bg else "Lien invalide ou expiré",
+            subtitle="Защитен достъп" if bg else "Accès sécurisé"), 400
     claimed = db.session.execute(update(ParentAccessToken).where(ParentAccessToken.id == row.id,
         ParentAccessToken.used_at.is_(None), ParentAccessToken.expires_at > now).values(used_at=now).execution_options(synchronize_session=False)).rowcount == 1
     if not claimed:
         db.session.rollback()
-        return render_template("parent_portal_invalid.html", bg=_parent_locale() == "bg",
-            title="Lien invalide ou expiré", subtitle="Accès sécurisé"), 400
+        bg = _parent_locale() == "bg"
+        return render_template("parent_portal_invalid.html", bg=bg,
+            title="Невалиден или изтекъл линк" if bg else "Lien invalide ou expiré",
+            subtitle="Защитен достъп" if bg else "Accès sécurisé"), 400
     contact = ParentContact.query.filter_by(id=row.parent_contact_id, structure_id=row.structure_id, is_active=True, deleted_at=None).first()
     if not contact:
         db.session.rollback(); abort(403)
@@ -122,6 +126,7 @@ def parent_consume(token: str):
     session["parent_contact_id"] = contact.id
     session["parent_structure_id"] = contact.structure_id
     session["parent_authenticated"] = True
+    session["parent_ui_locale"] = contact.preferred_locale if contact.preferred_locale in ("bg", "fr") else "fr"
     log_security_event("parent_magic_link_consumed", actor_type="parent", meta={"structure_id": contact.structure_id})
     return redirect(url_for("parent_portal.parent_home"), code=303)
 
