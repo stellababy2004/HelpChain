@@ -69,6 +69,10 @@ def _queue_invitation(contact: ParentContact, raw: str) -> None:
     # Local/test safety is fail-closed: no external mail is sent unless explicitly enabled.
     if not current_app.config.get("PARENT_COMMUNICATION_EMAIL_ENABLED", False):
         return
+    allowed = {e.strip().lower() for e in str(current_app.config.get("PARENT_COMMUNICATION_EMAIL_ALLOWLIST") or "").split(",") if e.strip()}
+    if contact.email.strip().lower() not in allowed:
+        current_app.logger.warning("Parent invitation suppressed: recipient not allowlisted")
+        return
     from ..services.notification_jobs import enqueue_email_notification
     link = url_for("parent_portal.parent_consume", token=raw, _external=True)
     template = "parent_magic_link_bg" if contact.preferred_locale == "bg" else "parent_magic_link_fr"
