@@ -98,6 +98,34 @@ def parent_start():
         subtitle="Сигурна връзка между училището и семейството." if bg else "Un lien sécurisé entre l’école et les familles.")
 
 
+@parent_bp.post("/request-link")
+@limiter.limit("3 per hour")
+def parent_request_link():
+    """Privacy-preserving, rate-limited request for an existing parent's login link."""
+    from flask import jsonify
+    import re
+    # Always return the same message, including for unknown or disabled addresses.
+    bg = _parent_locale() == "bg"
+    message = ("Ако адресът е регистриран и изпращането е разрешено, ще получите нов линк."
+               if bg else "Si cette adresse est enregistrée et autorisée, un nouveau lien vous sera envoyé.")
+    email = str(request.form.get("email") or "").strip().lower()
+    enabled = current_app.config.get("PARENT_COMMUNICATION_SELF_SERVICE_ENABLED", False)
+    allowed = {e.strip().lower() for e in str(current_app.config.get("PARENT_COMMUNICATION_EMAIL_ALLOWLIST") or "").split(",") if e.strip()}
+    if enabled and current_app.config.get("PARENT_COMMUNICATION_EMAIL_ENABLED", False) and email in allowed and len(email) <= 255 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        matches = ParentContact.query.filter_by(email=email, is_active=True, deleted_at=None).limit(2).all()
+        # Do not choose an arbitrary school if an email belongs to multiple schools.
+        contact = matches[0] if len(matches) == 1 else None
+        if contact:
+            # Only one request per address per 15 minutes; do not reveal result.
+            last = (ParentAccessToken.query.filter_by(parent_contact_id=contact.id)
+                    .order_by(ParentAccessToken.id.desc()).first())
+            if not last or _as_utc(last.created_at) <= utc_now() - timedelta(minutes=15):
+                raw = _issue_token(contact)
+                db.session.commit()
+                _queue_invitation(contact, raw)
+    return render_template("parent_portal_request_result.html", bg=bg, message=message), 200
+
+
 @parent_bp.get("/access/<token>")
 @limiter.limit("10 per minute")
 def parent_consume(token: str):

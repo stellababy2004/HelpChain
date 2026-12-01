@@ -39,6 +39,30 @@ def test_parent_object_and_tenant_isolation(client, session):
     assert client.get("/admin/").status_code in {302, 303}
 
 
+def test_parent_self_service_disabled_by_default(client, session):
+    _, _, _, parent, _, _ = _seed(session)
+    response = client.post("/parents/request-link", data={"email": parent.email})
+    assert response.status_code == 200
+    assert ParentAccessToken.query.filter_by(parent_contact_id=parent.id).count() == 0
+    assert client.get("/parents/").status_code == 200
+
+
+def test_parent_self_service_unknown_and_duplicate_email(client, session, app, monkeypatch):
+    one, two, _, p1, _, p3 = _seed(session)
+    app.config["PARENT_COMMUNICATION_SELF_SERVICE_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ALLOWLIST"] = p1.email
+    sent = []
+    monkeypatch.setattr("backend.helpchain_backend.src.routes.parent_portal._queue_invitation",
+                        lambda contact, raw: sent.append(contact.id))
+    assert client.post("/parents/request-link", data={"email": "unknown@test.local"}).status_code == 200
+    assert sent == []
+    p3.email = p1.email
+    session.commit()
+    assert client.post("/parents/request-link", data={"email": p1.email}).status_code == 200
+    assert sent == []
+
+
 def test_magic_link_expiry_and_replay(client, session):
     one, _, _, p1, _, _ = _seed(session)
     raw = "synthetic-token"
