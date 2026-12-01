@@ -98,6 +98,14 @@ def parent_start():
         subtitle="Сигурна връзка между училището и семейството." if bg else "Un lien sécurisé entre l’école et les familles.")
 
 
+@parent_bp.get("/request-link/result")
+def parent_request_result():
+    bg = _parent_locale(request.accept_languages.best_match(["bg", "fr"], default="fr")) == "bg"
+    message = ("Ако адресът е регистриран и изпращането е разрешено, ще получите нов линк."
+               if bg else "Si cette adresse est enregistrée et autorisée, un nouveau lien vous sera envoyé.")
+    return render_template("parent_portal_request_result.html", bg=bg, message=message)
+
+
 @parent_bp.post("/request-link")
 @limiter.limit("3 per hour")
 def parent_request_link():

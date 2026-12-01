@@ -1,1 +1,29 @@
-<!doctype html><html lang="{{ 'bg' if bg else 'fr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HelpChain</title></head><body style="font:18px Arial,sans-serif;max-width:640px;margin:12vh auto;padding:24px"><h1>{{ 'Проверете имейла си' if bg else 'Vérifiez votre messagerie' }}</h1><p>{{ message }}</p><a href="{{ url_for('parent_portal.parent_start') }}">{{ 'Към портала' if bg else 'Retour au portail' }}</a></body></html>
+<!doctype html>
+<html lang="{{ 'bg' if bg else 'fr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Проверете имейла си' if bg else 'Vérifiez votre messagerie' }} | HelpChain</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/inter.css') }}">
+<style>
+:root{--ink:#142c49;--muted:#60748e;--line:#cddced;--blue:#2456b8;--bg:#f2f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,Arial,sans-serif;line-height:1.55}
+.top{background:white;border-bottom:1px solid var(--line);padding:16px max(22px,calc((100vw - 1300px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.7px;color:#10294d;display:flex;align-items:center;gap:10px}.brand img{width:37px;height:37px;object-fit:contain}
+.top small{color:var(--muted);font-weight:600}.top-right{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.lang-switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lang-switch a{font-size:13px;font-weight:750;color:#28518a;border:1px solid #c9d8e9;border-radius:20px;padding:5px 11px;text-decoration:none;background:#fff}.lang-switch a[aria-current="true"]{background:#2456b8;color:#fff;border-color:#2456b8}
+.hero{background:linear-gradient(105deg,#e7f2ff,#f8fbff 65%,#dcecff);border-bottom:1px solid var(--line);padding:18px max(22px,calc((100vw - 1300px)/2))}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#627c99;font-weight:800}.hero h1{font-size:29px;margin:2px 0;color:#102747}.hero p{margin:0;color:#536c89}
+.auth-shell{max-width:680px;margin:36px auto 70px;padding:0 20px}.panel{background:#fff;border:1px solid var(--line);border-left:4px solid #2d66c4;border-radius:20px;box-shadow:0 8px 26px #173a6510;padding:30px 32px}
+.auth-icon{width:62px;height:62px;border-radius:18px;background:#eaf3ff;color:var(--blue);display:grid;place-items:center;font-size:30px;margin-bottom:18px}
+h2{font-size:25px;margin:0 0 12px}.intro{color:#536c89;margin:0 0 18px}.auth-note{border:1px solid #cddced;background:#f0f6ff;padding:14px 18px;border-radius:12px;margin:20px 0;color:#244365}
+.action{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700}.action:hover{background:#1b469b}
+.footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:#71849a;font-size:12px}
+@media(max-width:700px){.top{padding:12px 18px}.top small{display:none}.auth-shell{margin:20px auto}.panel{padding:22px}.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><img src="{{ url_for('static',filename='img/helpchain-logo-circular-cropped.png') }}" alt="">HelpChain</div><div class="top-right"><small>{{ 'Сигурно пространство за родители' if bg else 'Espace parents sécurisé' }}</small><nav class="lang-switch" aria-label="Language / Език"><a href="{{ url_for('parent_portal.parent_request_result',lang='bg') }}" lang="bg" aria-current="{{ 'true' if bg else 'false' }}">Български</a><a href="{{ url_for('parent_portal.parent_request_result',lang='fr') }}" lang="fr" aria-current="{{ 'false' if bg else 'true' }}">Français</a></nav></div></header>
+<section class="hero"><div class="eyebrow">HELPCHAIN · {{ 'РОДИТЕЛСКИ ПОРТАЛ' if bg else 'PORTAIL PARENTS' }}</div><h1>{{ 'Защитен достъп' if bg else 'Accès sécurisé' }}</h1><p>{{ 'Комуникация между училището и семейството' if bg else 'Communication entre l’école et les familles' }}</p></section>
+<main class="auth-shell"><article class="panel"><div class="auth-icon" aria-hidden="true">✉</div><h2>{{ 'Проверете имейла си' if bg else 'Vérifiez votre messagerie' }}</h2><p class="intro">{{ message }}</p><div class="auth-note">{{ 'Проверете и папката „Спам“. Линкът е личен, еднократен и валиден 24 часа.' if bg else 'Vérifiez également vos courriers indésirables. Le lien est personnel, à usage unique et valable 24 heures.' }}</div><a class="action" href="{{ url_for('parent_portal.parent_start',lang='bg' if bg else 'fr') }}">{{ 'Към портала' if bg else 'Retour au portail' }}</a></article></main>
+<footer class="footer">© 2026 HelpChain — {{ 'Платформа за оперативна координация' if bg else 'Plateforme de coordination opérationnelle' }}</footer>
+</body></html>
