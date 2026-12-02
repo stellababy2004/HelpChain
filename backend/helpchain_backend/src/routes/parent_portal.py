@@ -14,7 +14,7 @@ from backend.extensions import db, limiter
 from backend.models import OrganizationLogo, Structure
 from ..security_logging import log_security_event
 from ..models import (AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
-                      SchoolAnnouncement, SchoolEvent, utc_now)
+                      SchoolAnnouncement, SchoolEvent, SchoolClass, SchoolLesson, SchoolClassParentMembership, utc_now)
 from .admin import _current_structure_id, _is_global_admin, admin_required, admin_role_required
 
 parent_bp = Blueprint("parent_portal", __name__, url_prefix="/parents")
@@ -51,9 +51,12 @@ def _parent_required(view):
 
 
 def _admin_structure_id() -> int:
-    if _is_global_admin() or not getattr(current_user, "structure_id", None):
+    # Resolve scope from the verified admin actor, never ambient tenant fallback.
+    from ..admin_actor import resolve_current_admin_actor
+    actor = resolve_current_admin_actor()
+    if not actor.is_authenticated or actor.is_platform_global or not actor.structure_id:
         abort(404)
-    return int(_current_structure_id())
+    return int(actor.structure_id)
 
 
 def _issue_token(contact: ParentContact) -> str:
@@ -205,6 +208,24 @@ def parent_home(contact):
                            school_name=school.name if school else "", school_logo=school_logo)
 
 
+@parent_bp.get("/lessons")
+@_parent_required
+def parent_lessons(contact):
+    lessons = (SchoolLesson.query
+        .join(SchoolClassParentMembership,
+              SchoolClassParentMembership.class_id == SchoolLesson.class_id)
+        .join(SchoolClass, SchoolClass.id == SchoolLesson.class_id)
+        .filter(SchoolLesson.structure_id == contact.structure_id,
+                SchoolClass.structure_id == contact.structure_id,
+                SchoolClassParentMembership.structure_id == contact.structure_id,
+                SchoolClassParentMembership.parent_contact_id == contact.id,
+                SchoolLesson.published_at.isnot(None))
+        .order_by(SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc())
+        .limit(100).all())
+    return render_template("school_lessons_parent.html", lessons=lessons,
+                           bg=_parent_locale(contact.preferred_locale) == "bg")
+
+
 @parent_bp.post("/announcements/<int:announcement_id>/ack")
 @_parent_required
 def ack(contact, announcement_id):
@@ -322,3 +343,88 @@ def create_event():
     notify_parent_contacts(recipients, kind="event", school_name=school.name if school else "HelpChain")
     flash("Събитието е публикувано." if _parent_locale() == "bg" else "Événement publié.", "success")
     return redirect(url_for("parent_communications.admin_index"), code=303)
+
+
+@parent_admin_bp.get("/lessons")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_lessons_index():
+    sid = _admin_structure_id()
+    classes = SchoolClass.query.filter_by(structure_id=sid).order_by(SchoolClass.name).all()
+    lessons = SchoolLesson.query.filter_by(structure_id=sid).order_by(SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc()).limit(100).all()
+    bg = _parent_locale() == "bg"
+    parents = ParentContact.query.filter_by(structure_id=sid, is_active=True, deleted_at=None).order_by(ParentContact.email).all()
+    return render_template("school_lessons_admin.html", classes=classes, lessons=lessons, parents=parents, bg=bg)
+
+
+@parent_admin_bp.post("/lessons/classes")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_class_create():
+    sid = _admin_structure_id()
+    name = (request.form.get("name") or "").strip()
+    if not name or len(name) > 120:
+        abort(400)
+    if SchoolClass.query.filter_by(structure_id=sid, name=name).first():
+        abort(409)
+    db.session.add(SchoolClass(structure_id=sid, name=name))
+    db.session.commit()
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/create")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_lesson_create():
+    sid = _admin_structure_id()
+    title = (request.form.get("title") or "").strip()
+    subject = (request.form.get("subject") or "").strip()
+    class_id = request.form.get("class_id", type=int)
+    if not title or not subject or len(title) > 200 or len(subject) > 120 or not class_id:
+        abort(400)
+    school_class = SchoolClass.query.filter_by(id=class_id, structure_id=sid).first_or_404()
+    try:
+        lesson_date = datetime.strptime(request.form.get("lesson_date", ""), "%Y-%m-%d").date()
+    except ValueError:
+        abort(400)
+    summary = (request.form.get("summary") or "").strip()
+    homework = (request.form.get("homework") or "").strip()
+    if len(summary) > 10000 or len(homework) > 10000:
+        abort(400)
+    lesson = SchoolLesson(structure_id=sid, class_id=school_class.id,
+        created_by_admin_id=current_user.id, subject=subject, title=title,
+        summary=summary or None, homework=homework or None, lesson_date=lesson_date)
+    db.session.add(lesson)
+    db.session.commit()
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+@parent_admin_bp.post("/lessons/memberships")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_membership_add():
+    sid = _admin_structure_id()
+    class_id = request.form.get("class_id", type=int)
+    parent_id = request.form.get("parent_contact_id", type=int)
+    if not class_id or not parent_id:
+        abort(400)
+    school_class = SchoolClass.query.filter_by(id=class_id, structure_id=sid).first_or_404()
+    parent = ParentContact.query.filter_by(id=parent_id, structure_id=sid, is_active=True, deleted_at=None).first_or_404()
+    existing = SchoolClassParentMembership.query.filter_by(structure_id=sid, class_id=school_class.id, parent_contact_id=parent.id).first()
+    if not existing:
+        db.session.add(SchoolClassParentMembership(structure_id=sid, class_id=school_class.id, parent_contact_id=parent.id))
+        db.session.commit()
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/<int:lesson_id>/publish")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_lesson_publish(lesson_id):
+    sid = _admin_structure_id()
+    lesson = SchoolLesson.query.filter_by(id=lesson_id, structure_id=sid).first_or_404()
+    SchoolClass.query.filter_by(id=lesson.class_id, structure_id=sid).first_or_404()
+    if lesson.published_at is None:
+        lesson.published_at = utc_now()
+        db.session.commit()
+        log_security_event("school_lesson_published", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
