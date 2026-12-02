@@ -699,6 +699,7 @@ def create_app(config_object=None) -> Flask:
     # Parent school mail stays disabled until explicitly enabled with a public
     # HTTPS portal URL and a recipient allowlist. No production defaults.
     app.config['PARENT_COMMUNICATION_EMAIL_ENABLED'] = _env_bool('PARENT_COMMUNICATION_EMAIL_ENABLED', False)
+    app.config['PARENT_COMMUNICATION_SELF_SERVICE_ENABLED'] = _env_bool('PARENT_COMMUNICATION_SELF_SERVICE_ENABLED', False)
     app.config['PARENT_COMMUNICATION_PUBLIC_URL'] = _env_str('PARENT_COMMUNICATION_PUBLIC_URL')
     app.config['PARENT_COMMUNICATION_EMAIL_ALLOWLIST'] = _env_str('PARENT_COMMUNICATION_EMAIL_ALLOWLIST')
 
