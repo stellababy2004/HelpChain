@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}{{ _('Réseaux & fédérations | HelpChain') }}{% endblock %}
+{% block title %}{{ 'Logiciel de coordination entre organisations | HelpChain' if (get_locale()|string)[:2] == 'fr' else _('Réseaux & fédérations | HelpChain') }}{% endblock %}
 {% block meta_description %}{{ _('Plateforme de coordination opérationnelle pour les réseaux associatifs, fédérations, collectivités et organisations partenaires.') }}{% endblock %}
-{% block og_title %}{{ _('Réseaux & fédérations | HelpChain') }}{% endblock %}
+{% block og_title %}{{ 'Logiciel de coordination entre organisations | HelpChain' if (get_locale()|string)[:2] == 'fr' else _('Réseaux & fédérations | HelpChain') }}{% endblock %}
 {% block body_class %}hc-page-structures{% endblock %}
 {% block head %}
   {{ super() }}
@@ -330,9 +330,9 @@
   <section class="hc-hero">
     <div class="hc-container">
       <p class="hc-hero__eyebrow">{{ _('POUR LES RÉSEAUX ASSOCIATIFS, FÉDÉRATIONS ET ACTEURS TERRITORIAUX') }}</p>
-      <h1>{{ _('Coordonnez plusieurs organisations dans un seul suivi partagé.') }}</h1>
+      <h1>{{ 'Logiciel de coordination entre organisations' if (get_locale()|string)[:2] == 'fr' else _('Coordonnez plusieurs organisations dans un seul suivi partagé.') }}</h1>
       <p class="hc-hero__intro">
-        {{ _('HelpChain permet aux réseaux d’associations, fédérations et coordinations territoriales de suivre les demandes, répartir les responsabilités et assurer la continuité des actions entre structures indépendantes.') }}
+        {{ 'HelpChain aide les organisations à transmettre des demandes à leurs partenaires et à suivre leur prise en charge.' if (get_locale()|string)[:2] == 'fr' else _('HelpChain permet aux réseaux d’associations, fédérations et coordinations territoriales de suivre les demandes, répartir les responsabilités et assurer la continuité des actions entre structures indépendantes.') }}
       </p>
 
       <div class="hc-dossier-note">
