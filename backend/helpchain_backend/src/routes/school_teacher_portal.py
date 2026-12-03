@@ -2,7 +2,7 @@
 from functools import wraps
 from datetime import datetime, timezone
 
-from flask import Blueprint, abort, redirect, render_template_string, request, session, url_for
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from backend.extensions import db
 from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
 from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson
@@ -29,7 +29,7 @@ def teacher_required(view):
 
 @teacher_bp.get("/")
 def teacher_start():
-    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Учителски портал · HelpChain</title><main style="max-width:680px;margin:4rem auto;font:1rem system-ui;padding:1rem"><h1>Учителски портал</h1><p>Достъпът е само с персонална покана от училището. Изпращането на покани още не е активирано.</p></main></html>""")
+    return render_template("school_teacher_portal.html", page="start")
 
 
 @teacher_bp.get("/access/<token>")
@@ -55,7 +55,7 @@ def teacher_home(teacher):
     classes = SchoolClass.query.filter(
         SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
     ).order_by(SchoolClass.name).all() if ids else []
-    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Моите класове</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><h1>Моите класове</h1><p>Учител: {{ teacher.display_name }}</p><ul>{% for c in classes %}<li><a href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id) }}">{{ c.name }}</a></li>{% else %}<li>Няма разрешени класове.</li>{% endfor %}</ul><form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Изход</button></form></main></html>""", teacher=teacher, classes=classes)
+    return render_template("school_teacher_portal.html", page="home", teacher=teacher, classes=classes)
 
 
 @teacher_bp.get("/classes/<int:class_id>")
@@ -71,7 +71,7 @@ def teacher_class(teacher, class_id):
     lessons = SchoolLesson.query.filter_by(
         class_id=class_id, structure_id=teacher.structure_id
     ).order_by(SchoolLesson.lesson_date.desc()).all()
-    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроци · {{ school_class.name }}</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><h2>Нов урок (чернова)</h2><form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p><label>Заглавие <input name="title" maxlength="200" required></label></p><p><label>Предмет <input name="subject" maxlength="120" required></label></p><p><label>Дата <input name="lesson_date" type="date" required></label></p><p><label>Описание <textarea name="summary" maxlength="10000"></textarea></label></p><p><label>Домашна работа <textarea name="homework" maxlength="10000"></textarea></label></p><button>Запази чернова</button></form><h2>Уроци</h2><ul>{% for lesson in lessons %}<li>{{ lesson.lesson_date }} · {{ lesson.subject }} — {{ lesson.title }} ({{ 'Публикуван' if lesson.published_at else 'Чернова' }}){% if not lesson.published_at and lesson.created_by_teacher_id == teacher.id %}<form method="post" action="{{ url_for('school_teacher_portal.teacher_publish_lesson', class_id=school_class.id, lesson_id=lesson.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Публикувай</button></form>{% endif %}</li>{% else %}<li>Няма уроци.</li>{% endfor %}</ul></main></html>""", school_class=school_class, lessons=lessons, teacher=teacher)
+    return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher)
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/publish")
