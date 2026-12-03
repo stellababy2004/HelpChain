@@ -15,6 +15,7 @@ from backend.models import OrganizationLogo, Structure
 from ..security_logging import log_security_event
 from ..models import (AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
                       SchoolAnnouncement, SchoolEvent, SchoolClass, SchoolLesson, SchoolClassParentMembership, utc_now)
+from ..models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
 from .admin import _current_structure_id, _is_global_admin, admin_required, admin_role_required
 
 parent_bp = Blueprint("parent_portal", __name__, url_prefix="/parents")
@@ -359,7 +360,63 @@ def school_lessons_index():
     class_names = {c.id: c.name for c in classes}
     linked_parents = [(class_names[m.class_id], parent_emails[m.parent_contact_id])
                       for m in memberships if m.class_id in class_names and m.parent_contact_id in parent_emails]
-    return render_template("school_lessons_admin.html", classes=classes, lessons=lessons, parents=parents, bg=bg, linked_parents=linked_parents)
+    teachers = SchoolTeacher.query.filter_by(structure_id=sid).order_by(SchoolTeacher.display_name).all()
+    grants = SchoolTeacherClassGrant.query.filter_by(structure_id=sid).all()
+    teacher_names = {teacher.id: teacher.display_name for teacher in teachers}
+    linked_teachers = [(grant.id, teacher_names[grant.teacher_id], class_names[grant.class_id])
+                       for grant in grants if grant.teacher_id in teacher_names and grant.class_id in class_names]
+    return render_template("school_lessons_admin.html", classes=classes, lessons=lessons, parents=parents,
+                           bg=bg, linked_parents=linked_parents, teachers=teachers, linked_teachers=linked_teachers)
+
+
+@parent_admin_bp.post("/lessons/teachers")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_teacher_create():
+    sid = _admin_structure_id()
+    email = (request.form.get("email") or "").strip().lower()
+    name = (request.form.get("display_name") or "").strip()
+    if not name or len(name) > 160 or not email or len(email) > 254 or "@" not in email:
+        abort(400)
+    if SchoolTeacher.query.filter_by(structure_id=sid, email=email).first():
+        abort(409)
+    # Provisioning does not authenticate or activate a teacher.
+    db.session.add(SchoolTeacher(structure_id=sid, email=email, display_name=name, is_active=False))
+    db.session.commit()
+    log_security_event("school_teacher_created_inactive", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/teachers/grants")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_teacher_grant():
+    sid = _admin_structure_id()
+    teacher_id = request.form.get("teacher_id", type=int)
+    class_id = request.form.get("class_id", type=int)
+    if not teacher_id or not class_id:
+        abort(400)
+    teacher = SchoolTeacher.query.filter_by(id=teacher_id, structure_id=sid).first_or_404()
+    school_class = SchoolClass.query.filter_by(id=class_id, structure_id=sid).first_or_404()
+    if not SchoolTeacherClassGrant.query.filter_by(structure_id=sid, teacher_id=teacher.id, class_id=school_class.id).first():
+        db.session.add(SchoolTeacherClassGrant(structure_id=sid, teacher_id=teacher.id, class_id=school_class.id))
+        db.session.commit()
+        log_security_event("school_teacher_class_granted", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/teachers/grants/<int:grant_id>/revoke")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_teacher_revoke(grant_id):
+    sid = _admin_structure_id()
+    grant = SchoolTeacherClassGrant.query.filter_by(id=grant_id, structure_id=sid).first_or_404()
+    SchoolTeacher.query.filter_by(id=grant.teacher_id, structure_id=sid).first_or_404()
+    SchoolClass.query.filter_by(id=grant.class_id, structure_id=sid).first_or_404()
+    db.session.delete(grant)
+    db.session.commit()
+    log_security_event("school_teacher_class_revoked", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
 
 @parent_admin_bp.post("/lessons/classes")
