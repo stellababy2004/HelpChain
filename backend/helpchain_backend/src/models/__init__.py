@@ -68,6 +68,7 @@ from .parent_communication import (  # noqa: F401
 
 from .school_lessons import SchoolClass, SchoolLesson, SchoolLessonResource  # noqa: F401
 from .school_class_membership import SchoolClassParentMembership  # noqa: F401
+from .school_teacher import SchoolTeacher, SchoolTeacherClassGrant  # noqa: F401
 
 # Split models (not present in `backend.models`)
 from .refresh_token import RefreshToken  # noqa: F401
