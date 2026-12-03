@@ -6679,9 +6679,13 @@ def service_worker():
 
 @main_bp.get("/robots.txt")
 def robots_txt():
+    if os.getenv("SCHOOL_PILOT_MODE", "").lower() == "true":
+        return send_from_directory(current_app.static_folder, "school-robots.txt")
     return send_from_directory(current_app.static_folder, "robots.txt")
 
 
 @main_bp.get("/sitemap.xml")
 def sitemap_xml():
+    if os.getenv("SCHOOL_PILOT_MODE", "").lower() == "true":
+        return send_from_directory(current_app.static_folder, "school-sitemap.xml")
     return send_from_directory(current_app.static_folder, "sitemap.xml")
