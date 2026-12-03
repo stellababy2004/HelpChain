@@ -1,9 +1,6 @@
-"""Isolated teacher portal: authenticated read-only class view.
-
-Token delivery and activation are intentionally disabled until reviewed.
-"""
+"""School-scoped teacher portal; invitation delivery remains disabled."""
 from functools import wraps
-from datetime import datetime
+from datetime import datetime, timezone
 
 from flask import Blueprint, abort, redirect, render_template_string, request, session, url_for
 from backend.extensions import db
@@ -74,7 +71,24 @@ def teacher_class(teacher, class_id):
     lessons = SchoolLesson.query.filter_by(
         class_id=class_id, structure_id=teacher.structure_id
     ).order_by(SchoolLesson.lesson_date.desc()).all()
-    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроци · {{ school_class.name }}</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><h2>Нов урок (чернова)</h2><form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p><label>Заглавие <input name="title" maxlength="200" required></label></p><p><label>Предмет <input name="subject" maxlength="120" required></label></p><p><label>Дата <input name="lesson_date" type="date" required></label></p><p><label>Описание <textarea name="summary" maxlength="10000"></textarea></label></p><p><label>Домашна работа <textarea name="homework" maxlength="10000"></textarea></label></p><button>Запази чернова</button></form><h2>Уроци</h2><ul>{% for lesson in lessons %}<li>{{ lesson.lesson_date }} · {{ lesson.subject }} — {{ lesson.title }} ({{ 'Публикуван' if lesson.published_at else 'Чернова' }})</li>{% else %}<li>Няма уроци.</li>{% endfor %}</ul></main></html>""", school_class=school_class, lessons=lessons)
+    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроци · {{ school_class.name }}</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><h2>Нов урок (чернова)</h2><form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p><label>Заглавие <input name="title" maxlength="200" required></label></p><p><label>Предмет <input name="subject" maxlength="120" required></label></p><p><label>Дата <input name="lesson_date" type="date" required></label></p><p><label>Описание <textarea name="summary" maxlength="10000"></textarea></label></p><p><label>Домашна работа <textarea name="homework" maxlength="10000"></textarea></label></p><button>Запази чернова</button></form><h2>Уроци</h2><ul>{% for lesson in lessons %}<li>{{ lesson.lesson_date }} · {{ lesson.subject }} — {{ lesson.title }} ({{ 'Публикуван' if lesson.published_at else 'Чернова' }}){% if not lesson.published_at and lesson.created_by_teacher_id == teacher.id %}<form method="post" action="{{ url_for('school_teacher_portal.teacher_publish_lesson', class_id=school_class.id, lesson_id=lesson.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Публикувай</button></form>{% endif %}</li>{% else %}<li>Няма уроци.</li>{% endfor %}</ul></main></html>""", school_class=school_class, lessons=lessons, teacher=teacher)
+
+
+@teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/publish")
+@teacher_required
+def teacher_publish_lesson(teacher, class_id, lesson_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    lesson = SchoolLesson.query.filter_by(
+        id=lesson_id, structure_id=teacher.structure_id,
+        class_id=class_id, created_by_teacher_id=teacher.id
+    ).first_or_404()
+    if lesson.published_at is None:
+        lesson.published_at = datetime.now(timezone.utc)
+        db.session.commit()
+    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
 
 
 @teacher_bp.post("/logout")
