@@ -607,9 +607,15 @@ def parent_download_lesson_file(contact, file_id):
                 SchoolClassParentMembership.parent_contact_id == contact.id,
                 SchoolLesson.published_at.isnot(None)).first_or_404())
     try:
-        response = redirect(signed_download_url(key=item.object_key), code=303)
+        response = redirect(signed_download_url(structure_id=contact.structure_id,
+                                                lesson_id=lesson.id,
+                                                key=item.object_key), code=303)
         response.headers["Cache-Control"] = "private, no-store"
         response.headers["Referrer-Policy"] = "no-referrer"
+        log_security_event("school_private_file_download_link_issued", actor_type="parent",
+                           actor_id=contact.id,
+                           meta={"structure_id": contact.structure_id,
+                                 "lesson_id": lesson.id, "file_id": item.id})
         return response
     except SchoolStorageUnavailable:
         abort(503)
