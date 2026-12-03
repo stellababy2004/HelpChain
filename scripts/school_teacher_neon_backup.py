@@ -42,7 +42,7 @@ def main():
     name = "school-neon-before-teachers-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ".dump"
     target = BACKUP_DIR / name
     # Password passes only through stdin, not command line, logs or backup filename.
-    cmd = ["docker", "run", "--rm", "-i", "postgres:16-alpine",
+    cmd = ["docker", "run", "--rm", "-i", "postgres:18-alpine",
            "sh", "-c",
            'IFS= read -r PGPASSWORD; export PGPASSWORD; exec pg_dump --host="$1" --port=5432 --username=neondb_owner --dbname=neondb --sslmode=require --format=custom --no-owner --no-acl', "sh", HOST]
     # pg_dump uses PGSSLMODE rather than a --sslmode CLI option.
@@ -61,7 +61,7 @@ def main():
             target.unlink(missing_ok=True)
             return 2
         with target.open("rb") as dump:
-            check = subprocess.run(["docker", "run", "--rm", "-i", "postgres:16-alpine",
+            check = subprocess.run(["docker", "run", "--rm", "-i", "postgres:18-alpine",
                                     "pg_restore", "--list"], stdin=dump, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, timeout=90, check=False)
         if check.returncode or b"alembic_version" not in check.stdout or b"school_lessons" not in check.stdout:
