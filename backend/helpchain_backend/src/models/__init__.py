@@ -141,3 +141,4 @@ __all__ = [
     "EmailSendEvent",
     "GuardrailCounter",
 ]
+from .school_private_file import SchoolPrivateLessonFile  # noqa: F401

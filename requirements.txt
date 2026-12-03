@@ -37,3 +37,4 @@ requests==2.33.0
 beautifulsoup4==4.12.2
 pytest-flask
 reportlab==4.5.1
+boto3>=1.35,<2
