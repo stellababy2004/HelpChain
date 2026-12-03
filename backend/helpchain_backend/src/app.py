@@ -1054,6 +1054,8 @@ def create_app(config_object=None) -> Flask:
         from .routes.parent_portal import parent_admin_bp, parent_bp
         app.register_blueprint(parent_bp)
         app.register_blueprint(parent_admin_bp)
+        from .routes.school_teacher_portal import teacher_bp
+        app.register_blueprint(teacher_bp)
     except Exception as e:
         app.logger.info("parent communication blueprints not loaded: %s", e)
 

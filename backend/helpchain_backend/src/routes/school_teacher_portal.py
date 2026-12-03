@@ -1,0 +1,83 @@
+"""Isolated teacher portal: authenticated read-only class view.
+
+Token delivery and activation are intentionally disabled until reviewed.
+"""
+from functools import wraps
+
+from flask import Blueprint, abort, redirect, render_template_string, request, session, url_for
+from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
+from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson
+from backend.helpchain_backend.src.services.school_teacher_auth import consume_teacher_token
+from backend.helpchain_backend.src.services.school_teacher_access import teacher_can_access_class
+
+teacher_bp = Blueprint("school_teacher_portal", __name__, url_prefix="/teachers")
+
+
+def teacher_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        tid, sid = session.get("school_teacher_id"), session.get("school_teacher_structure_id")
+        if type(tid) is not int or type(sid) is not int:
+            return redirect(url_for("school_teacher_portal.teacher_start"), code=303)
+        teacher = SchoolTeacher.query.filter_by(id=tid, structure_id=sid, is_active=True).first()
+        if teacher is None:
+            session.pop("school_teacher_id", None)
+            session.pop("school_teacher_structure_id", None)
+            abort(403)
+        return view(teacher, *args, **kwargs)
+    return wrapped
+
+
+@teacher_bp.get("/")
+def teacher_start():
+    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Учителски портал · HelpChain</title><main style="max-width:680px;margin:4rem auto;font:1rem system-ui;padding:1rem"><h1>Учителски портал</h1><p>Достъпът е само с персонална покана от училището. Изпращането на покани още не е активирано.</p></main></html>""")
+
+
+@teacher_bp.get("/access/<token>")
+def teacher_consume(token):
+    teacher = consume_teacher_token(token)
+    if teacher is None:
+        abort(403)
+    session.clear()
+    session["school_teacher_id"] = teacher.id
+    session["school_teacher_structure_id"] = teacher.structure_id
+    session.permanent = False
+    return redirect(url_for("school_teacher_portal.teacher_home"), code=303)
+
+
+@teacher_bp.get("/home")
+@teacher_required
+def teacher_home(teacher):
+    grants = SchoolTeacherClassGrant.query.filter_by(
+        structure_id=teacher.structure_id, teacher_id=teacher.id
+    ).all()
+    ids = [grant.class_id for grant in grants if teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=grant.class_id)]
+    classes = SchoolClass.query.filter(
+        SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
+    ).order_by(SchoolClass.name).all() if ids else []
+    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Моите класове</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><h1>Моите класове</h1><p>Учител: {{ teacher.display_name }}</p><ul>{% for c in classes %}<li><a href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id) }}">{{ c.name }}</a></li>{% else %}<li>Няма разрешени класове.</li>{% endfor %}</ul><form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Изход</button></form></main></html>""", teacher=teacher, classes=classes)
+
+
+@teacher_bp.get("/classes/<int:class_id>")
+@teacher_required
+def teacher_class(teacher, class_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    school_class = SchoolClass.query.filter_by(
+        id=class_id, structure_id=teacher.structure_id
+    ).first_or_404()
+    lessons = SchoolLesson.query.filter_by(
+        class_id=class_id, structure_id=teacher.structure_id
+    ).order_by(SchoolLesson.lesson_date.desc()).all()
+    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроци · {{ school_class.name }}</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><h2>Уроци</h2><ul>{% for lesson in lessons %}<li>{{ lesson.lesson_date }} · {{ lesson.subject }} — {{ lesson.title }} ({{ 'Публикуван' if lesson.published_at else 'Чернова' }})</li>{% else %}<li>Няма уроци.</li>{% endfor %}</ul></main></html>""", school_class=school_class, lessons=lessons)
+
+
+@teacher_bp.post("/logout")
+@teacher_required
+def teacher_logout(teacher):
+    session.pop("school_teacher_id", None)
+    session.pop("school_teacher_structure_id", None)
+    return redirect(url_for("school_teacher_portal.teacher_start"), code=303)
