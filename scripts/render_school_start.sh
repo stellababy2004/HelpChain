@@ -42,6 +42,20 @@ elif [[ "${PARENT_COMMUNICATION_EMAIL_ENABLED:-false}" != "false" ]]; then
   exit 1
 fi
 
+if [[ "${SCHOOL_TEACHER_INVITATIONS_ENABLED:-false}" == "true" ]]; then
+  if [[ -z "${SCHOOL_TEACHER_EMAIL_ALLOWLIST:-}" ]]; then
+    echo '[SCHOOL] Refusing teacher invitations: explicit teacher email allowlist required' >&2
+    exit 1
+  fi
+  if [[ "${MAIL_MOCK:-false}" != "false" && "${MAIL_MOCK:-false}" != "False" ]]; then
+    echo '[SCHOOL] Refusing teacher invitations: mocked mail delivery not allowed' >&2
+    exit 1
+  fi
+elif [[ "${SCHOOL_TEACHER_INVITATIONS_ENABLED:-false}" != "false" ]]; then
+  echo '[SCHOOL] Invalid teacher invitation setting' >&2
+  exit 1
+fi
+
 export HC_SKIP_SELFHEAL=1
 export HC_SELFHEAL_ALLOW_DESTRUCTIVE=false
 export MAIL_ENABLED=false
