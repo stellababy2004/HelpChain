@@ -35,6 +35,11 @@ def teacher_required(view):
     return wrapped
 
 
+@teacher_bp.get("/welcome")
+def school_welcome():
+    return render_template("school_welcome.html")
+
+
 @teacher_bp.get("/")
 def teacher_start():
     return render_template("school_teacher_portal.html", page="start")
