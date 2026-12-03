@@ -1,5 +1,6 @@
 """Storage security tests; never contact an actual object-storage provider."""
 import pytest
+from datetime import UTC, datetime, timedelta
 from backend.helpchain_backend.src.services import school_object_storage as storage
 
 
@@ -42,8 +43,9 @@ def test_upload_and_short_lived_download(monkeypatch):
         def put_object(self, **kwargs):
             self.upload = kwargs
         def generate_presigned_url(self, operation, Params, ExpiresIn):
-            assert operation == "get_object" and ExpiresIn == 120
+            assert operation == "get_object" and 1 <= ExpiresIn <= storage.MAX_DOWNLOAD_TTL_SECONDS
             assert Params["Bucket"] == "private-school"
+            assert Params["ResponseContentDisposition"] == "attachment"
             return "https://example.test/temporary"
     client = FakeClient()
     monkeypatch.setattr(storage, "_storage_client", lambda: (client, "private-school"))
@@ -51,6 +53,45 @@ def test_upload_and_short_lived_download(monkeypatch):
     assert mime == "application/pdf"
     assert client.upload["Key"] == key
     assert client.upload["CacheControl"] == "private, no-store"
-    assert storage.signed_download_url(key=key) == "https://example.test/temporary"
+    assert storage.signed_download_url(structure_id=7, lesson_id=4, key=key) == "https://example.test/temporary"
     with pytest.raises(ValueError):
-        storage.signed_download_url(key="../other")
+        storage.signed_download_url(structure_id=7, lesson_id=4, key="../other")
+
+
+def test_signed_url_key_must_match_the_authorized_school_and_lesson(monkeypatch):
+    monkeypatch.setattr(storage, "_storage_client", lambda: (object(), "private-school"))
+    key = storage.private_object_key(structure_id=7, lesson_id=4, content_type="application/pdf")
+    with pytest.raises(ValueError):
+        storage.signed_download_url(structure_id=8, lesson_id=4, key=key)
+    with pytest.raises(ValueError):
+        storage.signed_download_url(structure_id=7, lesson_id=5, key=key)
+    with pytest.raises(ValueError):
+        storage.signed_download_url(structure_id=7, lesson_id=4, key=key, expires_seconds=121)
+
+
+def test_mocked_presigned_url_expires_after_the_120_second_maximum(monkeypatch):
+    """Mock-only contract: real R2 expiry must be verified manually in production."""
+    class ExpiringMockR2:
+        def __init__(self):
+            self.issued_at = datetime(2026, 12, 3, tzinfo=UTC)
+            self.expires_at = None
+
+        def generate_presigned_url(self, operation, Params, ExpiresIn):
+            assert operation == "get_object"
+            self.expires_at = self.issued_at + timedelta(seconds=ExpiresIn)
+            return "mock-r2://signed-download"
+
+        def fetch(self, url, at):
+            assert url == "mock-r2://signed-download"
+            if at > self.expires_at:
+                raise PermissionError("expired signed URL")
+            return b"synthetic file"
+
+    client = ExpiringMockR2()
+    monkeypatch.setattr(storage, "_storage_client", lambda: (client, "private-school"))
+    key = storage.private_object_key(structure_id=7, lesson_id=4, content_type="application/pdf")
+    url = storage.signed_download_url(structure_id=7, lesson_id=4, key=key)
+    assert client.expires_at - client.issued_at == timedelta(seconds=120)
+    assert client.fetch(url, client.issued_at + timedelta(seconds=120)) == b"synthetic file"
+    with pytest.raises(PermissionError, match="expired"):
+        client.fetch(url, client.issued_at + timedelta(seconds=121))

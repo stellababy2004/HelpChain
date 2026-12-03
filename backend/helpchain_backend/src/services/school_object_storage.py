@@ -2,15 +2,21 @@
 from __future__ import annotations
 
 import os
+import re
 import secrets
 from urllib.parse import urlsplit
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_DOWNLOAD_TTL_SECONDS = 120
 ALLOWED_TYPES = {
     "application/pdf": (".pdf",),
     "image/png": (".png",),
     "image/jpeg": (".jpg", ".jpeg"),
 }
+_PRIVATE_KEY_RE = re.compile(
+    r"^schools/(?P<structure_id>[1-9][0-9]*)/lessons/"
+    r"(?P<lesson_id>[1-9][0-9]*)/[0-9a-f]{48}\.(?:pdf|png|jpg)$"
+)
 
 
 class SchoolStorageUnavailable(RuntimeError):
@@ -32,6 +38,16 @@ def private_object_key(*, structure_id: int, lesson_id: int, content_type: str) 
         raise ValueError("Invalid school or lesson")
     extension = ALLOWED_TYPES[content_type][0]
     return f"schools/{structure_id}/lessons/{lesson_id}/{secrets.token_hex(24)}{extension}"
+
+
+def validate_private_object_key(*, structure_id: int, lesson_id: int, key: str) -> None:
+    """Accept only a generated key belonging to the requested school lesson."""
+    if type(structure_id) is not int or type(lesson_id) is not int:
+        raise ValueError("Invalid school or lesson")
+    match = _PRIVATE_KEY_RE.fullmatch(key)
+    if (match is None or int(match["structure_id"]) != structure_id
+            or int(match["lesson_id"]) != lesson_id):
+        raise ValueError("Invalid private object key")
 
 
 def _storage_client():
@@ -65,11 +81,21 @@ def upload_private(*, structure_id: int, lesson_id: int, data: bytes) -> tuple[s
     return key, content_type
 
 
-def signed_download_url(*, key: str, expires_seconds: int = 120) -> str:
-    if not key.startswith("schools/") or ".." in key or not 1 <= expires_seconds <= 300:
-        raise ValueError("Invalid object key or expiry")
+def signed_download_url(*, structure_id: int, lesson_id: int, key: str,
+                        expires_seconds: int = MAX_DOWNLOAD_TTL_SECONDS) -> str:
+    if not 1 <= expires_seconds <= MAX_DOWNLOAD_TTL_SECONDS:
+        raise ValueError("Invalid object expiry")
+    validate_private_object_key(structure_id=structure_id, lesson_id=lesson_id, key=key)
     client, bucket = _storage_client()
     return client.generate_presigned_url(
-        "get_object", Params={"Bucket": bucket, "Key": key},
+        "get_object", Params={"Bucket": bucket, "Key": key,
+                              "ResponseContentDisposition": "attachment"},
         ExpiresIn=expires_seconds,
     )
+
+
+def delete_private(*, structure_id: int, lesson_id: int, key: str) -> None:
+    """Best-effort cleanup used only after a database write failed."""
+    validate_private_object_key(structure_id=structure_id, lesson_id=lesson_id, key=key)
+    client, bucket = _storage_client()
+    client.delete_object(Bucket=bucket, Key=key)
