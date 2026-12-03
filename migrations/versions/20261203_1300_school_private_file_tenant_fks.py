@@ -30,58 +30,43 @@ def _assert_consistent_rows(connection):
 def upgrade():
     connection = op.get_bind()
     _assert_consistent_rows(connection)
-    op.create_unique_constraint(
-        "uq_school_lessons_structure_id", "school_lessons", ["structure_id", "id"]
-    )
-    op.create_unique_constraint(
-        "uq_school_teachers_structure_id", "school_teachers", ["structure_id", "id"]
-    )
-    op.create_index(
-        "ix_private_file_structure_lesson",
-        "school_private_lesson_files",
-        ["structure_id", "lesson_id"],
-    )
-    op.create_index(
-        "ix_private_file_structure_teacher",
-        "school_private_lesson_files",
-        ["structure_id", "uploaded_by_teacher_id"],
-    )
-    op.create_foreign_key(
-        "fk_private_file_structure_lesson",
-        "school_private_lesson_files",
-        "school_lessons",
-        ["structure_id", "lesson_id"],
-        ["structure_id", "id"],
-    )
-    op.create_foreign_key(
-        "fk_private_file_structure_teacher",
-        "school_private_lesson_files",
-        "school_teachers",
-        ["structure_id", "uploaded_by_teacher_id"],
-        ["structure_id", "id"],
-    )
+    with op.batch_alter_table("school_lessons") as batch:
+        batch.create_unique_constraint(
+            "uq_school_lessons_structure_id", ["structure_id", "id"]
+        )
+    with op.batch_alter_table("school_teachers") as batch:
+        batch.create_unique_constraint(
+            "uq_school_teachers_structure_id", ["structure_id", "id"]
+        )
+    with op.batch_alter_table("school_private_lesson_files") as batch:
+        batch.create_index(
+            "ix_private_file_structure_lesson", ["structure_id", "lesson_id"]
+        )
+        batch.create_index(
+            "ix_private_file_structure_teacher",
+            ["structure_id", "uploaded_by_teacher_id"],
+        )
+        batch.create_foreign_key(
+            "fk_private_file_structure_lesson",
+            "school_lessons",
+            ["structure_id", "lesson_id"],
+            ["structure_id", "id"],
+        )
+        batch.create_foreign_key(
+            "fk_private_file_structure_teacher",
+            "school_teachers",
+            ["structure_id", "uploaded_by_teacher_id"],
+            ["structure_id", "id"],
+        )
 
 
 def downgrade():
-    op.drop_constraint(
-        "fk_private_file_structure_teacher",
-        "school_private_lesson_files",
-        type_="foreignkey",
-    )
-    op.drop_constraint(
-        "fk_private_file_structure_lesson",
-        "school_private_lesson_files",
-        type_="foreignkey",
-    )
-    op.drop_index(
-        "ix_private_file_structure_teacher", table_name="school_private_lesson_files"
-    )
-    op.drop_index(
-        "ix_private_file_structure_lesson", table_name="school_private_lesson_files"
-    )
-    op.drop_constraint(
-        "uq_school_teachers_structure_id", "school_teachers", type_="unique"
-    )
-    op.drop_constraint(
-        "uq_school_lessons_structure_id", "school_lessons", type_="unique"
-    )
+    with op.batch_alter_table("school_private_lesson_files") as batch:
+        batch.drop_constraint("fk_private_file_structure_teacher", type_="foreignkey")
+        batch.drop_constraint("fk_private_file_structure_lesson", type_="foreignkey")
+        batch.drop_index("ix_private_file_structure_teacher")
+        batch.drop_index("ix_private_file_structure_lesson")
+    with op.batch_alter_table("school_teachers") as batch:
+        batch.drop_constraint("uq_school_teachers_structure_id", type_="unique")
+    with op.batch_alter_table("school_lessons") as batch:
+        batch.drop_constraint("uq_school_lessons_structure_id", type_="unique")
