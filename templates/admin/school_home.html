@@ -1,0 +1,30 @@
+<div class="hc-admin-wrap hc-admin-wrap--wide" style="max-width:1180px;margin:0 auto;padding:24px 12px 48px">
+  <header style="margin-bottom:26px">
+    <p class="hc-muted" style="margin-bottom:8px">Училищен портал · HelpChain</p>
+    <h1 class="hc-admin-title">Училищно табло</h1>
+    <p class="hc-muted">Комуникация с родителите, училищни събития и учебни материали на едно място.</p>
+  </header>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">Родители и съобщения</h2>
+      <p class="hc-muted">Покани за родители, съобщения и училищни събития.</p>
+      <a class="btn btn-primary" href="{{ url_for('parent_communications.admin_index', lang='bg') }}">Отвори комуникацията</a>
+    </section>
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">Класове и уроци</h2>
+      <p class="hc-muted">Подготвяй уроци и домашни работи за отсъстващите ученици.</p>
+      <a class="btn btn-primary" href="{{ url_for('parent_communications.school_lessons_index', lang='bg') }}">Отвори уроците</a>
+    </section>
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">Календар</h2>
+      <p class="hc-muted">Преглед на училищните дати и предстоящите събития.</p>
+      <a class="btn btn-primary" href="{{ url_for('admin.admin_calendar') }}">Отвори календара</a>
+    </section>
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">Училищен екип</h2>
+      <p class="hc-muted">Достъп до управлението на училищния екип.</p>
+      <a class="btn btn-primary" href="{{ url_for('admin.admin_team') }}">Отвори екипа</a>
+    </section>
+  </div>
+  <p class="hc-muted" style="margin-top:22px">Пилотна версия — използвайте само тестови данни до приключване на проверките за сигурност и поверителност.</p>
+</div>
