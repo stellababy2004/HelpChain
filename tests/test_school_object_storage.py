@@ -5,8 +5,8 @@ from backend.helpchain_backend.src.services import school_object_storage as stor
 
 def test_file_signature_validation():
     assert storage.detect_type(b"%PDF-1.7\\nexample") == "application/pdf"
-    assert storage.detect_type(b"\\x89PNG\\r\\n\\x1a\\nexample") == "image/png"
-    assert storage.detect_type(b"\\xff\\xd8\\xffexample") == "image/jpeg"
+    assert storage.detect_type(bytes.fromhex("89504e470d0a1a0a") + b"example") == "image/png"
+    assert storage.detect_type(bytes.fromhex("ffd8ff") + b"example") == "image/jpeg"
     with pytest.raises(ValueError):
         storage.detect_type(b"<script>alert(1)</script>")
 

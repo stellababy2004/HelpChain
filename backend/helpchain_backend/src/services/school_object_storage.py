@@ -20,9 +20,9 @@ class SchoolStorageUnavailable(RuntimeError):
 def detect_type(data: bytes) -> str:
     if data.startswith(b"%PDF-"):
         return "application/pdf"
-    if data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if data.startswith(bytes.fromhex("89504e470d0a1a0a")):
         return "image/png"
-    if data.startswith(b"\\xff\\xd8\\xff"):
+    if data.startswith(bytes.fromhex("ffd8ff")):
         return "image/jpeg"
     raise ValueError("Unsupported file signature")
 

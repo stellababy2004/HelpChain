@@ -5,12 +5,15 @@ from urllib.parse import urlsplit
 
 from backend.helpchain_backend.src.models.school_lessons import SchoolLessonResource
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for, current_app
 from backend.extensions import db
 from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
 from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson
 from backend.helpchain_backend.src.services.school_teacher_auth import consume_teacher_token
 from backend.helpchain_backend.src.services.school_teacher_access import teacher_can_access_class
+
+from backend.helpchain_backend.src.models.school_private_file import SchoolPrivateLessonFile
+from backend.helpchain_backend.src.services.school_object_storage import MAX_FILE_BYTES, SchoolStorageUnavailable, upload_private, signed_download_url
 
 teacher_bp = Blueprint("school_teacher_portal", __name__, url_prefix="/teachers")
 
@@ -160,3 +163,53 @@ def teacher_create_lesson(teacher, class_id):
     ))
     db.session.commit()
     return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+
+
+@teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/files")
+@teacher_required
+def teacher_upload_lesson_file(teacher, class_id, lesson_id):
+    """Upload only to this teacher's own lesson in an explicitly granted class."""
+    if not teacher_can_access_class(structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id):
+        abort(404)
+    lesson = SchoolLesson.query.filter_by(
+        id=lesson_id, class_id=class_id, structure_id=teacher.structure_id,
+        created_by_teacher_id=teacher.id,
+    ).first_or_404()
+    label = (request.form.get("label") or "").strip()
+    if not label or len(label) > 200:
+        abort(400)
+    if SchoolPrivateLessonFile.query.filter_by(lesson_id=lesson.id, structure_id=teacher.structure_id).count() >= 10:
+        abort(400)
+    uploaded = request.files.get("file")
+    if uploaded is None:
+        abort(400)
+    data = uploaded.stream.read(MAX_FILE_BYTES + 1)
+    if not data or len(data) > MAX_FILE_BYTES:
+        abort(413)
+    try:
+        key, mime = upload_private(structure_id=teacher.structure_id, lesson_id=lesson.id, data=data)
+    except ValueError:
+        abort(400)
+    except SchoolStorageUnavailable:
+        current_app.logger.error("School private storage unavailable")
+        abort(503)
+    db.session.add(SchoolPrivateLessonFile(
+        structure_id=teacher.structure_id, lesson_id=lesson.id,
+        uploaded_by_teacher_id=teacher.id, label=label, object_key=key,
+        content_type=mime, size_bytes=len(data),
+    ))
+    db.session.commit()
+    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+
+
+@teacher_bp.get("/classes/<int:class_id>/files/<int:file_id>")
+@teacher_required
+def teacher_download_lesson_file(teacher, class_id, file_id):
+    if not teacher_can_access_class(structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id):
+        abort(404)
+    item = SchoolPrivateLessonFile.query.filter_by(id=file_id, structure_id=teacher.structure_id).first_or_404()
+    SchoolLesson.query.filter_by(id=item.lesson_id, class_id=class_id, structure_id=teacher.structure_id).first_or_404()
+    try:
+        return redirect(signed_download_url(key=item.object_key), code=303)
+    except SchoolStorageUnavailable:
+        abort(503)

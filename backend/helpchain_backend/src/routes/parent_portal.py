@@ -579,3 +579,28 @@ def school_lesson_publish(lesson_id):
         db.session.commit()
         log_security_event("school_lesson_published", actor_type="admin", meta={"structure_id": sid})
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_bp.get("/lessons/files/<int:file_id>")
+@_parent_required
+def parent_download_lesson_file(contact, file_id):
+    """Only members of this lesson's class may receive a short-lived private URL."""
+    from ..models.school_private_file import SchoolPrivateLessonFile
+    from ..services.school_object_storage import SchoolStorageUnavailable, signed_download_url
+    item = SchoolPrivateLessonFile.query.filter_by(id=file_id, structure_id=contact.structure_id).first_or_404()
+    lesson = (SchoolLesson.query
+        .join(SchoolClassParentMembership, SchoolClassParentMembership.class_id == SchoolLesson.class_id)
+        .join(SchoolClass, SchoolClass.id == SchoolLesson.class_id)
+        .filter(SchoolLesson.id == item.lesson_id,
+                SchoolLesson.structure_id == contact.structure_id,
+                SchoolClass.structure_id == contact.structure_id,
+                SchoolClassParentMembership.structure_id == contact.structure_id,
+                SchoolClassParentMembership.parent_contact_id == contact.id,
+                SchoolLesson.published_at.isnot(None)).first_or_404())
+    try:
+        response = redirect(signed_download_url(key=item.object_key), code=303)
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+    except SchoolStorageUnavailable:
+        abort(503)
