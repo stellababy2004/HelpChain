@@ -23,7 +23,8 @@ class SchoolLesson(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     structure_id = db.Column(db.Integer, db.ForeignKey("structures.id"), nullable=False, index=True)
     class_id = db.Column(db.Integer, db.ForeignKey("school_classes.id", ondelete="CASCADE"), nullable=False, index=True)
-    created_by_admin_id = db.Column(db.Integer, db.ForeignKey("admin_users.id"), nullable=False)
+    created_by_admin_id = db.Column(db.Integer, db.ForeignKey("admin_users.id"), nullable=True)
+    created_by_teacher_id = db.Column(db.Integer, db.ForeignKey("school_teachers.id"), nullable=True)
     subject = db.Column(db.String(120), nullable=False)
     title = db.Column(db.String(200), nullable=False)
     summary = db.Column(db.Text, nullable=True)
@@ -31,7 +32,10 @@ class SchoolLesson(db.Model):
     lesson_date = db.Column(db.Date(), nullable=False, index=True)
     published_at = db.Column(db.DateTime(timezone=True), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now)
-    __table_args__ = (db.CheckConstraint("length(trim(title)) > 0", name="ck_school_lesson_title"),)
+    __table_args__ = (
+        db.CheckConstraint("length(trim(title)) > 0", name="ck_school_lesson_title"),
+        db.CheckConstraint("(created_by_admin_id IS NOT NULL AND created_by_teacher_id IS NULL) OR (created_by_admin_id IS NULL AND created_by_teacher_id IS NOT NULL)", name="ck_school_lesson_author_exactly_one"),
+    )
 
 
 class SchoolLessonResource(db.Model):

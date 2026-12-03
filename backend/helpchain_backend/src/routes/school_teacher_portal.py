@@ -3,8 +3,10 @@
 Token delivery and activation are intentionally disabled until reviewed.
 """
 from functools import wraps
+from datetime import datetime
 
 from flask import Blueprint, abort, redirect, render_template_string, request, session, url_for
+from backend.extensions import db
 from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
 from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson
 from backend.helpchain_backend.src.services.school_teacher_auth import consume_teacher_token
@@ -72,7 +74,7 @@ def teacher_class(teacher, class_id):
     lessons = SchoolLesson.query.filter_by(
         class_id=class_id, structure_id=teacher.structure_id
     ).order_by(SchoolLesson.lesson_date.desc()).all()
-    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроци · {{ school_class.name }}</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><h2>Уроци</h2><ul>{% for lesson in lessons %}<li>{{ lesson.lesson_date }} · {{ lesson.subject }} — {{ lesson.title }} ({{ 'Публикуван' if lesson.published_at else 'Чернова' }})</li>{% else %}<li>Няма уроци.</li>{% endfor %}</ul></main></html>""", school_class=school_class, lessons=lessons)
+    return render_template_string("""<!doctype html><html lang="bg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроци · {{ school_class.name }}</title><main style="max-width:720px;margin:3rem auto;font:1rem system-ui;padding:1rem"><p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><h2>Нов урок (чернова)</h2><form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p><label>Заглавие <input name="title" maxlength="200" required></label></p><p><label>Предмет <input name="subject" maxlength="120" required></label></p><p><label>Дата <input name="lesson_date" type="date" required></label></p><p><label>Описание <textarea name="summary" maxlength="10000"></textarea></label></p><p><label>Домашна работа <textarea name="homework" maxlength="10000"></textarea></label></p><button>Запази чернова</button></form><h2>Уроци</h2><ul>{% for lesson in lessons %}<li>{{ lesson.lesson_date }} · {{ lesson.subject }} — {{ lesson.title }} ({{ 'Публикуван' if lesson.published_at else 'Чернова' }})</li>{% else %}<li>Няма уроци.</li>{% endfor %}</ul></main></html>""", school_class=school_class, lessons=lessons)
 
 
 @teacher_bp.post("/logout")
@@ -81,3 +83,34 @@ def teacher_logout(teacher):
     session.pop("school_teacher_id", None)
     session.pop("school_teacher_structure_id", None)
     return redirect(url_for("school_teacher_portal.teacher_start"), code=303)
+
+
+
+@teacher_bp.post("/classes/<int:class_id>/lessons/create")
+@teacher_required
+def teacher_create_lesson(teacher, class_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    title = (request.form.get("title") or "").strip()
+    subject = (request.form.get("subject") or "").strip()
+    if not title or not subject or len(title) > 200 or len(subject) > 120:
+        abort(400)
+    try:
+        lesson_date = datetime.strptime(request.form.get("lesson_date", ""), "%Y-%m-%d").date()
+    except ValueError:
+        abort(400)
+    summary = (request.form.get("summary") or "").strip()
+    homework = (request.form.get("homework") or "").strip()
+    if len(summary) > 10000 or len(homework) > 10000:
+        abort(400)
+    db.session.add(SchoolLesson(
+        structure_id=teacher.structure_id, class_id=class_id,
+        created_by_teacher_id=teacher.id, created_by_admin_id=None,
+        subject=subject, title=title, summary=summary or None,
+        homework=homework or None, lesson_date=lesson_date,
+        published_at=None,
+    ))
+    db.session.commit()
+    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
