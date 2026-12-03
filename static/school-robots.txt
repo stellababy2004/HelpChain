@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /parents/
+Disallow: /teachers/
+Disallow: /admin/
+Disallow: /ops/
+
+Sitemap: https://ecole.helpchain.live/sitemap.xml
