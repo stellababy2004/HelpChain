@@ -457,6 +457,7 @@ def school_teacher_invite(teacher_id):
         {"teacher_name": teacher.display_name,
          "teacher_link": url_for("school_teacher_portal.teacher_consume", token=raw, _external=True)},
         purpose="school_teacher_access", structure_id=sid,
+        require_actual_delivery=True,
     )
     if not sent:
         from ..models.school_teacher import SchoolTeacherAccessToken

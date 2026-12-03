@@ -414,6 +414,7 @@ def send_notification_email(
     purpose="generic",
     structure_id=None,
     force_sync=False,
+    require_actual_delivery=False,
 ):
     """
     Send notification email to recipient
@@ -467,7 +468,7 @@ def send_notification_email(
                 reason=f"dedupe_{dedupe_min}m",
                 structure_id=sid,
             )
-            return True
+            return not require_actual_delivery
 
         rl_window = int(current_app.config.get("MAIL_RL_WINDOW_MINUTES", 30))
         rl_max = int(current_app.config.get("MAIL_RL_MAX_SENT", 3))
@@ -479,7 +480,7 @@ def send_notification_email(
                 reason=f"per_email_rl_{rl_max}_per_{rl_window}m",
                 structure_id=sid,
             )
-            return True
+            return not require_actual_delivery
 
         # Dev/test safety: allow mocking email delivery without touching SMTP.
         if os.environ.get("MAIL_MOCK", "").lower() in ("true", "1", "yes"):
@@ -496,7 +497,7 @@ def send_notification_email(
                 reason="mail_mock",
                 structure_id=sid,
             )
-            return True
+            return not require_actual_delivery
 
         # Prepare context
         context = _validate_email_context(template, context)
