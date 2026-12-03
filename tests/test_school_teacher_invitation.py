@@ -33,11 +33,11 @@ def test_teacher_activation_invitation_is_disabled_by_default(client, session):
         assert client.post(f"{base}/{teacher.id}/invite").status_code == 403
         assert SchoolTeacherAccessToken.query.count() == 0
         client.application.config["SCHOOL_TEACHER_EMAIL_ALLOWLIST"] = teacher.email
-        with patch("backend.helpchain_backend.src.services.notification_jobs.enqueue_email_notification") as enqueue:
+        with patch("backend.mail_service.send_notification_email", return_value=True) as send:
             assert client.post(f"{base}/{teacher.id}/invite").status_code == 303
-            enqueue.assert_called_once()
-            assert enqueue.call_args.kwargs["recipient"] == teacher.email
-            assert enqueue.call_args.kwargs["structure_id"] == school.id
+            send.assert_called_once()
+            assert send.call_args.args[0] == teacher.email
+            assert send.call_args.kwargs["structure_id"] == school.id
         assert SchoolTeacherAccessToken.query.count() == 1
         assert client.post(f"{base}/{teacher.id}/invite").status_code == 429
         assert client.post(f"{base}/{teacher.id}/deactivate").status_code == 303

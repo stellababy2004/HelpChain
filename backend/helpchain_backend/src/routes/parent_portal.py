@@ -448,16 +448,24 @@ def school_teacher_invite(teacher_id):
     raw = issue_teacher_token(structure_id=sid, teacher_id=teacher.id)
     if not raw:
         abort(403)
-    from ..services.notification_jobs import enqueue_email_notification
-    enqueue_email_notification(
-        recipient=teacher.email,
-        subject="HelpChain École — Accès enseignant / Учителски достъп",
-        template="emails/school_teacher_magic_link.html",
-        context={"teacher_name": teacher.display_name,
-                 "teacher_link": url_for("school_teacher_portal.teacher_consume", token=raw, _external=True)},
+    # Never persist raw authentication links in notification_jobs.payload_json.
+    from backend.mail_service import send_notification_email
+    sent = send_notification_email(
+        teacher.email,
+        "HelpChain École — Accès enseignant / Учителски достъп",
+        "emails/school_teacher_magic_link.html",
+        {"teacher_name": teacher.display_name,
+         "teacher_link": url_for("school_teacher_portal.teacher_consume", token=raw, _external=True)},
         purpose="school_teacher_access", structure_id=sid,
     )
-    log_security_event("school_teacher_invitation_queued", actor_type="admin", meta={"structure_id": sid})
+    if not sent:
+        from ..models.school_teacher import SchoolTeacherAccessToken
+        SchoolTeacherAccessToken.query.filter_by(
+            structure_id=sid, teacher_id=teacher.id, used_at=None
+        ).update({"used_at": utc_now()}, synchronize_session=False)
+        db.session.commit()
+        abort(503)
+    log_security_event("school_teacher_invitation_sent", actor_type="admin", meta={"structure_id": sid})
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
 
