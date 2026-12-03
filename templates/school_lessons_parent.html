@@ -49,6 +49,10 @@
         <h2>{{ lesson.title }}</h2>
         {% if lesson.summary %}<div class="lesson-body"><p>{{ lesson.summary }}</p></div>{% endif %}
         {% if lesson.homework %}<section class="homework"><h3>{{ 'Домашна работа' if bg else 'Devoirs' }}</h3><p>{{ lesson.homework }}</p></section>{% endif %}
+        {% if files_by_lesson.get(lesson.id) %}
+        <section class="lesson-body"><h3>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</h3>
+        <ul>{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('parent_portal.parent_download_lesson_file', file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a></li>{% endfor %}</ul></section>
+        {% endif %}
         {% if resources_by_lesson.get(lesson.id) %}
         <section class="lesson-body"><h3>{{ 'Материали към урока' if bg else 'Documents du cours' }}</h3>
         <ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul></section>

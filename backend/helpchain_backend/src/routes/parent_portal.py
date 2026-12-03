@@ -229,8 +229,17 @@ def parent_lessons(contact):
     resources_by_lesson = {}
     for item in resource_rows:
         resources_by_lesson.setdefault(item.lesson_id, []).append(item)
+    from ..models.school_private_file import SchoolPrivateLessonFile
+    file_rows = SchoolPrivateLessonFile.query.filter(
+        SchoolPrivateLessonFile.structure_id == contact.structure_id,
+        SchoolPrivateLessonFile.lesson_id.in_([item.id for item in lessons]),
+    ).all() if lessons else []
+    files_by_lesson = {}
+    for item in file_rows:
+        files_by_lesson.setdefault(item.lesson_id, []).append(item)
     return render_template("school_lessons_parent.html", lessons=lessons,
                            resources_by_lesson=resources_by_lesson,
+                           files_by_lesson=files_by_lesson,
                            bg=_parent_locale(contact.preferred_locale) == "bg")
 
 

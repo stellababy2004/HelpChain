@@ -45,8 +45,17 @@ input:focus,textarea:focus{outline:2px solid #74a8eb;outline-offset:1px}textarea
 <button class="btn" type="submit">Запази чернова</button></form></section>
 <section class="card"><h2>Уроци</h2>
 {% for lesson in lessons %}<article class="lesson"><div class="lesson-head"><span class="meta">{{ lesson.lesson_date.strftime('%d.%m.%Y') }} · {{ lesson.subject }}</span><span class="pill {{ '' if lesson.published_at else 'draft' }}">{{ 'Публикуван' if lesson.published_at else 'Чернова' }}</span></div><h3>{{ lesson.title }}</h3>
+{% if files_by_lesson.get(lesson.id) %}
+<div class="field"><strong>Прикачени файлове</strong><ul>
+{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">({{ (item.size_bytes / 1024)|round|int }} KB)</span></li>{% endfor %}
+</ul></div>{% endif %}
 {% if resources_by_lesson.get(lesson.id) %}<ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul>{% endif %}
 {% if lesson.created_by_teacher_id == teacher.id %}
+<form method="post" enctype="multipart/form-data" action="{{ url_for('school_teacher_portal.teacher_upload_lesson_file', class_id=school_class.id, lesson_id=lesson.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-grid"><div class="field"><label>Име на файла<input name="label" maxlength="200" required placeholder="Например: Упражнения за урока"></label></div><div class="field"><label>PDF или изображение (до 10 MB)<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label></div></div>
+<button class="btn btn-secondary" type="submit">Качи файл</button>
+</form>
 <form method="post" action="{{ url_for('school_teacher_portal.teacher_add_resource', class_id=school_class.id, lesson_id=lesson.id) }}" style="margin-top:14px">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div class="form-grid"><div class="field"><label>Име на материала<input name="label" maxlength="200" required placeholder="Например: Упражнения"></label></div><div class="field"><label>HTTPS линк към материала<input name="resource_url" type="url" maxlength="2048" required placeholder="https://..."></label></div></div>

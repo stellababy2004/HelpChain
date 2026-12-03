@@ -81,7 +81,14 @@ def teacher_class(teacher, class_id):
     resources_by_lesson = {}
     for item in resource_rows:
         resources_by_lesson.setdefault(item.lesson_id, []).append(item)
-    return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher, resources_by_lesson=resources_by_lesson)
+    file_rows = SchoolPrivateLessonFile.query.filter(
+        SchoolPrivateLessonFile.structure_id == teacher.structure_id,
+        SchoolPrivateLessonFile.lesson_id.in_([item.id for item in lessons]),
+    ).all() if lessons else []
+    files_by_lesson = {}
+    for item in file_rows:
+        files_by_lesson.setdefault(item.lesson_id, []).append(item)
+    return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher, resources_by_lesson=resources_by_lesson, files_by_lesson=files_by_lesson)
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/resources/create")
