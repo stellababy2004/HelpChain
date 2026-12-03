@@ -354,7 +354,12 @@ def school_lessons_index():
     lessons = SchoolLesson.query.filter_by(structure_id=sid).order_by(SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc()).limit(100).all()
     bg = _parent_locale() == "bg"
     parents = ParentContact.query.filter_by(structure_id=sid, is_active=True, deleted_at=None).order_by(ParentContact.email).all()
-    return render_template("school_lessons_admin.html", classes=classes, lessons=lessons, parents=parents, bg=bg)
+    memberships = SchoolClassParentMembership.query.filter_by(structure_id=sid).all()
+    parent_emails = {p.id: p.email for p in parents}
+    class_names = {c.id: c.name for c in classes}
+    linked_parents = [(class_names[m.class_id], parent_emails[m.parent_contact_id])
+                      for m in memberships if m.class_id in class_names and m.parent_contact_id in parent_emails]
+    return render_template("school_lessons_admin.html", classes=classes, lessons=lessons, parents=parents, bg=bg, linked_parents=linked_parents)
 
 
 @parent_admin_bp.post("/lessons/classes")
