@@ -24,6 +24,26 @@ input:focus,textarea:focus{outline:2px solid #74a8eb;outline-offset:1px}textarea
 .lesson h3{margin:10px 0 6px;font-size:1.08rem}.pill{display:inline-block;padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:700;background:#e8f5ee;color:#17633b}.pill.draft{background:#fff3dd;color:#895b0e}
 .meta{color:#63768d;font-size:.9rem}.lesson form{margin-top:14px}.empty{padding:18px;color:#62758b;background:#f6f9fd;border-radius:12px}
 @media(max-width:620px){.shell{padding:20px 14px 48px}.card{padding:20px 16px;border-radius:16px}.form-grid{grid-template-columns:1fr}.top{margin-bottom:22px}}
+
+/* HelpChain École: presentation-only teacher refresh; no permissions or forms changed. */
+:root{--school-ink:#193452;--school-blue:#315fcb;--school-teal:#087f85;--school-sun:#ffcb69;--school-paper:#fff;--school-line:#dce7f1;color:var(--school-ink);background:#f5f8ff}
+body{background:radial-gradient(circle at 95% 0%,#dff4ef 0,transparent 34%),radial-gradient(circle at 4% 12%,#fff0cf 0,transparent 30%),#f5f8ff;min-height:100vh}
+.shell{max-width:1120px;padding-top:24px}
+.top{background:#fff;border:1px solid var(--school-line);border-radius:20px;padding:15px 20px;box-shadow:0 6px 25px #23405c0a;margin-bottom:26px}
+.brand{font-size:1.28rem;letter-spacing:-.03em}.tag{background:#e8f7f3;border-radius:999px;padding:8px 13px;color:#08746c;font-weight:700}
+h1{font-size:clamp(2rem,4vw,2.85rem);letter-spacing:-.04em;color:#173b67}h2{color:#1e426b;letter-spacing:-.02em}
+.lead{max-width:760px;font-size:1.04rem;color:#526b83}
+.card{border:1px solid var(--school-line);border-radius:24px;box-shadow:0 10px 32px #244a7010;background:var(--school-paper)}
+.card-grid{gap:20px}.class-card{position:relative;overflow:hidden;border:1px solid #d5e5ee;border-radius:22px;padding:27px 24px 28px;background:linear-gradient(140deg,#fff 0%,#f0fbf8 100%);box-shadow:0 10px 25px #244a7010;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.class-card:nth-child(3n+2){background:linear-gradient(140deg,#fff 0%,#fff6e8 100%)}.class-card:nth-child(3n){background:linear-gradient(140deg,#fff 0%,#f1f0ff 100%)}
+.class-card::before{content:"";display:block;width:44px;height:7px;border-radius:10px;background:#1a9991;margin-bottom:20px}.class-card:nth-child(3n+2)::before{background:#f4a340}.class-card:nth-child(3n)::before{background:#8275d9}
+.class-card strong{font-size:1.3rem}.class-card:hover,.class-card:focus-visible{transform:translateY(-3px);border-color:#6ebbb3;box-shadow:0 15px 32px #244a7020}
+.btn{background:var(--school-blue);border-radius:12px;min-height:44px;box-shadow:0 3px 8px #315fcb1b}.btn:hover{background:#214baa}.btn-secondary{background:#e9f4f8;color:#175775;box-shadow:none}.btn-secondary:hover{background:#d7edf4}
+input,textarea{border-radius:12px;border-color:#c5d8e8;min-height:44px}input:focus-visible,textarea:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #efb74d;outline-offset:3px}
+.lesson{background:#fff;border:1px solid #dce7f1;border-left:5px solid #4f9dce;border-radius:17px;padding:21px}.pill{background:#dff5e8;color:#176343}.pill.draft{background:#fff0d6;color:#805012}
+.empty{background:#eef6ff;border:1px dashed #b5cfe7;border-radius:16px}
+@media(max-width:620px){.shell{padding:14px 12px 48px}.top{padding:14px;border-radius:16px}.tag{font-size:.77rem}.class-card{padding:22px}.card{padding:20px 16px}.btn{width:auto;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.class-card{transition:none}.class-card:hover{transform:none}}
 </style>
 </head>
 <body><main class="shell">
