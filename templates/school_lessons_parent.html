@@ -49,6 +49,10 @@
         <h2>{{ lesson.title }}</h2>
         {% if lesson.summary %}<div class="lesson-body"><p>{{ lesson.summary }}</p></div>{% endif %}
         {% if lesson.homework %}<section class="homework"><h3>{{ 'Домашна работа' if bg else 'Devoirs' }}</h3><p>{{ lesson.homework }}</p></section>{% endif %}
+        {% if resources_by_lesson.get(lesson.id) %}
+        <section class="lesson-body"><h3>{{ 'Материали към урока' if bg else 'Documents du cours' }}</h3>
+        <ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul></section>
+        {% endif %}
       </article>
       {% else %}
       <div class="empty" role="status">{{ 'Все още няма публикувани уроци за вашия клас.' if bg else 'Aucun cours publié pour votre classe.' }}</div>

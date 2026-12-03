@@ -16,6 +16,7 @@ from ..security_logging import log_security_event
 from ..models import (AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
                       SchoolAnnouncement, SchoolEvent, SchoolClass, SchoolLesson, SchoolClassParentMembership, utc_now)
 from ..models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
+from ..models.school_lessons import SchoolLessonResource
 from ..services.school_teacher_auth import issue_teacher_token
 from .admin import _current_structure_id, _is_global_admin, admin_required, admin_role_required
 
@@ -224,7 +225,12 @@ def parent_lessons(contact):
                 SchoolLesson.published_at.isnot(None))
         .order_by(SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc())
         .limit(100).all())
+    resource_rows = SchoolLessonResource.query.filter(SchoolLessonResource.lesson_id.in_([item.id for item in lessons])).all() if lessons else []
+    resources_by_lesson = {}
+    for item in resource_rows:
+        resources_by_lesson.setdefault(item.lesson_id, []).append(item)
     return render_template("school_lessons_parent.html", lessons=lessons,
+                           resources_by_lesson=resources_by_lesson,
                            bg=_parent_locale(contact.preferred_locale) == "bg")
 
 

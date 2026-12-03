@@ -1,6 +1,9 @@
 """School-scoped teacher portal; invitation delivery remains disabled."""
 from functools import wraps
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
+
+from backend.helpchain_backend.src.models.school_lessons import SchoolLessonResource
 
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from backend.extensions import db
@@ -71,7 +74,36 @@ def teacher_class(teacher, class_id):
     lessons = SchoolLesson.query.filter_by(
         class_id=class_id, structure_id=teacher.structure_id
     ).order_by(SchoolLesson.lesson_date.desc()).all()
-    return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher)
+    resource_rows = SchoolLessonResource.query.filter(SchoolLessonResource.lesson_id.in_([item.id for item in lessons])).all() if lessons else []
+    resources_by_lesson = {}
+    for item in resource_rows:
+        resources_by_lesson.setdefault(item.lesson_id, []).append(item)
+    return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher, resources_by_lesson=resources_by_lesson)
+
+
+@teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/resources/create")
+@teacher_required
+def teacher_add_resource(teacher, class_id, lesson_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    lesson = SchoolLesson.query.filter_by(
+        id=lesson_id, structure_id=teacher.structure_id,
+        class_id=class_id, created_by_teacher_id=teacher.id
+    ).first_or_404()
+    label = (request.form.get("label") or "").strip()
+    url = (request.form.get("resource_url") or "").strip()
+    parsed = urlsplit(url)
+    if (not label or len(label) > 200 or len(url) > 2048
+            or parsed.scheme != "https" or not parsed.hostname
+            or parsed.username or parsed.password or any(ord(c) < 32 for c in url)):
+        abort(400)
+    if SchoolLessonResource.query.filter_by(lesson_id=lesson.id).count() >= 10:
+        abort(400)
+    db.session.add(SchoolLessonResource(lesson_id=lesson.id, label=label, resource_url=url))
+    db.session.commit()
+    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/publish")
