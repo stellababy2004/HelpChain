@@ -1,4 +1,41 @@
-<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Учебни материали | HelpChain</title><style>body{font:15px Arial,sans-serif;background:#f2f6fb;color:#142c49;margin:0}main{max-width:950px;margin:35px auto;padding:0 20px}section{background:white;border:1px solid #d5e0ed;border-radius:16px;padding:22px;margin:18px 0}input,select,textarea{display:block;width:100%;padding:11px;margin:7px 0 15px;border:1px solid #b7c8dc;border-radius:8px;box-sizing:border-box}button{background:#2456b8;color:white;border:0;border-radius:8px;padding:11px 20px;cursor:pointer}label{font-weight:bold}small{color:#5c7087}a{color:#2456b8}article{padding:12px 0;border-bottom:1px solid #e1e9f2}</style></head><body><main><p><a href="{{ url_for('parent_communications.admin_index') }}">← {{ 'Комуникация с родители' if bg else 'Communication parents' }}</a></p><h1>{{ 'Уроци и домашни работи' if bg else 'Cours et devoirs' }}</h1><p>{{ 'Уроците се запазват като чернови, докато не натиснете „Публикувай“.' if bg else 'Les cours restent des brouillons jusqu’à publication.' }}</p><section><h2>{{ 'Добавяне на клас' if bg else 'Ajouter une classe' }}</h2><form method="post" action="{{ url_for('parent_communications.school_class_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>{{ 'Име на класа' if bg else 'Nom de la classe' }}</label><input name="name" maxlength="120" required placeholder="Например: 1. клас"><button>{{ 'Създай клас' if bg else 'Créer la classe' }}</button></form></section><section><h2>{{ 'Учителски профили' if bg else 'Profils enseignants' }}</h2>
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Учебни материали | HelpChain</title><style>body{font:15px Arial,sans-serif;background:#f2f6fb;color:#142c49;margin:0}main{max-width:950px;margin:35px auto;padding:0 20px}section{background:white;border:1px solid #d5e0ed;border-radius:16px;padding:22px;margin:18px 0}input,select,textarea{display:block;width:100%;padding:11px;margin:7px 0 15px;border:1px solid #b7c8dc;border-radius:8px;box-sizing:border-box}button{background:#2456b8;color:white;border:0;border-radius:8px;padding:11px 20px;cursor:pointer}label{font-weight:bold}small{color:#5c7087}a{color:#2456b8}article{padding:12px 0;border-bottom:1px solid #e1e9f2}</style><style>
+/* helpchain-school-admin-v2 */
+:root{color-scheme:light;--ink:#203454;--muted:#61718b;--blue:#4666df;--line:#e4e9f4}
+*{box-sizing:border-box}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 5% 0%,#fff0c9 0%,transparent 33%),radial-gradient(ellipse at 100% 10%,#d6fff0 0%,transparent 35%),#f5f6ff;color:var(--ink);font-size:15px;line-height:1.55}
+main{max-width:1260px;margin:0 auto;padding:32px clamp(16px,4vw,48px) 72px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+main>p,main>h1{grid-column:1/-1;margin:0}
+main>p:first-child a{display:inline-flex;align-items:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:650}
+main>h1{font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.04em;margin-top:8px;color:#213e80}
+main>h1+p{color:var(--muted);margin:0 0 8px}
+section{margin:0;padding:clamp(20px,2.4vw,30px);border:1px solid #e8e9f3;border-radius:24px;box-shadow:0 10px 32px rgba(48,65,112,.065);min-width:0;background:#fff}
+section:nth-of-type(1){background:linear-gradient(145deg,#fff 60%,#fff6dc)}
+section:nth-of-type(2){background:linear-gradient(145deg,#fff 60%,#e9f5ff)}
+section:nth-of-type(3){background:linear-gradient(145deg,#fff 60%,#f0e9ff)}
+section:nth-of-type(4){background:linear-gradient(145deg,#fff 60%,#e9fff2)}
+section:nth-of-type(5){grid-column:1/-1}
+section h2{font-size:clamp(20px,2vw,25px);letter-spacing:-.025em;line-height:1.25;margin:0 0 18px}
+section h3{font-size:17px;margin:22px 0 10px}
+section p{color:var(--muted)}
+label{display:block;font-weight:650;margin-top:12px}
+input,select,textarea{font:inherit;background:#fff;border:1px solid #dce3f0;border-radius:12px;padding:12px 14px;margin:6px 0 13px;min-height:45px;color:var(--ink)}
+textarea{resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #a6a6ff;outline-offset:2px}
+button{font:inherit;font-weight:700;background:linear-gradient(110deg,#4964e9,#7157d6);border-radius:12px;min-height:42px;padding:10px 18px;box-shadow:0 5px 12px rgba(73,100,233,.16);transition:transform .15s,filter .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.05)}
+form{min-width:0}
+section ul{list-style:none;padding:0;margin:12px 0}
+section li{padding:14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#ffffffb8;overflow-wrap:anywhere}
+section li form{display:inline-block;margin:7px 8px 0 0}
+section li button,section div[style*="display:flex"] button{font-size:13px;min-height:36px;padding:7px 12px}
+section div[style*="display:flex"]{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+article{border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;background:linear-gradient(110deg,#fff,#f8faff);overflow-wrap:anywhere}
+article strong{display:block;font-size:18px;color:#263e7c;margin-bottom:4px}
+article small{display:inline-flex;border-radius:999px;background:#e8f7ed;color:#206442;padding:4px 11px;font-weight:700}
+article p{margin:8px 0}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);padding:22px 14px 50px;gap:14px}section:nth-of-type(5){grid-column:auto}section{border-radius:20px;padding:20px}main>h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body><main><p><a href="{{ url_for('parent_communications.admin_index') }}">← {{ 'Комуникация с родители' if bg else 'Communication parents' }}</a></p><h1>{{ 'Уроци и домашни работи' if bg else 'Cours et devoirs' }}</h1><p>{{ 'Уроците се запазват като чернови, докато не натиснете „Публикувай“.' if bg else 'Les cours restent des brouillons jusqu’à publication.' }}</p><section><h2>{{ 'Добавяне на клас' if bg else 'Ajouter une classe' }}</h2><form method="post" action="{{ url_for('parent_communications.school_class_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>{{ 'Име на класа' if bg else 'Nom de la classe' }}</label><input name="name" maxlength="120" required placeholder="Например: 1. клас"><button>{{ 'Създай клас' if bg else 'Créer la classe' }}</button></form></section><section><h2>{{ 'Учителски профили' if bg else 'Profils enseignants' }}</h2>
 <p>{{ 'Профилите са неактивни, докато не завършим защитения учителски вход.' if bg else 'Les profils restent inactifs jusqu’à la mise en place de la connexion sécurisée.' }}</p>
 <form method="post" action="{{ url_for('parent_communications.school_teacher_create') }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
