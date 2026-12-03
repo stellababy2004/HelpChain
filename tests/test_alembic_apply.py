@@ -84,6 +84,23 @@ def test_alembic_upgrade_on_clean_sqlite(tmp_path):
     }
     assert "ix_private_file_structure_lesson" in private_file_indexes
     assert "ix_private_file_structure_teacher" in private_file_indexes
+    private_file_foreign_keys = inspector.get_foreign_keys(
+        "school_private_lesson_files"
+    )
+    assert any(
+        foreign_key["referred_table"] == "school_lessons"
+        and foreign_key["constrained_columns"] == ["structure_id", "lesson_id"]
+        for foreign_key in private_file_foreign_keys
+    )
+    assert any(
+        foreign_key["referred_table"] == "school_teachers"
+        and foreign_key["constrained_columns"]
+        == [
+            "structure_id",
+            "uploaded_by_teacher_id",
+        ]
+        for foreign_key in private_file_foreign_keys
+    )
 
     with app.app_context():
         command.downgrade(cfg, "20261203_1200")
@@ -94,6 +111,21 @@ def test_alembic_upgrade_on_clean_sqlite(tmp_path):
     }
     assert "ix_private_file_structure_lesson" not in private_file_indexes
     assert "ix_private_file_structure_teacher" not in private_file_indexes
+    private_file_foreign_keys = inspector.get_foreign_keys(
+        "school_private_lesson_files"
+    )
+    assert not any(
+        foreign_key["constrained_columns"] == ["structure_id", "lesson_id"]
+        for foreign_key in private_file_foreign_keys
+    )
+    assert not any(
+        foreign_key["constrained_columns"]
+        == [
+            "structure_id",
+            "uploaded_by_teacher_id",
+        ]
+        for foreign_key in private_file_foreign_keys
+    )
 
 
 def test_enterprise_structure_migration_upgrade_and_downgrade(tmp_path):
