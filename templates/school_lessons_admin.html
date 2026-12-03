@@ -9,7 +9,8 @@
 <button>{{ 'Създай неактивен профил' if bg else 'Créer un profil inactif' }}</button></form>
 {% if teachers %}
 <h3>{{ 'Учители' if bg else 'Enseignants' }}</h3>
-<ul>{% for teacher in teachers %}<li>{{ teacher.display_name }} — {{ teacher.email }} ({{ 'Неактивен' if not teacher.is_active and bg else ('Inactif' if not teacher.is_active else ('Активен' if bg else 'Actif')) }})</li>{% endfor %}</ul>
+<ul>{% for teacher in teachers %}<li>{{ teacher.display_name }} — {{ teacher.email }} ({{ 'Неактивен' if not teacher.is_active and bg else ('Inactif' if not teacher.is_active else ('Активен' if bg else 'Actif')) }})<form method="post" action="{{ url_for('parent_communications.school_teacher_activate', teacher_id=teacher.id) if not teacher.is_active else url_for('parent_communications.school_teacher_deactivate', teacher_id=teacher.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ ('Активирай' if bg else 'Activer') if not teacher.is_active else ('Деактивирай' if bg else 'Désactiver') }}</button></form>{% if teacher.is_active %}<form method="post" action="{{ url_for('parent_communications.school_teacher_invite', teacher_id=teacher.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ 'Изпрати покана' if bg else 'Envoyer une invitation' }}</button></form>{% endif %}</li>{% endfor %}</ul>
+<p><small>{{ 'Изпращането е изключено по подразбиране и изисква изрично разрешен адрес.' if bg else 'Les invitations sont désactivées par défaut et nécessitent une adresse autorisée.' }}</small></p>
 {% if classes %}
 <form method="post" action="{{ url_for('parent_communications.school_teacher_grant') }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

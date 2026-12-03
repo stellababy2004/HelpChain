@@ -16,6 +16,7 @@ from ..security_logging import log_security_event
 from ..models import (AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
                       SchoolAnnouncement, SchoolEvent, SchoolClass, SchoolLesson, SchoolClassParentMembership, utc_now)
 from ..models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
+from ..services.school_teacher_auth import issue_teacher_token
 from .admin import _current_structure_id, _is_global_admin, admin_required, admin_role_required
 
 parent_bp = Blueprint("parent_portal", __name__, url_prefix="/parents")
@@ -384,6 +385,79 @@ def school_teacher_create():
     db.session.add(SchoolTeacher(structure_id=sid, email=email, display_name=name, is_active=False))
     db.session.commit()
     log_security_event("school_teacher_created_inactive", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/teachers/<int:teacher_id>/activate")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_teacher_activate(teacher_id):
+    sid = _admin_structure_id()
+    teacher = SchoolTeacher.query.filter_by(id=teacher_id, structure_id=sid).first_or_404()
+    if not SchoolTeacherClassGrant.query.filter_by(teacher_id=teacher.id, structure_id=sid).first():
+        abort(409)
+    teacher.is_active = True
+    db.session.commit()
+    log_security_event("school_teacher_activated", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/teachers/<int:teacher_id>/deactivate")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_teacher_deactivate(teacher_id):
+    sid = _admin_structure_id()
+    teacher = SchoolTeacher.query.filter_by(id=teacher_id, structure_id=sid).first_or_404()
+    teacher.is_active = False
+    from ..models.school_teacher import SchoolTeacherAccessToken
+    SchoolTeacherAccessToken.query.filter_by(
+        structure_id=sid, teacher_id=teacher.id, used_at=None
+    ).update({"used_at": utc_now()}, synchronize_session=False)
+    db.session.commit()
+    log_security_event("school_teacher_deactivated", actor_type="admin", meta={"structure_id": sid})
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/teachers/<int:teacher_id>/invite")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("5 per hour")
+def school_teacher_invite(teacher_id):
+    sid = _admin_structure_id()
+    teacher = SchoolTeacher.query.filter_by(
+        id=teacher_id, structure_id=sid, is_active=True
+    ).first_or_404()
+    if not SchoolTeacherClassGrant.query.filter_by(teacher_id=teacher.id, structure_id=sid).first():
+        abort(409)
+    # Independent teacher-specific controls. Disabled unless explicitly configured.
+    if not current_app.config.get("SCHOOL_TEACHER_INVITATIONS_ENABLED", False):
+        abort(403)
+    allowed = {
+        e.strip().lower() for e in str(
+            current_app.config.get("SCHOOL_TEACHER_EMAIL_ALLOWLIST") or ""
+        ).split(",") if e.strip()
+    }
+    if teacher.email.strip().lower() not in allowed:
+        abort(403)
+    from ..models.school_teacher import SchoolTeacherAccessToken
+    last = (SchoolTeacherAccessToken.query.filter_by(
+        structure_id=sid, teacher_id=teacher.id
+    ).order_by(SchoolTeacherAccessToken.id.desc()).first())
+    if last and _as_utc(last.created_at) > utc_now() - timedelta(minutes=15):
+        abort(429)
+    raw = issue_teacher_token(structure_id=sid, teacher_id=teacher.id)
+    if not raw:
+        abort(403)
+    from ..services.notification_jobs import enqueue_email_notification
+    enqueue_email_notification(
+        recipient=teacher.email,
+        subject="HelpChain École — Accès enseignant / Учителски достъп",
+        template="emails/school_teacher_magic_link.html",
+        context={"teacher_name": teacher.display_name,
+                 "teacher_link": url_for("school_teacher_portal.teacher_consume", token=raw, _external=True)},
+        purpose="school_teacher_access", structure_id=sid,
+    )
+    log_security_event("school_teacher_invitation_queued", actor_type="admin", meta={"structure_id": sid})
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
 
