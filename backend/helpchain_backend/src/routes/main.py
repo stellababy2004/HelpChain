@@ -1669,7 +1669,15 @@ def inject_template_helpers():
 
 @main_bp.route("/", methods=["GET"])
 def index():
-    """Главна страница"""
+    """Главна страница; isolated school hosts use the school landing page."""
+    if (
+        os.environ.get("SCHOOL_PILOT_MODE", "").lower() == "true"
+        and request.host.split(":", 1)[0].lower() in {
+            "helpchain-ecole-staging.onrender.com",
+            "ecole.helpchain.live",
+        }
+    ):
+        return render_template("school_welcome.html")
     latest_requests = []
     active_count = 0
     try:
