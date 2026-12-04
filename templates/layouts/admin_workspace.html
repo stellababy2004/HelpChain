@@ -17,6 +17,7 @@
       <div class="demo-badge">DEMO MODE - {{ (config.DEMO_SCENARIO or 'pilot_ccas')|replace('_', ' ')|title }}</div>
     {% endif %}
     {% set current_path = request.path or '' %}
+    {% set school_ui = request.host.split(':')[0]|lower == 'ecole.helpchain.live' %}
     {% set is_ops_context = current_path.startswith('/ops') %}
     {% set cases_href = url_for('ops.ops_cases_list') if is_ops_context else url_for('admin.admin_cases_list') %}
     {% set notifications_href = url_for('ops.ops_notifications_list') if is_ops_context else url_for('admin.admin_notifications_list') %}
@@ -72,10 +73,20 @@
           <div class="hc-admin-shellbar__navrow">
             <div class="hc-admin-shellnav-scroller" aria-label="Navigation administration">
               <nav class="hc-admin-shellnav">
+                {% if school_ui %}
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if is_home_active else '' }}" href="{{ url_for('admin.admin_home') }}">Табло</a>
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path == '/admin/parent-communications/' else '' }}" href="{{ url_for('parent_communications.admin_index', lang='bg') }}">Родители и съобщения</a>
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if is_calendar_active else '' }}" href="{{ url_for('admin.admin_calendar') }}">Календар</a>
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/parent-communications/lessons') else '' }}" href="{{ url_for('parent_communications.school_lessons_index', lang='bg') }}">Класове и уроци</a>
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/team') else '' }}" href="{{ url_for('admin.admin_team') }}">Екип</a>
+                {% else %}
                 {% if admin_role == 'admin' and current_user.structure_id is not none %}
                   <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/team') else '' }}" href="{{ url_for('admin.admin_team') }}" {% if current_path.startswith('/admin/team') %}aria-current="page"{% endif %}>Équipe</a>
                 {% endif %}
                 <a class="hc-admin-shellnav__link {{ 'is-active' if is_home_active else '' }}" href="{{ url_for('admin.admin_home') }}" {% if is_home_active %}aria-current="page"{% endif %}>Accueil</a>
+                {% if admin_role == 'admin' and current_user.structure_id is not none %}
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/parent-communications') else '' }}" href="{{ url_for('parent_communications.admin_index', lang='bg') }}" {% if current_path.startswith('/admin/parent-communications') %}aria-current="page"{% endif %}>Родители / Parents</a>
+                {% endif %}
                 {% if adaptive_global_admin or adaptive_module_enabled('calendar') %}
                   <a class="hc-admin-shellnav__link {{ 'is-active' if is_calendar_active else '' }}" href="{{ url_for('admin.admin_calendar') }}" {% if is_calendar_active %}aria-current="page"{% endif %}>{{ _('Calendrier') }}</a>
                 {% endif %}
@@ -121,11 +132,12 @@
                 {% if adaptive_global_admin or adaptive_module_enabled('platform') %}
                   <a class="hc-admin-shellnav__link {{ 'is-active' if is_platform_active else '' }}" href="{{ url_for('admin.admin_structures') }}" {% if is_platform_active %}aria-current="page"{% endif %}>{{ _('Plateforme') }}</a>
                 {% endif %}
+                {% endif %}
               </nav>
             </div>
           </div>
 
-          {% if adaptive_global_admin or adaptive_module_enabled('pilotage') %}
+          {% if not school_ui and (adaptive_global_admin or adaptive_module_enabled('pilotage')) %}
           <div class="hc-admin-shellbar__subrow">
             <span class="hc-admin-shellsubnav__label">Pilotage</span>
             <div class="hc-admin-shellsubnav-scroller" aria-label="Navigation pilotage">

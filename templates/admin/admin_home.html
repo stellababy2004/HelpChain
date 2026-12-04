@@ -3,6 +3,9 @@
 {% block admin_body_class %} hc-admin-requests-page hc-ops-workspace-page hc-admin-home-page{% endblock %}
 
 {% block admin_content %}
+{% if request.host.split(':')[0]|lower == 'ecole.helpchain.live' %}
+  {% include 'admin/school_home.html' %}
+{% else %}
 {% set security_failed = security_summary.failed_logins_24h if security_summary.available else 0 %}
 {% set security_denied = security_summary.denied_actions_24h if security_summary.available else 0 %}
 {% set security_risky = security_summary.risky_actions_24h if security_summary.available else 0 %}
@@ -662,6 +665,7 @@
     </div>
   </div>
 </div>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

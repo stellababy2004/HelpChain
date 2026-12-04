@@ -79,6 +79,53 @@ def test_alembic_upgrade_on_clean_sqlite(tmp_path):
     # Expect at least these core tables to be present after applying migrations
     assert len(tables) > 0, "No tables created by Alembic migrations"
     assert "structures" in tables, f"Expected 'structures' table not found in {tables}"
+    private_file_indexes = {
+        index["name"] for index in inspector.get_indexes("school_private_lesson_files")
+    }
+    assert "ix_private_file_structure_lesson" in private_file_indexes
+    assert "ix_private_file_structure_teacher" in private_file_indexes
+    private_file_foreign_keys = inspector.get_foreign_keys(
+        "school_private_lesson_files"
+    )
+    assert any(
+        foreign_key["referred_table"] == "school_lessons"
+        and foreign_key["constrained_columns"] == ["structure_id", "lesson_id"]
+        for foreign_key in private_file_foreign_keys
+    )
+    assert any(
+        foreign_key["referred_table"] == "school_teachers"
+        and foreign_key["constrained_columns"]
+        == [
+            "structure_id",
+            "uploaded_by_teacher_id",
+        ]
+        for foreign_key in private_file_foreign_keys
+    )
+
+    with app.app_context():
+        command.downgrade(cfg, "20261203_1200")
+
+    inspector = inspect(engine)
+    private_file_indexes = {
+        index["name"] for index in inspector.get_indexes("school_private_lesson_files")
+    }
+    assert "ix_private_file_structure_lesson" not in private_file_indexes
+    assert "ix_private_file_structure_teacher" not in private_file_indexes
+    private_file_foreign_keys = inspector.get_foreign_keys(
+        "school_private_lesson_files"
+    )
+    assert not any(
+        foreign_key["constrained_columns"] == ["structure_id", "lesson_id"]
+        for foreign_key in private_file_foreign_keys
+    )
+    assert not any(
+        foreign_key["constrained_columns"]
+        == [
+            "structure_id",
+            "uploaded_by_teacher_id",
+        ]
+        for foreign_key in private_file_foreign_keys
+    )
 
 
 def test_enterprise_structure_migration_upgrade_and_downgrade(tmp_path):
@@ -143,7 +190,9 @@ def test_enterprise_structure_migration_upgrade_and_downgrade(tmp_path):
         assert "structure_contacts" in inspector.get_table_names()
         assert "structure_coverage_areas" in inspector.get_table_names()
         structure_columns = {col["name"] for col in inspector.get_columns("structures")}
-        service_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        service_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert enterprise_structure_columns <= structure_columns
         assert enterprise_service_columns <= service_columns
 
@@ -152,7 +201,9 @@ def test_enterprise_structure_migration_upgrade_and_downgrade(tmp_path):
         assert "structure_contacts" not in inspector.get_table_names()
         assert "structure_coverage_areas" not in inspector.get_table_names()
         structure_columns = {col["name"] for col in inspector.get_columns("structures")}
-        service_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        service_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert enterprise_structure_columns.isdisjoint(structure_columns)
         assert enterprise_service_columns.isdisjoint(service_columns)
 
@@ -203,12 +254,16 @@ def test_enterprise_service_catalog_migration_upgrade_and_downgrade(tmp_path):
         command.upgrade(cfg, "20260728_1800")
         engine = canonical_db.engine
         inspector = inspect(engine)
-        service_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        service_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert service_catalog_columns <= service_columns
 
         command.downgrade(cfg, "20260728_1500")
         inspector = inspect(engine)
-        service_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        service_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert service_catalog_columns.isdisjoint(service_columns)
 
 
@@ -237,15 +292,24 @@ def test_enterprise_workspace_phase5_migration_upgrade_and_downgrade(tmp_path):
 
     contact_columns = {"preferred_communication"}
     service_columns_expected = {"notes"}
-    coverage_columns = {"region", "administrative_code", "geometry_kind", "geometry_data_json"}
+    coverage_columns = {
+        "region",
+        "administrative_code",
+        "geometry_kind",
+        "geometry_data_json",
+    }
 
     with app.app_context():
         command.upgrade(cfg, "20260729_1200")
         engine = canonical_db.engine
         inspector = inspect(engine)
 
-        actual_contact_columns = {col["name"] for col in inspector.get_columns("structure_contacts")}
-        actual_service_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        actual_contact_columns = {
+            col["name"] for col in inspector.get_columns("structure_contacts")
+        }
+        actual_service_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         actual_coverage_columns = {
             col["name"] for col in inspector.get_columns("structure_coverage_areas")
         }
@@ -287,15 +351,21 @@ def test_service_workspace_migration_upgrade_and_downgrade(tmp_path):
         command.upgrade(cfg, "20260729_1600")
         engine = canonical_db.engine
         inspector = inspect(engine)
-        actual_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        actual_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert expected_columns <= actual_columns
 
         command.downgrade(cfg, "20260729_1200")
         inspector = inspect(engine)
-        actual_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        actual_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert expected_columns.isdisjoint(actual_columns)
 
         command.upgrade(cfg, "20260729_1600")
         inspector = inspect(engine)
-        actual_columns = {col["name"] for col in inspector.get_columns("structure_services")}
+        actual_columns = {
+            col["name"] for col in inspector.get_columns("structure_services")
+        }
         assert expected_columns <= actual_columns

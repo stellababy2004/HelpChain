@@ -20664,3 +20664,73 @@ msgstr "Препоръчани действия"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Проследявайте пътя от прегледите до изпратените формуляри."
+
+msgid "Portail scolaire · HelpChain"
+msgstr "Училищен портал · HelpChain"
+
+
+msgid "Tableau de bord scolaire"
+msgstr "Училищно табло"
+
+
+msgid ""
+"Communication avec les parents, événements scolaires et ressources "
+"pédagogiques au même endroit."
+msgstr ""
+"Комуникация с родителите, училищни събития и учебни материали на едно място."
+
+
+msgid "Parents et messages"
+msgstr "Родители и съобщения"
+
+
+msgid "Invitations des parents, messages et événements scolaires."
+msgstr "Покани за родители, съобщения и училищни събития."
+
+
+msgid "Ouvrir la communication"
+msgstr "Отвори комуникацията"
+
+
+msgid "Classes et leçons"
+msgstr "Класове и уроци"
+
+
+msgid "Préparez des leçons et des devoirs pour les élèves absents."
+msgstr "Подготвяй уроци и домашни работи за отсъстващите ученици."
+
+
+msgid "Ouvrir les leçons"
+msgstr "Отвори уроците"
+
+
+msgid "Calendrier scolaire"
+msgstr "Календар"
+
+
+msgid "Consultez les dates scolaires et les événements à venir."
+msgstr "Преглед на училищните дати и предстоящите събития."
+
+
+msgid "Ouvrir le calendrier"
+msgstr "Отвори календара"
+
+
+msgid "Équipe scolaire"
+msgstr "Училищен екип"
+
+
+msgid "Accédez à la gestion de l'équipe scolaire."
+msgstr "Достъп до управлението на училищния екип."
+
+
+msgid "Ouvrir l'équipe"
+msgstr "Отвори екипа"
+
+
+msgid ""
+"Version pilote — utilisez uniquement des données de test jusqu'à la fin des "
+"vérifications de sécurité et de confidentialité."
+msgstr ""
+"Пилотна версия — използвайте само тестови данни до приключване на проверките"
+" за сигурност и поверителност."

@@ -43,6 +43,14 @@ class Config:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 60 * 60 * 2  # 2 hours
 
+    # School-only teacher invitations: explicit opt-in and recipient allowlist.
+    SCHOOL_TEACHER_INVITATIONS_ENABLED = os.getenv(
+        "SCHOOL_TEACHER_INVITATIONS_ENABLED", "false"
+    ).strip().lower() in ("true", "1", "yes")
+    SCHOOL_TEACHER_EMAIL_ALLOWLIST = os.getenv(
+        "SCHOOL_TEACHER_EMAIL_ALLOWLIST", ""
+    )
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # ✅ Admin credentials (from .env)

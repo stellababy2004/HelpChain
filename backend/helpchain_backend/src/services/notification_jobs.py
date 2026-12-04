@@ -177,9 +177,8 @@ def _deliver_email_without_job(
         )
     )
     logger.info(
-        "[NOTIFY] direct email fallback delivered=%s recipient=%s purpose=%s",
+        "[NOTIFY] direct email fallback delivered=%s purpose=%s",
         delivered,
-        recipient,
         purpose,
     )
     return None, delivered
@@ -336,12 +335,16 @@ def deliver_notification_job(job: NotificationJob) -> bool:
         db.session.rollback()
         try:
             if int(job.attempts or 0) < int(job.max_attempts or 0):
-                _reschedule_job(job, str(exc))
+                _reschedule_job(job, "delivery_error")
             else:
-                _dead_letter_job(job, str(exc))
+                _dead_letter_job(job, "delivery_error")
         except Exception:
             db.session.rollback()
-        logger.exception("[NOTIFY] job=%s delivery error", job.id)
+        logger.error(
+            "[NOTIFY] job=%s delivery error | error_type=%s",
+            job.id,
+            type(exc).__name__,
+        )
         return False
 
 
