@@ -20443,3 +20443,73 @@ msgstr "Recommended actions"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Track journeys from page views to submitted forms to identify friction points."
+
+msgid "Portail scolaire · HelpChain"
+msgstr "School portal · HelpChain"
+
+
+msgid "Tableau de bord scolaire"
+msgstr "School dashboard"
+
+
+msgid ""
+"Communication avec les parents, événements scolaires et ressources "
+"pédagogiques au même endroit."
+msgstr ""
+"Parent communication, school events and learning resources in one place."
+
+
+msgid "Parents et messages"
+msgstr "Parents and messages"
+
+
+msgid "Invitations des parents, messages et événements scolaires."
+msgstr "Parent invitations, messages and school events."
+
+
+msgid "Ouvrir la communication"
+msgstr "Open communication"
+
+
+msgid "Classes et leçons"
+msgstr "Classes and lessons"
+
+
+msgid "Préparez des leçons et des devoirs pour les élèves absents."
+msgstr "Prepare lessons and homework for absent students."
+
+
+msgid "Ouvrir les leçons"
+msgstr "Open lessons"
+
+
+msgid "Calendrier scolaire"
+msgstr "Calendar"
+
+
+msgid "Consultez les dates scolaires et les événements à venir."
+msgstr "View school dates and upcoming events."
+
+
+msgid "Ouvrir le calendrier"
+msgstr "Open calendar"
+
+
+msgid "Équipe scolaire"
+msgstr "School team"
+
+
+msgid "Accédez à la gestion de l'équipe scolaire."
+msgstr "Access school team management."
+
+
+msgid "Ouvrir l'équipe"
+msgstr "Open team"
+
+
+msgid ""
+"Version pilote — utilisez uniquement des données de test jusqu'à la fin des "
+"vérifications de sécurité et de confidentialité."
+msgstr ""
+"Pilot version — use test data only until security and privacy checks are "
+"complete."

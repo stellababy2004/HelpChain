@@ -21113,3 +21113,74 @@ msgstr "Actions recommandées"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
+
+msgid "Portail scolaire · HelpChain"
+msgstr "Portail scolaire · HelpChain"
+
+
+msgid "Tableau de bord scolaire"
+msgstr "Tableau de bord scolaire"
+
+
+msgid ""
+"Communication avec les parents, événements scolaires et ressources "
+"pédagogiques au même endroit."
+msgstr ""
+"Communication avec les parents, événements scolaires et ressources "
+"pédagogiques au même endroit."
+
+
+msgid "Parents et messages"
+msgstr "Parents et messages"
+
+
+msgid "Invitations des parents, messages et événements scolaires."
+msgstr "Invitations des parents, messages et événements scolaires."
+
+
+msgid "Ouvrir la communication"
+msgstr "Ouvrir la communication"
+
+
+msgid "Classes et leçons"
+msgstr "Classes et leçons"
+
+
+msgid "Préparez des leçons et des devoirs pour les élèves absents."
+msgstr "Préparez des leçons et des devoirs pour les élèves absents."
+
+
+msgid "Ouvrir les leçons"
+msgstr "Ouvrir les leçons"
+
+
+msgid "Calendrier scolaire"
+msgstr "Calendrier scolaire"
+
+
+msgid "Consultez les dates scolaires et les événements à venir."
+msgstr "Consultez les dates scolaires et les événements à venir."
+
+
+msgid "Ouvrir le calendrier"
+msgstr "Ouvrir le calendrier"
+
+
+msgid "Équipe scolaire"
+msgstr "Équipe scolaire"
+
+
+msgid "Accédez à la gestion de l'équipe scolaire."
+msgstr "Accédez à la gestion de l'équipe scolaire."
+
+
+msgid "Ouvrir l'équipe"
+msgstr "Ouvrir l'équipe"
+
+
+msgid ""
+"Version pilote — utilisez uniquement des données de test jusqu'à la fin des "
+"vérifications de sécurité et de confidentialité."
+msgstr ""
+"Version pilote — utilisez uniquement des données de test jusqu'à la fin des "
+"vérifications de sécurité et de confidentialité."
