@@ -1,6 +1,8 @@
 from datetime import timedelta
 import hashlib
 
+import pytest
+
 from backend.models import AdminUser, Structure, utc_now
 from backend.helpchain_backend.src.models.parent_communication import (
     AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
@@ -63,6 +65,64 @@ def test_parent_self_service_unknown_and_duplicate_email(client, session, app, m
     assert sent == []
 
 
+@pytest.mark.parametrize(
+    ("delivery_result", "expected_outcome"),
+    [((object(), True), "accepted"), ((object(), False), "not_accepted")],
+)
+def test_parent_self_service_records_privacy_safe_delivery_outcome(
+    client, session, app, monkeypatch, caplog, delivery_result, expected_outcome
+):
+    _, _, _, parent, _, _ = _seed(session)
+    app.config["PARENT_COMMUNICATION_SELF_SERVICE_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ALLOWLIST"] = parent.email
+    monkeypatch.setattr(
+        "backend.helpchain_backend.src.services.notification_jobs.enqueue_email_notification",
+        lambda **_kwargs: delivery_result,
+    )
+
+    response = client.post("/parents/request-link", data={"email": parent.email})
+
+    assert response.status_code == 200
+    assert ParentAccessToken.query.filter_by(parent_contact_id=parent.id).count() == 1
+    assert f"outcome={expected_outcome}" in caplog.text
+    assert parent.email not in caplog.text
+
+
+def test_parent_self_service_records_delivery_exception_without_leaking_recipient(
+    client, session, app, monkeypatch, caplog
+):
+    _, _, _, parent, _, _ = _seed(session)
+    app.config["PARENT_COMMUNICATION_SELF_SERVICE_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ALLOWLIST"] = parent.email
+
+    def raise_delivery_error(**_kwargs):
+        raise RuntimeError("provider unavailable")
+
+    monkeypatch.setattr(
+        "backend.helpchain_backend.src.services.notification_jobs.enqueue_email_notification",
+        raise_delivery_error,
+    )
+
+    response = client.post("/parents/request-link", data={"email": parent.email})
+
+    assert response.status_code == 200
+    assert ParentAccessToken.query.filter_by(parent_contact_id=parent.id).count() == 1
+    assert "error_type=RuntimeError" in caplog.text
+    assert parent.email not in caplog.text
+
+
+def test_parent_self_service_rate_limit_is_enforced(client):
+    responses = [
+        client.post("/parents/request-link", data={"email": "unknown@test.local"})
+        for _ in range(4)
+    ]
+
+    assert [response.status_code for response in responses[:3]] == [200, 200, 200]
+    assert responses[3].status_code == 429
+
+
 def test_magic_link_expiry_and_replay(client, session):
     one, _, _, p1, _, _ = _seed(session)
     raw = "synthetic-token"
@@ -74,3 +134,29 @@ def test_magic_link_expiry_and_replay(client, session):
     session.add(token); session.commit()
     assert client.get(f"/parents/access/{raw2}").status_code == 303
     assert client.get(f"/parents/access/{raw2}").status_code == 400
+
+
+@pytest.mark.parametrize("delivered", [True, False])
+def test_parent_invitation_returns_actual_delivery_result(session, app, monkeypatch, delivered):
+    from backend.helpchain_backend.src.routes.parent_portal import _queue_invitation
+    _, _, _, parent, _, _ = _seed(session)
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ALLOWLIST"] = parent.email
+    monkeypatch.setattr(
+        "backend.helpchain_backend.src.services.notification_jobs.enqueue_email_notification",
+        lambda **_kwargs: (None, delivered),
+    )
+    with app.test_request_context("/admin/parent-communications/"):
+        assert _queue_invitation(parent, "synthetic-test-token") is delivered
+
+
+def test_parent_invitation_disabled_does_not_send(session, app, monkeypatch):
+    from backend.helpchain_backend.src.routes.parent_portal import _queue_invitation
+    _, _, _, parent, _, _ = _seed(session)
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = False
+    monkeypatch.setattr(
+        "backend.helpchain_backend.src.services.notification_jobs.enqueue_email_notification",
+        lambda **_kwargs: pytest.fail("mail must not be sent"),
+    )
+    with app.test_request_context("/admin/parent-communications/"):
+        assert _queue_invitation(parent, "synthetic-test-token") is False

@@ -19,9 +19,9 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 try:
-    from backend.extensions import babel, csrf, db, mail, migrate
+    from backend.extensions import babel, csrf, db, limiter, mail, migrate
 except ModuleNotFoundError:
-    from .extensions import babel, csrf, db, mail, migrate
+    from .extensions import babel, csrf, db, limiter, mail, migrate
 
 from .security_logging import log_security_event
 
@@ -786,6 +786,7 @@ def create_app(config_object=None) -> Flask:
 
     # CSRF for browser forms (JWT APIs are exempted per-blueprint)
     csrf.init_app(app)
+    limiter.init_app(app)
 
     @app.before_request
     def _relax_secure_cookie_for_local_http():

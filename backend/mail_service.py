@@ -446,8 +446,8 @@ def send_notification_email(
             recipient.encode("ascii")
         except UnicodeEncodeError:
             logger.error(
-                "Recipient email must be ASCII for this SMTP server (no SMTPUTF8): %r",
-                recipient,
+                "Recipient email is not SMTPUTF8-compatible | purpose=%s",
+                _sanitize_for_log(purpose),
             )
             _log_email_event(
                 email_h=_email_hash(recipient),
@@ -485,10 +485,9 @@ def send_notification_email(
         # Dev/test safety: allow mocking email delivery without touching SMTP.
         if os.environ.get("MAIL_MOCK", "").lower() in ("true", "1", "yes"):
             logger.info(
-                "[MAIL_MOCK] Email suppressed | to=%s | subject=%s | template=%s",
-                _sanitize_for_log(recipient),
-                _sanitize_for_log(subject),
+                "[MAIL_MOCK] Email suppressed | template=%s | purpose=%s",
                 _sanitize_for_log(template),
+                _sanitize_for_log(purpose),
             )
             _log_email_event(
                 email_h=email_h,
@@ -544,9 +543,7 @@ def send_notification_email(
         broker = os.environ.get("CELERY_BROKER_URL") or os.environ.get("BROKER_URL")
         if broker:
             logger.info(
-                "Email broker configured but bypassed; using direct send | to=%s | subject=%s | purpose=%s",
-                _sanitize_for_log(recipient),
-                _sanitize_for_log(subject),
+                "Email broker configured but bypassed; using direct send | purpose=%s",
                 _sanitize_for_log(purpose),
             )
 
@@ -569,9 +566,7 @@ def send_notification_email(
             recipient = demo_target
             if _norm_email(mail_user) != demo_target:
                 logger.error(
-                    "Demo notification SMTP config invalid: MAIL_USERNAME must be %s, got %r",
-                    demo_target,
-                    mail_user,
+                    "Demo notification SMTP config invalid: MAIL_USERNAME mismatch"
                 )
                 _log_email_event(
                     email_h=email_h,
@@ -583,9 +578,7 @@ def send_notification_email(
                 return False
             if _norm_email(mail_sender) != demo_target:
                 logger.error(
-                    "Demo notification SMTP config invalid: MAIL_DEFAULT_SENDER must be %s, got %r",
-                    demo_target,
-                    mail_sender,
+                    "Demo notification SMTP config invalid: MAIL_DEFAULT_SENDER mismatch"
                 )
                 _log_email_event(
                     email_h=email_h,
@@ -596,10 +589,7 @@ def send_notification_email(
                 )
                 return False
             logger.info(
-                "Demo notification SMTP routing | authenticated_account=%s | sender=%s | recipient=%s",
-                mail_user,
-                mail_sender,
-                recipient,
+                "Demo notification SMTP routing configured"
             )
 
         if not (
@@ -667,9 +657,8 @@ def send_notification_email(
             reply_to=(reply_to or mail_user),
         ):
             logger.info(
-                "Email sent via Resend | to=%s | subject=%s",
-                _sanitize_for_log(recipient),
-                _sanitize_for_log(subject),
+                "Email sent via Resend | purpose=%s",
+                _sanitize_for_log(purpose),
             )
             _log_email_event(
                 email_h=email_h,
@@ -691,25 +680,30 @@ def send_notification_email(
                 server.login(mail_user, mail_pass)
                 server.send_message(msg)
         except smtplib.SMTPAuthenticationError as smtp_auth_e:
-            logger.exception(
-                "Direct SMTP auth failed exactly: %r",
-                smtp_auth_e,
+            logger.error(
+                "Direct SMTP authentication failed | purpose=%s | error_type=%s",
+                _sanitize_for_log(purpose),
+                type(smtp_auth_e).__name__,
             )
             _log_email_event(
                 email_h=email_h,
                 purpose=purpose,
                 outcome="failed",
-                reason=f"smtp_auth_error:{smtp_auth_e}",
+                reason="smtp_auth_error",
                 structure_id=sid,
             )
             return False
         except Exception as smtp_e:
-            logger.exception("Direct SMTP send failed: %s", smtp_e)
+            logger.error(
+                "Direct SMTP send failed | purpose=%s | error_type=%s",
+                _sanitize_for_log(purpose),
+                type(smtp_e).__name__,
+            )
             # Dev-friendly fallback: write to a local file for manual inspection.
             try:
                 with open("sent_emails.txt", "a", encoding="utf-8") as f:
                     f.write(f"\n--- {utc_now().isoformat()} ---\n")
-                    f.write(f"To: {recipient}\nSubject: {subject}\n\n")
+                    f.write("[Email recipient and subject redacted]\n\n")
                     if magic_url or purpose == "admin_team_invitation":
                         f.write("[Sensitive email body redacted]")
                     else:
@@ -718,7 +712,10 @@ def send_notification_email(
                         f.write(html_content)
                     f.write("\n")
             except Exception as e:
-                print("EMAIL ERROR:", str(e))
+                logger.warning(
+                    "Email diagnostic fallback failed | error_type=%s",
+                    type(e).__name__,
+                )
                 raise
             _log_email_event(
                 email_h=email_h,
@@ -742,18 +739,17 @@ def send_notification_email(
             )
 
         logger.info(
-            "Email sent successfully | to=%s | subject=%s",
-            _sanitize_for_log(recipient),
-            _sanitize_for_log(subject),
+            "Email sent successfully | purpose=%s",
+            _sanitize_for_log(purpose),
         )
         _log_email_event(email_h=email_h, purpose=purpose, outcome="sent", reason=None)
         return True
 
     except Exception as e:
         logger.error(
-            "Failed to queue email to %s: %s",
-            _sanitize_for_log(recipient),
-            e,
+            "Email delivery failed | purpose=%s | error_type=%s",
+            _sanitize_for_log(purpose),
+            type(e).__name__,
         )
         try:
             if recipient:
@@ -764,7 +760,10 @@ def send_notification_email(
                     reason="unexpected_error",
                 )
         except Exception as e:
-            print("EMAIL ERROR:", str(e))
+            logger.warning(
+                "Email event logging failed | error_type=%s",
+                type(e).__name__,
+            )
             raise
 
         # Track failed email queuing
@@ -772,7 +771,7 @@ def send_notification_email(
             analytics_service.track_event(
                 event_type="email_queue_failed",
                 event_category="notification",
-                context={"recipient": recipient, "template": template, "error": str(e)},
+                context={"template": template, "error_type": type(e).__name__},
             )
 
         return False

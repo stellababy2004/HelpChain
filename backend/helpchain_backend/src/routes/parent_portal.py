@@ -71,20 +71,32 @@ def _issue_token(contact: ParentContact) -> str:
     return raw
 
 
-def _queue_invitation(contact: ParentContact, raw: str) -> None:
+def _queue_invitation(contact: ParentContact, raw: str) -> bool:
     # Local/test safety is fail-closed: no external mail is sent unless explicitly enabled.
     if not current_app.config.get("PARENT_COMMUNICATION_EMAIL_ENABLED", False):
-        return
+        current_app.logger.warning("Parent invitation suppressed: email disabled")
+        return False
     allowed = {e.strip().lower() for e in str(current_app.config.get("PARENT_COMMUNICATION_EMAIL_ALLOWLIST") or "").split(",") if e.strip()}
     if contact.email.strip().lower() not in allowed:
         current_app.logger.warning("Parent invitation suppressed: recipient not allowlisted")
-        return
+        return False
     from ..services.notification_jobs import enqueue_email_notification
     link = url_for("parent_portal.parent_consume", token=raw, _external=True)
     template = "emails/parent_magic_link_bg.html" if contact.preferred_locale == "bg" else "emails/parent_magic_link_fr.html"
-    enqueue_email_notification(recipient=contact.email, subject="HelpChain", template=template,
-                               context={"parent_link": link, "locale": contact.preferred_locale},
-                               purpose="parent_access", structure_id=contact.structure_id)
+    try:
+        _, delivered = enqueue_email_notification(
+            recipient=contact.email,
+            subject="HelpChain",
+            template=template,
+            context={"parent_link": link, "locale": contact.preferred_locale},
+            purpose="parent_access",
+            structure_id=contact.structure_id,
+        )
+        current_app.logger.info("Parent magic-link delivery attempted | outcome=%s", "accepted" if delivered else "not_accepted")
+        return bool(delivered)
+    except Exception as exc:
+        current_app.logger.warning("Parent magic-link delivery attempt failed | error_type=%s", type(exc).__name__)
+        return False
 
 
 def _parent_locale(default="fr"):
@@ -297,9 +309,12 @@ def create_contact():
         contact = ParentContact(structure_id=sid, email=email, preferred_locale=locale); db.session.add(contact)
     else:
         contact.is_active, contact.deleted_at, contact.preferred_locale = True, None, locale
-    raw = _issue_token(contact); db.session.commit(); _queue_invitation(contact, raw)
+    raw = _issue_token(contact); db.session.commit(); delivered = _queue_invitation(contact, raw)
     log_security_event("parent_contact_invited", actor_type="admin", meta={"structure_id": sid})
-    flash("Поканата е създадена." if _parent_locale() == "bg" else "Invitation créée.", "success")
+    if delivered:
+        flash("Имейлът е приет за изпращане." if _parent_locale() == "bg" else "E-mail accepté pour envoi.", "success")
+    else:
+        flash("Поканата е създадена, но имейлът не е изпратен. Проверете настройките за изпращане." if _parent_locale() == "bg" else "Invitation créée, mais l'e-mail n'a pas été envoyé. Vérifiez la configuration d'envoi.", "warning")
     return redirect(url_for("parent_communications.admin_index"), code=303)
 
 
