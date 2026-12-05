@@ -168,6 +168,34 @@ def teacher_calendar(teacher):
     )
 
 
+@teacher_bp.post("/classes/<int:class_id>/rename")
+@teacher_required
+def teacher_rename_class(teacher, class_id):
+    """Rename only a class explicitly granted to this active teacher."""
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    school_class = SchoolClass.query.filter_by(
+        id=class_id, structure_id=teacher.structure_id
+    ).first_or_404()
+    name = (request.form.get("name") or "").strip()
+    if not name or len(name) > 120 or any(ord(char) < 32 for char in name):
+        abort(400)
+    duplicate = SchoolClass.query.filter_by(
+        structure_id=teacher.structure_id, name=name
+    ).first()
+    if duplicate is not None and duplicate.id != school_class.id:
+        abort(409)
+    school_class.name = name
+    db.session.commit()
+    log_security_event(
+        "school_teacher_class_renamed", actor_type="teacher",
+        meta={"structure_id": teacher.structure_id, "class_id": class_id},
+    )
+    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+
+
 @teacher_bp.get("/classes/<int:class_id>")
 @teacher_required
 def teacher_class(teacher, class_id):

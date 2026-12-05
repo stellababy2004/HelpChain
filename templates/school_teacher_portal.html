@@ -95,7 +95,16 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 </div>{% endfor %}{% endfor %}
 </div>
 {% elif page == 'class' %}
-<p><a href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') }}">← {{ 'Моите класове' if bg else 'Mes classes' }}</a></p><h1>{{ school_class.name }}</h1><p><a class="btn btn-secondary" href="{{ url_for('school_teacher_portal.teacher_parent_preview', class_id=school_class.id, lang='bg' if bg else 'fr') }}">👁 {{ 'Преглед като родител' if bg else 'Aperçu parent' }}</a></p><p class="lead">{{ 'Подгответе урок като чернова и го публикувайте, когато е готов за родителите.' if bg else 'Préparez votre cours en brouillon, puis publiez-le quand il est prêt pour les parents.' }}</p>
+<p><a href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') }}">← {{ 'Моите класове' if bg else 'Mes classes' }}</a></p><h1>{{ school_class.name }}</h1>
+<details class="card" style="margin:14px 0;padding:18px">
+<summary style="cursor:pointer;font-weight:700">✏️ {{ 'Преименувай класа' if bg else 'Renommer la classe' }}</summary>
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_rename_class', class_id=school_class.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label for="rename_class_name">{{ 'Ново име' if bg else 'Nouveau nom' }}</label>
+<input id="rename_class_name" name="name" maxlength="120" value="{{ school_class.name }}" required></div>
+<button class="btn" type="submit">{{ 'Запази името' if bg else 'Enregistrer le nom' }}</button>
+</form></details>
+<p><a class="btn btn-secondary" href="{{ url_for('school_teacher_portal.teacher_parent_preview', class_id=school_class.id, lang='bg' if bg else 'fr') }}">👁 {{ 'Преглед като родител' if bg else 'Aperçu parent' }}</a></p><p class="lead">{{ 'Подгответе урок като чернова и го публикувайте, когато е готов за родителите.' if bg else 'Préparez votre cours en brouillon, puis publiez-le quand il est prêt pour les parents.' }}</p>
 <section class="card"><h2>{{ 'Нов урок' if bg else 'Nouveau cours' }} <span class="pill draft">{{ 'Чернова' if bg else 'Brouillon' }}</span></h2>
 <form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div class="field"><label for="title">{{ 'Заглавие' if bg else 'Titre' }}</label><input id="title" name="title" maxlength="200" required placeholder="{{ 'Например: Урок по природознание' if bg else 'Exemple : leçon de sciences' }}"></div>
