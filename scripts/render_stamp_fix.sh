@@ -13,9 +13,11 @@ echo "[HC] render_stamp_fix.sh running"
 "$PY" -m pip install --upgrade pip
 "$PY" -m pip install -r requirements.txt
 
-echo "[HC] Compiling French translations..."
-"$PY" -m babel.messages.frontend compile -d translations -l fr
-test -s translations/fr/LC_MESSAGES/messages.mo
+echo "[HC] Compiling FR/BG/EN translations..."
+for locale in fr bg en; do
+  "$PY" -m babel.messages.frontend compile -d translations -l "$locale"
+  test -s "translations/$locale/LC_MESSAGES/messages.mo"
+done
 
 
 if [ "${HC_ENABLE_DB_STAMP_FIX:-0}" = "1" ]; then

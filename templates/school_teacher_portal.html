@@ -2,7 +2,7 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ 'Моите класове' if page == 'home' else school_class.name if page == 'class' else 'Учителски портал' }} · HelpChain École</title>
+<title>{{ 'Моите класове' if page == 'home' else school_class.name if page == 'class' else 'Учителски портал' }} {{ _('Teacher page title suffix') }}</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#173451;background:#f2f5fb;font-size:16px}
 *{box-sizing:border-box}body{margin:0}a{color:#245ab2}a:hover{text-decoration:none}
@@ -47,42 +47,42 @@ input,textarea{border-radius:12px;border-color:#c5d8e8;min-height:44px}input:foc
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><a class="brand" href="{{ url_for('school_teacher_portal.teacher_home') if page != 'start' else url_for('school_teacher_portal.teacher_start') }}">HelpChain <span style="color:#3674c6">École</span></a><span class="tag">Учителско пространство</span></header>
+<header class="top"><a class="brand" href="{{ url_for('school_teacher_portal.teacher_home') if page != 'start' else url_for('school_teacher_portal.teacher_start') }}">{{ _('HelpChain brand name') }} <span style="color:#3674c6">{{ _('École brand name') }}</span></a><span class="tag">{{ _('Espace enseignant') }}</span></header>
 {% if page == 'start' %}
-<section class="card"><h1>Учителски портал</h1><p class="lead">Достъпът е само с персонална покана от училището. Ако сте учител, използвайте получения по имейл линк за вход.</p></section>
+<section class="card"><h1>{{ _('Portail enseignant') }}</h1><p class="lead">{{ _('L’accès se fait uniquement sur invitation personnelle de l’établissement. Si vous êtes enseignant, utilisez le lien reçu par e-mail.') }}</p></section>
 {% elif page == 'home' %}
-<h1>Моите класове</h1><p class="lead">Добре дошли, {{ teacher.display_name }}. Тук виждате само класовете, за които имате разрешение.</p>
-{% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id) }}"><strong>{{ c.name }}</strong><span class="muted">Виж уроците и домашните работи →</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">Все още нямате разрешени класове. Свържете се с училището.</p></div>{% endif %}
-<form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}" style="margin-top:26px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-secondary" type="submit">Изход</button></form>
+<h1>{{ _('Mes classes') }}</h1><p class="lead">{{ _('Bienvenue, {name}. Vous ne voyez que les classes auxquelles vous avez accès.').format(name=teacher.display_name) }}</p>
+{% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id) }}"><strong>{{ c.name }}</strong><span class="muted">{{ _('Voir les cours et devoirs →') }}</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">{{ _('Aucune classe ne vous est encore attribuée. Contactez l’établissement.') }}</p></div>{% endif %}
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}" style="margin-top:26px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-secondary" type="submit">{{ _('Déconnexion') }}</button></form>
 {% elif page == 'class' %}
-<p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← Моите класове</a></p><h1>{{ school_class.name }}</h1><p class="lead">Подгответе урок като чернова и го публикувайте, когато е готов за родителите.</p>
-<section class="card"><h2>Нов урок <span class="pill draft">Чернова</span></h2>
+<p><a href="{{ url_for('school_teacher_portal.teacher_home') }}">← {{ _('Mes classes') }}</a></p><h1>{{ school_class.name }}</h1><p class="lead">{{ _('Préparez un cours en brouillon et publiez-le lorsqu’il est prêt pour les parents.') }}</p>
+<section class="card"><h2>{{ _('Nouveau cours') }} <span class="pill draft">{{ _('Brouillon') }}</span></h2>
 <form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<div class="field"><label for="title">Заглавие</label><input id="title" name="title" maxlength="200" required placeholder="Например: Урок по природознание"></div>
-<div class="form-grid"><div class="field"><label for="subject">Предмет</label><input id="subject" name="subject" maxlength="120" required></div><div class="field"><label for="lesson_date">Дата</label><input id="lesson_date" name="lesson_date" type="date" required></div></div>
-<div class="field"><label for="summary">Описание</label><textarea id="summary" name="summary" maxlength="10000" placeholder="Какво изучавахме в часа?"></textarea></div>
-<div class="field"><label for="homework">Домашна работа</label><textarea id="homework" name="homework" maxlength="10000" placeholder="Задачи за самостоятелна работа"></textarea></div>
-<button class="btn" type="submit">Запази чернова</button></form></section>
-<section class="card"><h2>Уроци</h2>
+<div class="field"><label for="title">{{ _('Titre') }}</label><input id="title" name="title" maxlength="200" required placeholder="Например: Урок по природознание"></div>
+<div class="form-grid"><div class="field"><label for="subject">{{ _('Matière') }}</label><input id="subject" name="subject" maxlength="120" required></div><div class="field"><label for="lesson_date">{{ _('Date du cours') }}</label><input id="lesson_date" name="lesson_date" type="date" required></div></div>
+<div class="field"><label for="summary">{{ _('Description') }}</label><textarea id="summary" name="summary" maxlength="10000" placeholder="Какво изучавахме в часа?"></textarea></div>
+<div class="field"><label for="homework">{{ _('Devoirs') }}</label><textarea id="homework" name="homework" maxlength="10000" placeholder="Задачи за самостоятелна работа"></textarea></div>
+<button class="btn" type="submit">{{ _('Enregistrer le brouillon') }}</button></form></section>
+<section class="card"><h2>{{ _('Cours') }}</h2>
 {% for lesson in lessons %}<article class="lesson"><div class="lesson-head"><span class="meta">{{ lesson.lesson_date.strftime('%d.%m.%Y') }} · {{ lesson.subject }}</span><span class="pill {{ '' if lesson.published_at else 'draft' }}">{{ 'Публикуван' if lesson.published_at else 'Чернова' }}</span></div><h3>{{ lesson.title }}</h3>
 {% if files_by_lesson.get(lesson.id) %}
-<div class="field"><strong>Прикачени файлове</strong><ul>
-{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">({{ (item.size_bytes / 1024)|round|int }} KB)</span></li>{% endfor %}
+<div class="field"><strong>{{ _('Fichiers joints') }}</strong><ul>
+{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">{{ _('File size in KB').format(size=(item.size_bytes / 1024)|round|int) }}</span></li>{% endfor %}
 </ul></div>{% endif %}
 {% if resources_by_lesson.get(lesson.id) %}<ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul>{% endif %}
 {% if lesson.created_by_teacher_id == teacher.id %}
 <form method="post" enctype="multipart/form-data" action="{{ url_for('school_teacher_portal.teacher_upload_lesson_file', class_id=school_class.id, lesson_id=lesson.id) }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<div class="form-grid"><div class="field"><label>Име на файла<input name="label" maxlength="200" required placeholder="Например: Упражнения за урока"></label></div><div class="field"><label>PDF или изображение (до 10 MB)<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label></div></div>
-<button class="btn btn-secondary" type="submit">Качи файл</button>
+<div class="form-grid"><div class="field"><label>{{ _('Nom du fichier') }}<input name="label" maxlength="200" required placeholder="Например: Упражнения за урока"></label></div><div class="field"><label>{{ _('PDF ou image (10 Mo maximum)') }}<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label></div></div>
+<button class="btn btn-secondary" type="submit">{{ _('Importer le fichier') }}</button>
 </form>
 <form method="post" action="{{ url_for('school_teacher_portal.teacher_add_resource', class_id=school_class.id, lesson_id=lesson.id) }}" style="margin-top:14px">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<div class="form-grid"><div class="field"><label>Име на материала<input name="label" maxlength="200" required placeholder="Например: Упражнения"></label></div><div class="field"><label>HTTPS линк към материала<input name="resource_url" type="url" maxlength="2048" required placeholder="https://..."></label></div></div>
-<button class="btn btn-secondary" type="submit">Добави материал</button>
+<div class="form-grid"><div class="field"><label>{{ _('Nom de la ressource') }}<input name="label" maxlength="200" required placeholder="Например: Упражнения"></label></div><div class="field"><label>{{ _('Lien HTTPS vers la ressource') }}<input name="resource_url" type="url" maxlength="2048" required placeholder="https://..."></label></div></div>
+<button class="btn btn-secondary" type="submit">{{ _('Ajouter une ressource') }}</button>
 </form>
 {% endif %}
-{% if not lesson.published_at and lesson.created_by_teacher_id == teacher.id %}<form method="post" action="{{ url_for('school_teacher_portal.teacher_publish_lesson', class_id=school_class.id, lesson_id=lesson.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">Публикувай</button></form>{% endif %}</article>
-{% else %}<p class="empty">Все още няма уроци за този клас.</p>{% endfor %}</section>
+{% if not lesson.published_at and lesson.created_by_teacher_id == teacher.id %}<form method="post" action="{{ url_for('school_teacher_portal.teacher_publish_lesson', class_id=school_class.id, lesson_id=lesson.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">{{ _('Publier') }}</button></form>{% endif %}</article>
+{% else %}<p class="empty">{{ _('Aucun cours pour cette classe pour le moment.') }}</p>{% endfor %}</section>
 {% endif %}
 </main></body></html>

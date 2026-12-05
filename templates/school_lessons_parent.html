@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153a62">
-  <title>{{ 'Какво пропуснах' if bg else 'Cours et devoirs' }} | HelpChain</title>
+  <title>{{ 'Какво пропуснах' if bg else 'Cours et devoirs' }} {{ _('HelpChain page title suffix') }}</title>
   <style>
     :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#142d49;background:#f4f7fb}
     *{box-sizing:border-box}body{margin:0;line-height:1.55}
@@ -34,7 +34,7 @@
 <body>
   <main class="shell">
     <nav class="top" aria-label="{{ 'Навигация' if bg else 'Navigation' }}">
-      <span class="brand">HELPCHAIN · {{ 'УЧИЛИЩЕ' if bg else 'ÉCOLE' }}</span>
+      <span class="brand">{{ _('HelpChain portal prefix') }} {{ 'УЧИЛИЩЕ' if bg else 'ÉCOLE' }}</span>
       <a class="back" href="{{ url_for('parent_portal.parent_home') }}">← {{ 'Родителски портал' if bg else 'Portail parents' }}</a>
     </nav>
     <header class="intro">
