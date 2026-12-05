@@ -328,7 +328,7 @@ def test_parent_access_rejects_unsafe_base_url_before_token_persistence(session,
 
 
 def test_parent_mail_structured_result_is_opt_in_and_mock_safe(app, monkeypatch):
-    from backend.mail_service import DELIVERY_ACCEPTED, send_notification_email
+    from backend.mail_service import DELIVERY_NOT_ACCEPTED, send_notification_email
 
     monkeypatch.setenv("MAIL_MOCK", "true")
     with app.app_context():
@@ -349,7 +349,7 @@ def test_parent_mail_structured_result_is_opt_in_and_mock_safe(app, monkeypatch)
             purpose="parent_access_legacy_test",
         )
 
-    assert structured == DELIVERY_ACCEPTED
+    assert structured == DELIVERY_NOT_ACCEPTED
     assert legacy is True
 
 

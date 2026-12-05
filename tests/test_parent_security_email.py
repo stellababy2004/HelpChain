@@ -17,5 +17,5 @@ def test_parent_invitation_does_not_enqueue_email_by_default(app, session):
     assert app.config.get("PARENT_COMMUNICATION_EMAIL_ENABLED", False) is False
     with app.test_request_context("/admin/parent-communications/"):
         with patch("backend.helpchain_backend.src.services.notification_jobs.enqueue_email_notification") as enqueue:
-            _queue_invitation(contact, "synthetic-secret-never-send")
+            _queue_invitation(contact)
             enqueue.assert_not_called()

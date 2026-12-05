@@ -872,9 +872,14 @@ def test_submit_request_confirm_rate_limits_magic_link_by_email(
             "privacy_consent": "1",
             "started_at": str(int(datetime.now(UTC).timestamp() * 1000) - 5000),
         }
-        preview = client.post("/submit_request", data=payload, follow_redirects=False)
+        # Isolate the per-email magic-link limit from the independent per-IP
+        # public intake limiter (3/minute); never disable either protection.
+        remote = {"REMOTE_ADDR": f"203.0.113.{100 + idx}"}
+        preview = client.post("/submit_request", data=payload, follow_redirects=False,
+                              environ_overrides=remote)
         assert preview.status_code == 200
-        confirm = client.post("/submit_request/confirm", data={}, follow_redirects=False)
+        confirm = client.post("/submit_request/confirm", data={}, follow_redirects=False,
+                              environ_overrides=remote)
         assert confirm.status_code in (302, 303)
 
     token_rows = (

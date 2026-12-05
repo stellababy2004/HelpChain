@@ -510,11 +510,14 @@ def send_notification_email(
             _log_email_event(
                 email_h=email_h,
                 purpose=purpose,
-                outcome="sent",
+                outcome="suppressed" if require_actual_delivery else "sent",
                 reason="mail_mock",
                 structure_id=sid,
             )
-            return _delivery_result(DELIVERY_ACCEPTED, structured=structured_result)
+            return _delivery_result(
+                DELIVERY_NOT_ACCEPTED if require_actual_delivery else DELIVERY_ACCEPTED,
+                structured=structured_result,
+            )
 
         # Prepare context
         context = _validate_email_context(template, context)
