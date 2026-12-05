@@ -1,6 +1,7 @@
 """School-scoped teacher portal; invitation delivery remains disabled."""
 from functools import wraps
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import re
 from urllib.parse import urlsplit
 
 from backend.helpchain_backend.src.models.school_lessons import SchoolLessonResource
@@ -8,9 +9,9 @@ from backend.helpchain_backend.src.models.school_lessons import SchoolLessonReso
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for, current_app
 from backend.extensions import db, limiter
 from backend.helpchain_backend.src.security_logging import log_security_event
-from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
+from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant, SchoolTeacherAccessToken
 from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson
-from backend.helpchain_backend.src.services.school_teacher_auth import consume_teacher_token
+from backend.helpchain_backend.src.services.school_teacher_auth import consume_teacher_token, issue_teacher_token, as_utc, utc_now
 from backend.helpchain_backend.src.services.school_teacher_access import teacher_can_access_class
 
 from backend.helpchain_backend.src.models.school_private_file import SchoolPrivateLessonFile
@@ -43,6 +44,51 @@ def school_welcome():
 @teacher_bp.get("/")
 def teacher_start():
     return render_template("school_teacher_portal.html", page="start")
+
+
+@teacher_bp.post("/request-link")
+@limiter.limit("3 per hour")
+def teacher_request_link():
+    """Request a one-time link for an existing, allowlisted school teacher."""
+    email = str(request.form.get("email") or "").strip().lower()
+    allowed = {
+        item.strip().lower()
+        for item in str(current_app.config.get("SCHOOL_TEACHER_EMAIL_ALLOWLIST") or "").split(",")
+        if item.strip()
+    }
+    enabled = current_app.config.get("SCHOOL_TEACHER_INVITATIONS_ENABLED", False)
+    if (enabled and email in allowed and len(email) <= 254
+            and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)):
+        matches = SchoolTeacher.query.filter_by(email=email, is_active=True).limit(2).all()
+        teacher = matches[0] if len(matches) == 1 else None
+        if teacher and SchoolTeacherClassGrant.query.filter_by(
+                teacher_id=teacher.id, structure_id=teacher.structure_id).first():
+            last = (SchoolTeacherAccessToken.query.filter_by(
+                structure_id=teacher.structure_id, teacher_id=teacher.id)
+                .order_by(SchoolTeacherAccessToken.id.desc()).first())
+            if not last or as_utc(last.created_at) <= utc_now() - timedelta(minutes=15):
+                raw = issue_teacher_token(
+                    structure_id=teacher.structure_id, teacher_id=teacher.id)
+                if raw:
+                    from backend.mail_service import send_notification_email
+                    sent = send_notification_email(
+                        teacher.email,
+                        "HelpChain École — Accès enseignant / Учителски достъп",
+                        "emails/school_teacher_magic_link.html",
+                        {"teacher_name": teacher.display_name,
+                         "teacher_link": url_for(
+                             "school_teacher_portal.teacher_consume", token=raw, _external=True)},
+                        purpose="school_teacher_access",
+                        structure_id=teacher.structure_id,
+                        require_actual_delivery=True,
+                    )
+                    if not sent:
+                        SchoolTeacherAccessToken.query.filter_by(
+                            structure_id=teacher.structure_id, teacher_id=teacher.id,
+                            used_at=None).update(
+                                {"used_at": utc_now()}, synchronize_session=False)
+                        db.session.commit()
+    return render_template("school_teacher_portal.html", page="request_result"), 200
 
 
 @teacher_bp.get("/access/<token>")
