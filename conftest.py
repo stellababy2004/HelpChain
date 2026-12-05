@@ -14,5 +14,8 @@ def pytest_configure(config):
     if getattr(config.option, "basetemp", None):
         basetemp = Path(str(config.option.basetemp))
     else:
-        basetemp = Path(tempfile.gettempdir()) / f"helpchain-pytest-run-{run_id}"
+        base_temp = Path(
+            os.environ.get("HELPCHAIN_PYTEST_BASETEMP") or tempfile.gettempdir()
+        )
+        basetemp = base_temp / f"helpchain-pytest-run-{run_id}"
         config.option.basetemp = str(basetemp)

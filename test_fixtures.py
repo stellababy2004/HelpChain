@@ -1,5 +1,7 @@
 from datetime import timedelta
+import os
 from pathlib import Path
+import uuid
 
 import pytest
 from sqlalchemy import inspect as sa_inspect
@@ -16,7 +18,12 @@ def _sqlite_db_path(app) -> Path | None:
 
 @pytest.fixture(autouse=True)
 def _set_test_env(monkeypatch, tmp_path_factory):
-    tmp_root = tmp_path_factory.mktemp("hc-pytest-db")
+    configured_base_temp = os.environ.get("HELPCHAIN_PYTEST_BASETEMP")
+    if configured_base_temp:
+        tmp_root = Path(configured_base_temp) / f"hc-pytest-db-{uuid.uuid4().hex}"
+        tmp_root.mkdir(parents=True, exist_ok=False)
+    else:
+        tmp_root = tmp_path_factory.mktemp("hc-pytest-db")
     test_db_path = tmp_root / "test.sqlite"
     test_db_uri = f"sqlite:///{test_db_path.as_posix()}"
 

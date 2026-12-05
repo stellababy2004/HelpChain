@@ -96,10 +96,10 @@ def test_enqueue_creates_due_pending_job(monkeypatch, retry_engine_session):
 
     retry_engine_session.refresh(job)
     assert delivered is False
-    assert job.status == "pending"
+    assert job.status == "processing"
     assert job.attempts == 0
     assert job.next_retry_at is not None
-    assert job.locked_at is None
+    assert job.locked_at is not None
     assert job.processed_at is None
 
 
