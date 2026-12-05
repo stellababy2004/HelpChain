@@ -396,7 +396,7 @@ def school_lessons_index():
     memberships = SchoolClassParentMembership.query.filter_by(structure_id=sid).all()
     parent_emails = {p.id: p.email for p in parents}
     class_names = {c.id: c.name for c in classes}
-    linked_parents = [(class_names[m.class_id], parent_emails[m.parent_contact_id])
+    linked_parents = [(m.id, class_names[m.class_id], parent_emails[m.parent_contact_id])
                       for m in memberships if m.class_id in class_names and m.parent_contact_id in parent_emails]
     teachers = SchoolTeacher.query.filter_by(structure_id=sid).order_by(SchoolTeacher.display_name).all()
     grants = SchoolTeacherClassGrant.query.filter_by(structure_id=sid).all()
@@ -595,6 +595,21 @@ def school_membership_add():
     if not existing:
         db.session.add(SchoolClassParentMembership(structure_id=sid, class_id=school_class.id, parent_contact_id=parent.id))
         db.session.commit()
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/memberships/<int:membership_id>/remove")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_membership_remove(membership_id):
+    sid = _admin_structure_id()
+    membership = SchoolClassParentMembership.query.filter_by(
+        id=membership_id, structure_id=sid
+    ).first_or_404()
+    db.session.delete(membership)
+    db.session.commit()
+    log_security_event("school_parent_membership_removed", actor_type="admin",
+                       meta={"structure_id": sid, "class_id": membership.class_id})
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
 
