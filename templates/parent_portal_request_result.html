@@ -2,7 +2,7 @@
 <html lang="{{ 'bg' if bg else 'fr' }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ 'Проверете имейла си' if bg else 'Vérifiez votre messagerie' }} | HelpChain</title>
+<title>{{ 'Проверете имейла си' if bg else 'Vérifiez votre messagerie' }} {{ _('HelpChain page title suffix') }}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/inter.css') }}">
 <style>
 :root{--ink:#142c49;--muted:#60748e;--line:#cddced;--blue:#2456b8;--bg:#f2f6fb}
@@ -22,8 +22,8 @@ h2{font-size:25px;margin:0 0 12px}.intro{color:#536c89;margin:0 0 18px}.auth-not
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><img src="{{ url_for('static',filename='img/helpchain-logo-circular-cropped.png') }}" alt="">HelpChain</div><div class="top-right"><small>{{ 'Сигурно пространство за родители' if bg else 'Espace parents sécurisé' }}</small><nav class="lang-switch" aria-label="Language / Език"><a href="{{ url_for('parent_portal.parent_request_result',lang='bg') }}" lang="bg" aria-current="{{ 'true' if bg else 'false' }}">Български</a><a href="{{ url_for('parent_portal.parent_request_result',lang='fr') }}" lang="fr" aria-current="{{ 'false' if bg else 'true' }}">Français</a></nav></div></header>
-<section class="hero"><div class="eyebrow">HELPCHAIN · {{ 'РОДИТЕЛСКИ ПОРТАЛ' if bg else 'PORTAIL PARENTS' }}</div><h1>{{ 'Защитен достъп' if bg else 'Accès sécurisé' }}</h1><p>{{ 'Комуникация между училището и семейството' if bg else 'Communication entre l’école et les familles' }}</p></section>
+<header class="top"><div class="brand"><img src="{{ url_for('static',filename='img/helpchain-logo-circular-cropped.png') }}" alt="">{{ _('HelpChain brand name') }}</div><div class="top-right"><small>{{ 'Сигурно пространство за родители' if bg else 'Espace parents sécurisé' }}</small><nav class="lang-switch" aria-label="Language / Език"><a href="{{ url_for('parent_portal.parent_request_result',lang='bg') }}" lang="bg" aria-current="{{ 'true' if bg else 'false' }}">{{ _('Български език') }}</a><a href="{{ url_for('parent_portal.parent_request_result',lang='fr') }}" lang="fr" aria-current="{{ 'false' if bg else 'true' }}">{{ _('Langue française') }}</a></nav></div></header>
+<section class="hero"><div class="eyebrow">{{ _('HelpChain portal prefix') }} {{ 'РОДИТЕЛСКИ ПОРТАЛ' if bg else 'PORTAIL PARENTS' }}</div><h1>{{ 'Защитен достъп' if bg else 'Accès sécurisé' }}</h1><p>{{ 'Комуникация между училището и семейството' if bg else 'Communication entre l’école et les familles' }}</p></section>
 <main class="auth-shell"><article class="panel"><div class="auth-icon" aria-hidden="true">✉</div><h2>{{ 'Проверете имейла си' if bg else 'Vérifiez votre messagerie' }}</h2><p class="intro">{{ message }}</p><div class="auth-note">{{ 'Проверете и папката „Спам“. Линкът е личен, еднократен и валиден 24 часа.' if bg else 'Vérifiez également vos courriers indésirables. Le lien est personnel, à usage unique et valable 24 heures.' }}</div><a class="action" href="{{ url_for('parent_portal.parent_start',lang='bg' if bg else 'fr') }}">{{ 'Към портала' if bg else 'Retour au portail' }}</a></article></main>
-<footer class="footer">© 2026 HelpChain — {{ 'Платформа за оперативна координация' if bg else 'Plateforme de coordination opérationnelle' }}</footer>
+<footer class="footer">{{ _('HelpChain copyright notice') }} {{ 'Платформа за оперативна координация' if bg else 'Plateforme de coordination opérationnelle' }}</footer>
 </body></html>

@@ -1,17 +1,24 @@
 import json
 import logging
+import hashlib
+import secrets
+from urllib.parse import urlparse
 from datetime import timedelta
 
-from sqlalchemy import and_, func, inspect, or_
+from flask import current_app, url_for
+from sqlalchemy import and_, func, inspect, or_, select, update
 
 from backend.extensions import db
 from backend.models import NotificationJob, current_structure, utc_now
+from ..models.parent_communication import ParentAccessToken, ParentContact
 
 logger = logging.getLogger(__name__)
 
 # Operational notifications are only actionable for 24 hours. Older queued
 # jobs remain available for audit, but must never be delivered by the processor.
 NOTIFICATION_MAX_AGE = timedelta(hours=24)
+PARENT_ACCESS_TOKEN_TTL = timedelta(hours=24)
+NOTIFICATION_PROCESSING_LEASE = timedelta(minutes=20)
 
 
 def _safe_json_dumps(payload: dict | None) -> str | None:
@@ -148,6 +155,103 @@ def _dead_letter_job(job: NotificationJob, error_message: str) -> bool:
     return False
 
 
+def _claim_notification_job(job: NotificationJob) -> bool:
+    """Atomically claim only queued jobs; in-flight jobs require manual review."""
+    now = utc_now()
+    values = {
+        "status": "processing",
+        "locked_at": now,
+        "processed_at": None,
+        "updated_at": now,
+    }
+
+    claimed = db.session.execute(
+        update(NotificationJob)
+        .where(
+            NotificationJob.id == job.id,
+            NotificationJob.status.in_(("pending", "retry")),
+        )
+        .values(**values)
+        .execution_options(synchronize_session=False)
+    ).rowcount == 1
+    if not claimed:
+        db.session.rollback()
+        return False
+    db.session.commit()
+    db.session.refresh(job)
+    return True
+
+
+def _issue_parent_access_token(job: NotificationJob, context: dict) -> tuple[dict, int]:
+    """Mint a parent token only in the delivery worker; never persist its raw value."""
+    try:
+        parent_contact_id = int(context.get("parent_contact_id"))
+    except (TypeError, ValueError):
+        raise ValueError("parent_access job is missing parent_contact_id")
+
+    contact = ParentContact.query.filter_by(
+        id=parent_contact_id,
+        structure_id=job.structure_id,
+        is_active=True,
+        deleted_at=None,
+    ).first()
+    if contact is None:
+        raise ValueError("parent_access contact is unavailable in this structure")
+
+    base_url = (current_app.config.get("PUBLIC_BASE_URL") or "").strip()
+    try:
+        parsed_base = urlparse(base_url)
+        port = parsed_base.port
+    except ValueError:
+        raise ValueError("parent_access requires a valid public HTTPS base URL")
+    if (
+        parsed_base.scheme != "https"
+        or not parsed_base.hostname
+        or parsed_base.username
+        or parsed_base.password
+        or parsed_base.query
+        or parsed_base.fragment
+        or parsed_base.hostname.lower() in {"localhost", "127.0.0.1", "::1"}
+    ):
+        raise ValueError("parent_access requires a valid public HTTPS base URL")
+    if port is not None and not 1 <= port <= 65535:
+        raise ValueError("parent_access requires a valid public HTTPS base URL")
+
+    # A prior ambiguous SMTP outcome may have delivered its link. Preserve it,
+    # and let the retry issue an additional independent single-use link.
+    if job.last_error != "ambiguous_delivery":
+        ParentAccessToken.query.filter_by(
+            parent_contact_id=contact.id, used_at=None
+        ).update({"used_at": utc_now()}, synchronize_session=False)
+
+    raw = secrets.token_urlsafe(32)
+    # Background workers have an app context, but no request context. Use only
+    # the validated configured origin, never an inbound Host header.
+    with current_app.test_request_context(base_url.rstrip('/') + '/'):
+        path = url_for("parent_portal.parent_consume", token=raw, _external=False)
+    parent_link = f"{base_url.rstrip('/')}{path}"
+    token = ParentAccessToken(
+        parent_contact_id=contact.id,
+        structure_id=contact.structure_id,
+        token_hash=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+        expires_at=utc_now() + PARENT_ACCESS_TOKEN_TTL,
+    )
+    db.session.add(token)
+    # The hash must exist before SMTP so a successfully received link works.
+    db.session.commit()
+    return {
+        "parent_link": parent_link,
+        "locale": context.get("locale") or contact.preferred_locale,
+    }, int(token.id)
+
+
+def _invalidate_parent_access_token(token_id: int, structure_id: int | None) -> None:
+    ParentAccessToken.query.filter_by(
+        id=token_id, structure_id=structure_id, used_at=None
+    ).update({"used_at": utc_now()}, synchronize_session=False)
+    db.session.commit()
+
+
 def _deliver_email_without_job(
     *,
     recipient: str,
@@ -161,6 +265,12 @@ def _deliver_email_without_job(
     purpose = payload.get("purpose") or "generic"
     if not template:
         logger.error("[NOTIFY] direct email fallback missing template")
+        return None, False
+
+    if purpose == "parent_access":
+        # A parent link must never be minted without a durable job that can
+        # record its delivery outcome and retry safely.
+        logger.error("[NOTIFY] parent access requires notification_jobs storage")
         return None, False
 
     from backend.mail_service import send_notification_email
@@ -177,9 +287,8 @@ def _deliver_email_without_job(
         )
     )
     logger.info(
-        "[NOTIFY] direct email fallback delivered=%s recipient=%s purpose=%s",
+        "[NOTIFY] direct email fallback delivered=%s purpose=%s",
         delivered,
-        recipient,
         purpose,
     )
     return None, delivered
@@ -251,6 +360,8 @@ def enqueue_notification(
             )
         raise
 
+    if not _claim_notification_job(job):
+        return job, False
     delivered = deliver_notification_job(job)
     return job, delivered
 
@@ -287,6 +398,24 @@ def deliver_notification_job(job: NotificationJob) -> bool:
     if not job:
         return False
 
+    # Reject a late worker whose lease was replaced or whose job is complete.
+    # Read scalar columns from the database, not the session identity map.
+    lease = db.session.execute(
+        select(NotificationJob.status, NotificationJob.locked_at).where(
+            NotificationJob.id == job.id
+        )
+    ).one_or_none()
+    expected_lock = getattr(job, "locked_at", None)
+    if (
+        lease is None
+        or lease.status != "processing"
+        or expected_lock is None
+        or lease.locked_at is None
+        or lease.locked_at.replace(tzinfo=None) != expected_lock.replace(tzinfo=None)
+    ):
+        logger.warning("[NOTIFY] job=%s rejected: stale or missing lease", job.id)
+        return False
+
     job.attempts = int(job.attempts or 0) + 1
     job.updated_at = utc_now()
     try:
@@ -309,7 +438,51 @@ def deliver_notification_job(job: NotificationJob) -> bool:
             logger.error("[NOTIFY] job=%s missing template", job.id)
             return False
 
-        from backend.mail_service import send_notification_email
+        from backend.mail_service import (
+            DELIVERY_ACCEPTED,
+            DELIVERY_AMBIGUOUS,
+            DELIVERY_NOT_ACCEPTED,
+            send_notification_email,
+        )
+
+        if purpose == "parent_access":
+            try:
+                context, token_id = _issue_parent_access_token(job, context)
+                outcome = send_notification_email(
+                    job.recipient,
+                    job.subject or "",
+                    template,
+                    context,
+                    purpose=purpose,
+                    structure_id=job.structure_id,
+                    require_actual_delivery=True,
+                    structured_result=True,
+                )
+            except Exception:
+                # The token may already have reached the provider. Retain it.
+                outcome = DELIVERY_AMBIGUOUS
+                token_id = None
+
+            if outcome == DELIVERY_ACCEPTED:
+                _mark_job_done(job)
+                logger.info("[NOTIFY] job=%s parent access accepted", job.id)
+                return True
+            if outcome == DELIVERY_NOT_ACCEPTED:
+                if token_id is not None:
+                    _invalidate_parent_access_token(token_id, job.structure_id)
+                if int(job.attempts or 0) < int(job.max_attempts or 0):
+                    _reschedule_job(job, "delivery_not_accepted")
+                else:
+                    _dead_letter_job(job, "delivery_not_accepted")
+                logger.error("[NOTIFY] job=%s parent access not accepted", job.id)
+                return False
+
+            if int(job.attempts or 0) < int(job.max_attempts or 0):
+                _reschedule_job(job, "ambiguous_delivery")
+            else:
+                _dead_letter_job(job, "ambiguous_delivery")
+            logger.warning("[NOTIFY] job=%s parent access delivery ambiguous", job.id)
+            return False
 
         ok = bool(
             send_notification_email(
@@ -336,12 +509,16 @@ def deliver_notification_job(job: NotificationJob) -> bool:
         db.session.rollback()
         try:
             if int(job.attempts or 0) < int(job.max_attempts or 0):
-                _reschedule_job(job, str(exc))
+                _reschedule_job(job, "delivery_error")
             else:
-                _dead_letter_job(job, str(exc))
+                _dead_letter_job(job, "delivery_error")
         except Exception:
             db.session.rollback()
-        logger.exception("[NOTIFY] job=%s delivery error", job.id)
+        logger.error(
+            "[NOTIFY] job=%s delivery error | error_type=%s",
+            job.id,
+            type(exc).__name__,
+        )
         return False
 
 
@@ -353,6 +530,9 @@ def process_pending_notifications(limit: int = 50) -> dict:
     stale_cutoff = now - NOTIFICATION_MAX_AGE
     jobs = (
         NotificationJob.query.filter(
+            # Fail closed: an expired lease does not prove that the original
+            # worker stopped sending. Never automatically reclaim processing
+            # jobs, or two workers may deliver the same magic link request.
             NotificationJob.status.in_(("pending", "retry")),
             NotificationJob.created_at.is_not(None),
             NotificationJob.created_at >= stale_cutoff,
@@ -368,13 +548,11 @@ def process_pending_notifications(limit: int = 50) -> dict:
     for job in jobs:
         stats["scanned"] += 1
         try:
-            if (job.status or "").lower() not in {"pending", "retry"}:
+            status = (job.status or "").lower()
+            if status not in {"pending", "retry"}:
                 continue
-            job.status = "processing"
-            job.locked_at = utc_now()
-            job.processed_at = None
-            job.updated_at = utc_now()
-            db.session.commit()
+            if not _claim_notification_job(job):
+                continue
         except Exception:
             db.session.rollback()
             stats["failed"] += 1

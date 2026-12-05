@@ -30,6 +30,6 @@ def test_school_home_has_school_navigation(client, session):
     response = client.get("/admin/home", headers={"Host": "ecole.helpchain.live"})
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert "Училищно табло" in html
-    assert "Класове и уроци" in html
+    assert "Tableau de bord scolaire" in html
+    assert "Classes et leçons" in html
     assert "Orientations partenaires" not in html.split('<nav class="hc-admin-shellnav">', 1)[1].split("</nav>", 1)[0]

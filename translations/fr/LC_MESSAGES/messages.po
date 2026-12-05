@@ -1520,7 +1520,7 @@ msgstr "Notifications"
 
 #: base.html:860 base.html:863 base.html:1118
 msgid "Déconnexion"
-msgstr ""
+msgstr "Déconnexion"
 
 #: base.html:872 base.html:882 base.html:947 base.html:957 base.html:1265
 #: contact.html:671 contact.html:803 home_new_slim.html:2454
@@ -21113,3 +21113,372 @@ msgstr "Actions recommandées"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
+
+msgid "Portail scolaire · HelpChain"
+msgstr "Portail scolaire · HelpChain"
+
+msgid "Tableau de bord scolaire"
+msgstr "Tableau de bord scolaire"
+
+msgid "Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit."
+msgstr "Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit."
+
+msgid "Parents et annonces"
+msgstr "Parents et annonces"
+
+msgid "Invitations des parents, annonces et événements scolaires."
+msgstr "Invitations des parents, annonces et événements scolaires."
+
+msgid "Ouvrir la communication"
+msgstr "Ouvrir la communication"
+
+msgid "Classes et leçons"
+msgstr "Classes et leçons"
+
+msgid "Préparez les leçons et devoirs pour les élèves absents."
+msgstr "Préparez les leçons et devoirs pour les élèves absents."
+
+msgid "Ouvrir les leçons"
+msgstr "Ouvrir les leçons"
+
+msgid "Consultez les dates scolaires et les événements à venir."
+msgstr "Consultez les dates scolaires et les événements à venir."
+
+msgid "Ouvrir le calendrier"
+msgstr "Ouvrir le calendrier"
+
+msgid "Équipe scolaire"
+msgstr "Équipe scolaire"
+
+msgid "Accédez à la gestion de l'équipe scolaire."
+msgstr "Accédez à la gestion de l'équipe scolaire."
+
+msgid "Ouvrir l'équipe"
+msgstr "Ouvrir l'équipe"
+
+msgid "Version pilote — utilisez uniquement des données de test jusqu'à la fin des vérifications de sécurité et de confidentialité."
+msgstr "Version pilote — utilisez uniquement des données de test jusqu'à la fin des vérifications de sécurité et de confidentialité."
+
+msgid "Portail scolaire · HelpChain"
+msgstr "Portail scolaire · HelpChain"
+
+msgid "Tableau de bord scolaire"
+msgstr "Tableau de bord scolaire"
+
+msgid "Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit."
+msgstr "Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit."
+
+msgid "Parents et annonces"
+msgstr "Parents et annonces"
+
+msgid "Invitations des parents, annonces et événements scolaires."
+msgstr "Invitations des parents, annonces et événements scolaires."
+
+msgid "Ouvrir la communication"
+msgstr "Ouvrir la communication"
+
+msgid "Classes et leçons"
+msgstr "Classes et leçons"
+
+msgid "Préparez les leçons et devoirs pour les élèves absents."
+msgstr "Préparez les leçons et devoirs pour les élèves absents."
+
+msgid "Ouvrir les leçons"
+msgstr "Ouvrir les leçons"
+
+msgid "Consultez les dates scolaires et les événements à venir."
+msgstr "Consultez les dates scolaires et les événements à venir."
+
+msgid "Ouvrir le calendrier"
+msgstr "Ouvrir le calendrier"
+
+msgid "Équipe scolaire"
+msgstr "Équipe scolaire"
+
+msgid "Accédez à la gestion de l'équipe scolaire."
+msgstr "Accédez à la gestion de l'équipe scolaire."
+
+msgid "Ouvrir l'équipe"
+msgstr "Ouvrir l'équipe"
+
+msgid "Version pilote — utilisez uniquement des données de test jusqu'à la fin des vérifications de sécurité et de confidentialité."
+msgstr "Version pilote — utilisez uniquement des données de test jusqu'à la fin des vérifications de sécurité et de confidentialité."
+
+msgid "Portail scolaire · HelpChain"
+msgstr "Portail scolaire · HelpChain"
+
+msgid "Tableau de bord scolaire"
+msgstr "Tableau de bord scolaire"
+
+msgid "Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit."
+msgstr "Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit."
+
+msgid "Parents et annonces"
+msgstr "Parents et annonces"
+
+msgid "Invitations des parents, annonces et événements scolaires."
+msgstr "Invitations des parents, annonces et événements scolaires."
+
+msgid "Ouvrir la communication"
+msgstr "Ouvrir la communication"
+
+msgid "Classes et leçons"
+msgstr "Classes et leçons"
+
+msgid "Préparez les leçons et devoirs pour les élèves absents."
+msgstr "Préparez les leçons et devoirs pour les élèves absents."
+
+msgid "Ouvrir les leçons"
+msgstr "Ouvrir les leçons"
+
+msgid "Calendrier scolaire"
+msgstr "Calendrier scolaire"
+
+msgid "Consultez les dates scolaires et les événements à venir."
+msgstr "Consultez les dates scolaires et les événements à venir."
+
+msgid "Ouvrir le calendrier"
+msgstr "Ouvrir le calendrier"
+
+msgid "Équipe scolaire"
+msgstr "Équipe scolaire"
+
+msgid "Accédez à la gestion de l'équipe scolaire."
+msgstr "Accédez à la gestion de l'équipe scolaire."
+
+msgid "Ouvrir l'équipe"
+msgstr "Ouvrir l'équipe"
+
+msgid "Version pilote — utilisez uniquement des données de test jusqu'à la fin des vérifications de sécurité et de confidentialité."
+msgstr "Version pilote — utilisez uniquement des données de test jusqu'à la fin des vérifications de sécurité et de confidentialité."
+
+msgid "Parents / Communications"
+msgstr "Parents / Communications"
+
+msgid "Communication avec les parents"
+msgstr "Communication avec les parents"
+
+msgid "Български език"
+msgstr "Български"
+
+msgid "Langue française"
+msgstr "Français"
+
+msgid "HelpChain copyright notice"
+msgstr "© 2026 HelpChain —"
+
+msgid "HelpChain brand name"
+msgstr "HelpChain"
+
+msgid "HelpChain portal prefix"
+msgstr "HELPCHAIN ·"
+
+msgid "School learning resources title"
+msgstr "Ressources pédagogiques | HelpChain"
+
+msgid "HelpChain page title suffix"
+msgstr "| HelpChain"
+
+msgid "Espace enseignant"
+msgstr "Espace enseignant"
+
+msgid "Portail enseignant"
+msgstr "Portail enseignant"
+
+msgid "L’accès se fait uniquement sur invitation personnelle de l’établissement. Si vous êtes enseignant, utilisez le lien reçu par e-mail."
+msgstr "L’accès se fait uniquement sur invitation personnelle de l’établissement. Si vous êtes enseignant, utilisez le lien reçu par e-mail."
+
+msgid "Mes classes"
+msgstr "Mes classes"
+
+msgid "Voir les cours et devoirs →"
+msgstr "Voir les cours et devoirs →"
+
+msgid "Aucune classe ne vous est encore attribuée. Contactez l’établissement."
+msgstr "Aucune classe ne vous est encore attribuée. Contactez l’établissement."
+
+msgid "Préparez un cours en brouillon et publiez-le lorsqu’il est prêt pour les parents."
+msgstr "Préparez un cours en brouillon et publiez-le lorsqu’il est prêt pour les parents."
+
+msgid "Nouveau cours"
+msgstr "Nouveau cours"
+
+msgid "Brouillon"
+msgstr "Brouillon"
+
+msgid "Matière"
+msgstr "Matière"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Devoirs"
+msgstr "Devoirs"
+
+msgid "Enregistrer le brouillon"
+msgstr "Enregistrer le brouillon"
+
+msgid "Cours"
+msgstr "Cours"
+
+msgid "Fichiers joints"
+msgstr "Fichiers joints"
+
+msgid "Nom du fichier"
+msgstr "Nom du fichier"
+
+msgid "PDF ou image (10 Mo maximum)"
+msgstr "PDF ou image (10 Mo maximum)"
+
+msgid "Importer le fichier"
+msgstr "Importer le fichier"
+
+msgid "Nom de la ressource"
+msgstr "Nom de la ressource"
+
+msgid "Lien HTTPS vers la ressource"
+msgstr "Lien HTTPS vers la ressource"
+
+msgid "Ajouter une ressource"
+msgstr "Ajouter une ressource"
+
+msgid "Publier"
+msgstr "Publier"
+
+msgid "Aucun cours pour cette classe pour le moment."
+msgstr "Aucun cours pour cette classe pour le moment."
+
+msgid "École brand name"
+msgstr "École"
+
+msgid "Bienvenue, {name}. Vous ne voyez que les classes auxquelles vous avez accès."
+msgstr "Bienvenue, {name}. Vous ne voyez que les classes auxquelles vous avez accès."
+
+msgid "Date du cours"
+msgstr "Date du cours"
+
+msgid "Parent email greeting BG"
+msgstr "Здравейте,"
+
+msgid "Parent email intro BG"
+msgstr "Използвайте този защитен линк за достъп до информацията от училището:"
+
+msgid "Parent email CTA BG"
+msgstr "Към портала за родители"
+
+msgid "Parent email expiry BG"
+msgstr "Линкът е личен и изтича след 24 часа."
+
+msgid "Parent email greeting FR"
+msgstr "Bonjour,"
+
+msgid "Parent email intro FR"
+msgstr "Utilisez ce lien sécurisé pour accéder aux informations de l'école :"
+
+msgid "Parent email CTA FR"
+msgstr "Accéder au portail parents"
+
+msgid "Parent email expiry FR"
+msgstr "Ce lien est personnel et expire dans 24 heures."
+
+msgid "School notice BG prefix"
+msgstr "Училището публикува"
+
+msgid "School notice BG details"
+msgstr "За подробности влезте в защитения родителски портал чрез предоставения Ви достъп."
+
+msgid "School notice BG CTA"
+msgstr "Отворете родителския портал"
+
+msgid "School notice BG no access"
+msgstr "Ако нямате активен достъп, свържете се с училището."
+
+msgid "School notice FR prefix"
+msgstr "L’établissement a publié"
+
+msgid "School notice FR details"
+msgstr "Consultez les détails dans le portail parents sécurisé avec votre accès habituel."
+
+msgid "School notice FR CTA"
+msgstr "Ouvrir le portail parents"
+
+msgid "School notice FR no access"
+msgstr "Si vous n’avez pas d’accès actif, contactez l’établissement."
+
+msgid "Teacher email title"
+msgstr "HelpChain École — Учителски достъп"
+
+msgid "Teacher email greeting BG"
+msgstr "Здравейте,"
+
+msgid "Teacher email intro BG"
+msgstr "Получавате персонален линк за достъп до учителския портал на HelpChain École."
+
+msgid "Teacher email CTA"
+msgstr "Вход в учителския портал / Accès enseignant"
+
+msgid "Teacher email expiry BG"
+msgstr "Линкът е валиден 15 минути и може да се използва само веднъж. Не го препращайте."
+
+msgid "Teacher email greeting FR"
+msgstr "Bonjour"
+
+msgid "Teacher email expiry FR"
+msgstr "Votre lien personnel de connexion au portail enseignant HelpChain École est valable 15 minutes et ne peut être utilisé qu'une seule fois. Ne le transférez pas."
+
+msgid "Teacher email unexpected"
+msgstr "Ако не очаквате този имейл / Si vous n'attendiez pas ce message, ignorez-le."
+
+msgid "Teacher page title suffix"
+msgstr "· HelpChain École"
+
+msgid "File size in KB"
+msgstr "({size} Ko)"
+
+msgid "School notice BG suffix"
+msgstr "за Вас."
+
+msgid "School notice FR suffix"
+msgstr "à votre attention."
+
+msgid "School welcome page title"
+msgstr "HelpChain École — Добре дошли"
+
+msgid "Bulgarian language code"
+msgstr "БГ"
+
+msgid "French language code"
+msgstr "FR"
+
+msgid "🔒 Accès sécurisé pour les enseignants et les parents"
+msgstr "🔒 Защитен достъп за учители и родители"
+
+msgid "Accès sécurisé parents"
+msgstr "Защитен вход за родители"
+
+msgid "Consultez les leçons, les devoirs et les ressources de la classe, même lorsque votre enfant étudie à la maison."
+msgstr "Вижте уроците, домашните и материалите за класа — дори когато детето учи от вкъщи."
+
+msgid "Pour les parents"
+msgstr "За родители"
+
+msgid "Accès sécurisé enseignants"
+msgstr "Защитен вход за учители"
+
+msgid "Organisez vos classes, publiez des leçons et des devoirs et partagez des ressources avec les parents."
+msgstr "Организирайте класовете, публикувайте уроци и домашни и споделяйте материали с родителите."
+
+msgid "Pour les enseignants"
+msgstr "За учители"
+
+msgid "Un espace coloré qui relie enseignants et parents. Choisissez votre espace pour continuer."
+msgstr "Едно цветно място, което свързва учители и родители. Изберете своето пространство, за да продължите."
+
+msgid "Bienvenue sur HelpChain École ! 🎒"
+msgstr "Добре дошли в HelpChain École! 🎒"
+
+msgid "✨ Apprendre, partager, grandir ensemble"
+msgstr "✨ Учим, споделяме, растем заедно"
+
+msgid "🌈 Notre espace scolaire"
+msgstr "🌈 Нашето училищно пространство"
