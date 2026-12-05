@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 from backend.helpchain_backend.src.models.school_lessons import SchoolLessonResource
+from backend.helpchain_backend.src.models.school_teacher_event import SchoolTeacherClassEvent
 
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for, current_app
 from backend.extensions import db, limiter
@@ -156,16 +157,60 @@ def teacher_calendar(teacher):
     for lesson in lessons:
         if lesson.published_at is not None or lesson.created_by_teacher_id == teacher.id:
             lessons_by_day.setdefault(lesson.lesson_date.day, []).append(lesson)
+    event_rows = SchoolTeacherClassEvent.query.filter(
+        SchoolTeacherClassEvent.structure_id == teacher.structure_id,
+        SchoolTeacherClassEvent.class_id.in_(ids),
+        SchoolTeacherClassEvent.starts_at >= datetime(year, month, 1, tzinfo=timezone.utc),
+        SchoolTeacherClassEvent.starts_at < datetime(
+            year + (1 if month == 12 else 0),
+            1 if month == 12 else month + 1, 1, tzinfo=timezone.utc),
+    ).order_by(SchoolTeacherClassEvent.starts_at).all() if ids else []
+    events_by_day = {}
+    for event in event_rows:
+        events_by_day.setdefault(event.starts_at.day, []).append(event)
     weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
     previous = first - timedelta(days=1)
     following = last + timedelta(days=1)
     return render_template(
         "school_teacher_portal.html", page="calendar", teacher=teacher,
         weeks=weeks, year=year, month=month, lessons_by_day=lessons_by_day,
+        events_by_day=events_by_day, classes=classes,
         classes_by_id={item.id: item for item in classes},
         previous_month=previous.strftime("%Y-%m"),
         next_month=following.strftime("%Y-%m"),
     )
+
+
+@teacher_bp.post("/classes/<int:class_id>/events/create")
+@teacher_required
+def teacher_create_class_event(teacher, class_id):
+    """Create a teacher-only calendar event for an explicitly granted class."""
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    title = (request.form.get("title") or "").strip()
+    kind = (request.form.get("kind") or "").strip()
+    if not title or len(title) > 200 or any(ord(char) < 32 for char in title):
+        abort(400)
+    if kind not in {"exam", "holiday", "meeting", "other"}:
+        abort(400)
+    try:
+        starts_at = datetime.fromisoformat(request.form.get("starts_at") or "")
+        if starts_at.tzinfo is None:
+            abort(400)
+        starts_at = starts_at.astimezone(timezone.utc)
+    except ValueError:
+        abort(400)
+    db.session.add(SchoolTeacherClassEvent(
+        structure_id=teacher.structure_id, class_id=class_id,
+        created_by_teacher_id=teacher.id, title=title,
+        kind=kind, starts_at=starts_at,
+    ))
+    db.session.commit()
+    return redirect(url_for(
+        "school_teacher_portal.teacher_calendar", month=starts_at.strftime("%Y-%m")
+    ), code=303)
 
 
 @teacher_bp.post("/classes/<int:class_id>/rename")
