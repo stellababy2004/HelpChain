@@ -1,6 +1,7 @@
 """School-scoped teacher portal; invitation delivery remains disabled."""
 from functools import wraps
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+import calendar
 import re
 from urllib.parse import urlsplit
 
@@ -117,6 +118,56 @@ def teacher_home(teacher):
     return render_template("school_teacher_portal.html", page="home", teacher=teacher, classes=classes)
 
 
+@teacher_bp.get("/calendar")
+@teacher_required
+def teacher_calendar(teacher):
+    """Monthly read-only calendar scoped to the teacher's granted classes."""
+    month_value = request.args.get("month", "")
+    today = date.today()
+    try:
+        if not month_value:
+            year, month = today.year, today.month
+        else:
+            selected = datetime.strptime(month_value, "%Y-%m")
+            if selected.strftime("%Y-%m") != month_value:
+                abort(400)
+            year, month = selected.year, selected.month
+        if not 2000 <= year <= 2100:
+            abort(400)
+    except ValueError:
+        abort(400)
+    grants = SchoolTeacherClassGrant.query.filter_by(
+        structure_id=teacher.structure_id, teacher_id=teacher.id
+    ).all()
+    ids = [grant.class_id for grant in grants if teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=grant.class_id)]
+    classes = SchoolClass.query.filter(
+        SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
+    ).all() if ids else []
+    first = date(year, month, 1)
+    last = date(year, month, calendar.monthrange(year, month)[1])
+    lessons = SchoolLesson.query.filter(
+        SchoolLesson.structure_id == teacher.structure_id,
+        SchoolLesson.class_id.in_(ids),
+        SchoolLesson.lesson_date >= first,
+        SchoolLesson.lesson_date <= last,
+    ).order_by(SchoolLesson.lesson_date, SchoolLesson.id).all() if ids else []
+    lessons_by_day = {}
+    for lesson in lessons:
+        if lesson.published_at is not None or lesson.created_by_teacher_id == teacher.id:
+            lessons_by_day.setdefault(lesson.lesson_date.day, []).append(lesson)
+    weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
+    previous = first - timedelta(days=1)
+    following = last + timedelta(days=1)
+    return render_template(
+        "school_teacher_portal.html", page="calendar", teacher=teacher,
+        weeks=weeks, year=year, month=month, lessons_by_day=lessons_by_day,
+        classes_by_id={item.id: item for item in classes},
+        previous_month=previous.strftime("%Y-%m"),
+        next_month=following.strftime("%Y-%m"),
+    )
+
+
 @teacher_bp.get("/classes/<int:class_id>")
 @teacher_required
 def teacher_class(teacher, class_id):
@@ -221,6 +272,39 @@ def teacher_create_lesson(teacher, class_id):
         homework=homework or None, lesson_date=lesson_date,
         published_at=None,
     ))
+    db.session.commit()
+    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+
+
+@teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/edit")
+@teacher_required
+def teacher_edit_lesson(teacher, class_id, lesson_id):
+    """Edit only an unpublished lesson authored by this teacher in an allowed class."""
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    lesson = SchoolLesson.query.filter_by(
+        id=lesson_id, class_id=class_id, structure_id=teacher.structure_id,
+        created_by_teacher_id=teacher.id, published_at=None,
+    ).first_or_404()
+    title = (request.form.get("title") or "").strip()
+    subject = (request.form.get("subject") or "").strip()
+    summary = (request.form.get("summary") or "").strip()
+    homework = (request.form.get("homework") or "").strip()
+    if not title or len(title) > 200 or not subject or len(subject) > 120:
+        abort(400)
+    if len(summary) > 10000 or len(homework) > 10000:
+        abort(400)
+    try:
+        lesson_date = datetime.strptime(request.form.get("lesson_date", ""), "%Y-%m-%d").date()
+    except ValueError:
+        abort(400)
+    lesson.title = title
+    lesson.subject = subject
+    lesson.summary = summary or None
+    lesson.homework = homework or None
+    lesson.lesson_date = lesson_date
     db.session.commit()
     return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
 

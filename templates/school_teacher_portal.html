@@ -44,6 +44,15 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 .school-start .invite-icon{font-size:44px}
 .school-start .safe-note{background:#e5f8f2;color:#267b65;border-radius:16px;padding:14px 18px;font-weight:650}
 @media(max-width:620px){.shell{padding:14px 14px 45px}.top{padding:17px;border-radius:20px;margin-bottom:16px}.brand{font-size:20px}.tag{padding:8px 12px;font-size:12px}.school-start{padding:22px 0}.school-start .invite-card{padding:24px}.school-start h1{font-size:36px}}
+.calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.calendar-weekday{text-align:center;font-weight:750;color:#60718c;padding:12px 0}
+.calendar-day{min-height:110px;border:1px solid #e1e8f1;background:white;border-radius:16px;padding:10px;overflow-wrap:anywhere}
+.calendar-day.outside{background:#f1f3f9;color:#9da8ba}
+.calendar-day .day-number{display:block;font-weight:750;margin-bottom:8px}
+.calendar-lesson{display:block;background:#e5f8f2;color:#1d6b57;border-radius:9px;padding:7px;margin:5px 0;text-decoration:none;font-size:12px}
+.calendar-lesson.draft{background:#fff0c8;color:#815a12}
+@media(max-width:720px){.calendar-grid{gap:3px}.calendar-day{min-height:72px;padding:5px;border-radius:9px}.calendar-lesson{font-size:10px;padding:4px}.calendar-weekday{font-size:11px}}
 </style>
 </head>
 <body><main class="shell">
@@ -62,9 +71,29 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 {% elif page == 'request_result' %}
 <section class="school-start"><div class="invite-card"><div class="invite-icon" aria-hidden="true">✉️</div><h1>{{ 'Проверете имейла си' if bg else 'Vérifiez votre boîte mail' }}</h1><p>{{ 'Ако адресът е регистриран и изпращането е разрешено, ще получите линк за вход.' if bg else "Si cette adresse est enregistrée et autorisée, un lien de connexion vous sera envoyé." }}</p><a href="{{ url_for('school_teacher_portal.teacher_start', lang='bg' if bg else 'fr') }}">{{ 'Назад' if bg else 'Retour' }}</a></div></section>
 {% elif page == 'home' %}
+<p><a class="btn btn-secondary" href="{{ url_for('school_teacher_portal.teacher_calendar', lang='bg' if bg else 'fr') }}">📅 {{ 'Календар на уроците' if bg else 'Calendrier des cours' }}</a></p>
 <h1>{{ 'Моите класове' if bg else 'Mes classes' }}</h1><p class="lead">{{ 'Добре дошли' if bg else 'Bienvenue' }}, {{ teacher.display_name }}. {{ 'Тук виждате само класовете, за които имате разрешение.' if bg else 'Vous voyez uniquement les classes auxquelles vous avez accès.' }}</p>
 {% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id, lang='bg' if bg else 'fr') }}"><strong>{{ c.name }}</strong><span class="muted">{{ 'Виж уроците и домашните работи' if bg else 'Voir les cours et les devoirs' }} →</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">{{ 'Все още нямате разрешени класове. Свържете се с училището.' if bg else 'Aucune classe ne vous a encore été attribuée. Contactez votre école.' }}</p></div>{% endif %}
 <form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}" style="margin-top:26px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-secondary" type="submit">{{ 'Изход' if bg else 'Déconnexion' }}</button></form>
+{% elif page == 'calendar' %}
+<p><a href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') }}">← {{ 'Моите класове' if bg else 'Mes classes' }}</a></p>
+<h1>📅 {{ 'Календар на уроците' if bg else 'Calendrier des cours' }}</h1>
+<p class="lead">{{ 'Виждате само уроците на разрешените ви класове. Чуждите чернови са скрити.' if bg else 'Seuls les cours de vos classes autorisées sont affichés. Les brouillons des autres enseignants restent masqués.' }}</p>
+<div class="calendar-nav">
+<a class="btn btn-secondary" href="{{ url_for('school_teacher_portal.teacher_calendar', month=previous_month, lang='bg' if bg else 'fr') }}">← {{ 'Предишен' if bg else 'Précédent' }}</a>
+<strong>{{ '%02d.%04d'|format(month, year) }}</strong>
+<a class="btn btn-secondary" href="{{ url_for('school_teacher_portal.teacher_calendar', month=next_month, lang='bg' if bg else 'fr') }}">{{ 'Следващ' if bg else 'Suivant' }} →</a>
+</div>
+<div class="calendar-grid">
+{% for weekday in (['Пн','Вт','Ср','Чт','Пт','Сб','Нд'] if bg else ['Lu','Ma','Me','Je','Ve','Sa','Di']) %}<div class="calendar-weekday">{{ weekday }}</div>{% endfor %}
+{% for week in weeks %}{% for day in week %}
+<div class="calendar-day{{ ' outside' if day.month != month else '' }}">
+<span class="day-number">{{ day.day }}</span>
+{% if day.month == month %}{% for lesson in lessons_by_day.get(day.day, []) %}
+<a class="calendar-lesson{{ ' draft' if not lesson.published_at else '' }}" href="{{ url_for('school_teacher_portal.teacher_class', class_id=lesson.class_id, lang='bg' if bg else 'fr') }}">{{ classes_by_id[lesson.class_id].name }} · {{ lesson.title }}{% if not lesson.published_at %} ({{ 'чернова' if bg else 'brouillon' }}){% endif %}</a>
+{% endfor %}{% endif %}
+</div>{% endfor %}{% endfor %}
+</div>
 {% elif page == 'class' %}
 <p><a href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') }}">← {{ 'Моите класове' if bg else 'Mes classes' }}</a></p><h1>{{ school_class.name }}</h1><p class="lead">{{ 'Подгответе урок като чернова и го публикувайте, когато е готов за родителите.' if bg else 'Préparez votre cours en brouillon, puis publiez-le quand il est prêt pour les parents.' }}</p>
 <section class="card"><h2>{{ 'Нов урок' if bg else 'Nouveau cours' }} <span class="pill draft">{{ 'Чернова' if bg else 'Brouillon' }}</span></h2>
@@ -76,6 +105,18 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 <button class="btn" type="submit">{{ 'Запази чернова' if bg else 'Enregistrer le brouillon' }}</button></form></section>
 <section class="card"><h2>{{ 'Уроци' if bg else 'Cours' }}</h2>
 {% for lesson in lessons %}<article class="lesson"><div class="lesson-head"><span class="meta">{{ lesson.lesson_date.strftime('%d.%m.%Y') }} · {{ lesson.subject }}</span><span class="pill {{ '' if lesson.published_at else 'draft' }}">{{ ('Публикуван' if bg else 'Publié') if lesson.published_at else ('Чернова' if bg else 'Brouillon') }}</span></div><h3>{{ lesson.title }}</h3>
+{% if not lesson.published_at and lesson.created_by_teacher_id == teacher.id %}
+<details class="card" style="margin:14px 0;padding:20px">
+<summary style="cursor:pointer;font-weight:700">{{ '✏️ Редактирай черновата' if bg else '✏️ Modifier le brouillon' }}</summary>
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_edit_lesson', class_id=school_class.id, lesson_id=lesson.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label>{{ 'Заглавие' if bg else 'Titre' }}<input name="title" maxlength="200" value="{{ lesson.title }}" required></label></div>
+<div class="form-grid"><div class="field"><label>{{ 'Предмет' if bg else 'Matière' }}<input name="subject" maxlength="120" value="{{ lesson.subject }}" required></label></div><div class="field"><label>{{ 'Дата' if bg else 'Date' }}<input name="lesson_date" type="date" value="{{ lesson.lesson_date.isoformat() }}" required></label></div></div>
+<div class="field"><label>{{ 'Описание' if bg else 'Description' }}<textarea name="summary" maxlength="10000">{{ lesson.summary or '' }}</textarea></label></div>
+<div class="field"><label>{{ 'Домашна работа' if bg else 'Devoirs' }}<textarea name="homework" maxlength="10000">{{ lesson.homework or '' }}</textarea></label></div>
+<button class="btn" type="submit">{{ 'Запази промените' if bg else 'Enregistrer les modifications' }}</button>
+</form></details>
+{% endif %}
 {% if files_by_lesson.get(lesson.id) %}
 <div class="field"><strong>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</strong><ul>
 {% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">{{ _('File size in KB').format(size=(item.size_bytes / 1024)|round|int) }}</span></li>{% endfor %}
