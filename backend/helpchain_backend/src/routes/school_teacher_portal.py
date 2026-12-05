@@ -195,6 +195,49 @@ def teacher_class(teacher, class_id):
     return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher, resources_by_lesson=resources_by_lesson, files_by_lesson=files_by_lesson)
 
 
+@teacher_bp.get("/classes/<int:class_id>/parent-preview")
+@teacher_required
+def teacher_parent_preview(teacher, class_id):
+    """Render the parent lesson template without impersonating a parent."""
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    school_class = SchoolClass.query.filter_by(
+        id=class_id, structure_id=teacher.structure_id
+    ).first_or_404()
+    lessons = SchoolLesson.query.filter_by(
+        class_id=class_id, structure_id=teacher.structure_id
+    ).filter(SchoolLesson.published_at.isnot(None)).order_by(
+        SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc()
+    ).limit(100).all()
+    lesson_ids = [lesson.id for lesson in lessons]
+    resources_by_lesson = {}
+    files_by_lesson = {}
+    if lesson_ids:
+        for resource in SchoolLessonResource.query.filter(
+            SchoolLessonResource.lesson_id.in_(lesson_ids)
+        ).all():
+            resources_by_lesson.setdefault(resource.lesson_id, []).append(resource)
+        for file in SchoolPrivateLessonFile.query.filter(
+            SchoolPrivateLessonFile.structure_id == teacher.structure_id,
+            SchoolPrivateLessonFile.lesson_id.in_(lesson_ids),
+        ).all():
+            files_by_lesson.setdefault(file.lesson_id, []).append(file)
+    response = render_template(
+        "school_lessons_parent.html", lessons=lessons,
+        resources_by_lesson=resources_by_lesson,
+        files_by_lesson=files_by_lesson,
+        bg=request.args.get("lang") != "fr",
+        teacher_preview=True, preview_class=school_class,
+    )
+    from flask import make_response
+    result = make_response(response)
+    result.headers["Cache-Control"] = "private, no-store"
+    result.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return result
+
+
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/resources/create")
 @teacher_required
 def teacher_add_resource(teacher, class_id, lesson_id):

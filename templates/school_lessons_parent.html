@@ -35,8 +35,9 @@
   <main class="shell">
     <nav class="top" aria-label="{{ 'Навигация' if bg else 'Navigation' }}">
       <span class="brand">{{ _('HelpChain portal prefix') }} {{ 'УЧИЛИЩЕ' if bg else 'ÉCOLE' }}</span>
-      <a class="back" href="{{ url_for('parent_portal.parent_home') }}">← {{ 'Родителски портал' if bg else 'Portail parents' }}</a>
+      {% if teacher_preview|default(false) %}<a class="back" href="{{ url_for('school_teacher_portal.teacher_class', class_id=preview_class.id, lang='bg' if bg else 'fr') }}">← {{ 'Обратно към класа' if bg else 'Retour à la classe' }}</a>{% else %}<a class="back" href="{{ url_for('parent_portal.parent_home') }}">← {{ 'Родителски портал' if bg else 'Portail parents' }}</a>{% endif %}
     </nav>
+    {% if teacher_preview|default(false) %}<aside role="status" style="padding:14px 18px;margin-bottom:20px;border:2px solid #2966c1;border-radius:12px;background:#edf4fd;font-weight:700">{{ '👁 Преглед като родител — само публикуваните уроци от клас ' if bg else '👁 Aperçu parent — cours publiés uniquement pour la classe ' }}{{ preview_class.name }}. {{ 'Това не е родителски акаунт.' if bg else "Ce n’est pas un compte parent." }}</aside>{% endif %}
     <header class="intro">
       <div class="eyebrow">{{ 'Учебни материали' if bg else 'Ressources pédagogiques' }}</div>
       <h1>{{ 'Какво пропуснах 📚' if bg else 'Cours et devoirs 📚' }}</h1>
@@ -51,7 +52,7 @@
         {% if lesson.homework %}<section class="homework"><h3>{{ 'Домашна работа' if bg else 'Devoirs' }}</h3><p>{{ lesson.homework }}</p></section>{% endif %}
         {% if files_by_lesson.get(lesson.id) %}
         <section class="lesson-body"><h3>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</h3>
-        <ul>{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('parent_portal.parent_download_lesson_file', file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a></li>{% endfor %}</ul></section>
+        <ul>{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=preview_class.id, file_id=item.id) if teacher_preview|default(false) else url_for('parent_portal.parent_download_lesson_file', file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a></li>{% endfor %}</ul></section>
         {% endif %}
         {% if resources_by_lesson.get(lesson.id) %}
         <section class="lesson-body"><h3>{{ 'Материали към урока' if bg else 'Documents du cours' }}</h3>
