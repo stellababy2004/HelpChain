@@ -24,13 +24,33 @@ input:focus,textarea:focus{outline:2px solid #74a8eb;outline-offset:1px}textarea
 .lesson h3{margin:10px 0 6px;font-size:1.08rem}.pill{display:inline-block;padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:700;background:#e8f5ee;color:#17633b}.pill.draft{background:#fff3dd;color:#895b0e}
 .lang-switch{display:inline-flex;align-items:center;gap:4px;padding:5px;border:1px solid #dfe7f3;background:#f3f6fc;border-radius:999px;box-shadow:0 3px 12px #203b6510}.lang-switch a{font-size:13px;font-weight:750;color:#60718c;border-radius:999px;padding:10px 15px;text-decoration:none}.lang-switch a[aria-current="true"]{background:#fff;color:#214d8f;box-shadow:0 2px 9px #203b6522}.lang-switch a:focus-visible{outline:3px solid #4488d4;outline-offset:2px}.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.meta{color:#63768d;font-size:.9rem}.lesson form{margin-top:14px}.empty{padding:18px;color:#62758b;background:#f6f9fd;border-radius:12px}
 @media(max-width:620px){.shell{padding:20px 14px 48px}.card{padding:20px 16px;border-radius:16px}.form-grid{grid-template-columns:1fr}.top{margin-bottom:22px}}
+/* HelpChain École shared visual identity; presentation only. */
+:root{color:#213e75;background:#f5f7ff}
+body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,transparent 32%),radial-gradient(circle at 92% 18%,#c9faea 0,transparent 34%),radial-gradient(circle at 75% 90%,#f3d9fa 0,transparent 40%),#f5f7ff}
+.shell{max-width:1160px;padding:28px 24px 70px}
+.top{background:#fff;border:1px solid #e8ebf5;border-radius:26px;padding:20px 30px;box-shadow:0 12px 30px #24416b0b;margin-bottom:38px}
+.brand{font-size:23px;letter-spacing:-.7px;color:#213e75}.brand span{color:#4488d4!important}
+.tag{display:inline-flex;align-items:center;background:#e5f8f2;color:#267b65;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700}
+.card,.class-card{border:1px solid #e8eaf4;border-radius:28px;box-shadow:0 16px 35px #29456b12}
+.card{padding:34px}.class-card{background:linear-gradient(145deg,#fff 40%,#fff4d8)}
+.card h1,h1{color:#213e75;letter-spacing:-.8px}
+.lead{color:#65758d;line-height:1.7}
+.school-start{text-align:center;background:transparent;border:0;box-shadow:none;padding:38px 12px 0}
+.school-start .eyebrow{display:inline-block;background:#fff0c8;color:#926016;padding:10px 22px;border-radius:100px;font-weight:750}
+.school-start h1{font-size:clamp(34px,5vw,58px);letter-spacing:-1.5px;margin:22px 0 15px}
+.school-start .lead{max-width:730px;margin:0 auto 28px;font-size:18px}
+.school-start .invite-card{max-width:730px;margin:30px auto;background:linear-gradient(145deg,#fff 40%,#fff4d8);border:1px solid #e8eaf4;border-radius:30px;padding:34px;box-shadow:0 16px 35px #29456b12;text-align:left}
+.school-start .invite-card h2{color:#213e75;margin:10px 0 12px}.school-start .invite-card p{color:#65758d;line-height:1.7}
+.school-start .invite-icon{font-size:44px}
+.school-start .safe-note{background:#e5f8f2;color:#267b65;border-radius:16px;padding:14px 18px;font-weight:650}
+@media(max-width:620px){.shell{padding:14px 14px 45px}.top{padding:17px;border-radius:20px;margin-bottom:16px}.brand{font-size:20px}.tag{padding:8px 12px;font-size:12px}.school-start{padding:22px 0}.school-start .invite-card{padding:24px}.school-start h1{font-size:36px}}
 </style>
 </head>
 <body><main class="shell">
 {% set bg = request.args.get("lang") != "fr" %}
 <header class="top"><a class="brand" href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') if page != 'start' else url_for('school_teacher_portal.teacher_start', lang='bg' if bg else 'fr') }}">{{ _('HelpChain brand name') }} <span style="color:#3674c6">{{ _('École brand name') }}</span></a><div class="top-right"><span class="tag">{{ "Учителско пространство" if bg else "Espace enseignants" }}</span><nav class="lang-switch" aria-label="Език / Langue"><a href="{{ request.path }}?lang=bg" lang="bg" aria-current="{{ 'true' if bg else 'false' }}">{{ _('Bulgarian language code') }}</a><a href="{{ request.path }}?lang=fr" lang="fr" aria-current="{{ 'false' if bg else 'true' }}">{{ _('French language code') }}</a></nav></div></header>
 {% if page == 'start' %}
-<section class="card"><h1>{{ "Учителски портал" if bg else "Portail enseignants" }}</h1><p class="lead">{{ "Достъпът е само с персонална покана от училището. Ако сте учител, използвайте получения по имейл линк за вход." if bg else "L’accès se fait uniquement sur invitation personnelle de l’école. Si vous êtes enseignant, utilisez le lien de connexion reçu par e-mail." }}</p></section>
+<section class="school-start"><span class="eyebrow">{{ '✨ Учим, споделяме, растем заедно' if bg else '✨ Apprendre, partager, grandir ensemble' }}</span><h1>{{ 'Добре дошли, учители! 👩‍🏫' if bg else 'Bienvenue, enseignants ! 👩‍🏫' }}</h1><p class="lead">{{ 'Вашето училищно пространство за класове, уроци и домашни работи.' if bg else 'Votre espace scolaire pour les classes, les leçons et les devoirs.' }}</p><div class="invite-card"><div class="invite-icon" aria-hidden="true">✉️</div><h2>{{ 'Вашият защитен вход' if bg else 'Votre accès sécurisé' }}</h2><p>{{ "Достъпът е само с персонална покана от училището. Ако сте учител, използвайте получения по имейл линк за вход." if bg else "L’accès se fait uniquement sur invitation personnelle de l’école. Si vous êtes enseignant, utilisez le lien de connexion reçu par e-mail." }}</p><div class="safe-note">🔒 {{ 'Само поканени учители имат достъп до разрешените им класове.' if bg else 'Seuls les enseignants invités accèdent aux classes autorisées.' }}</div></div></section>
 {% elif page == 'home' %}
 <h1>{{ 'Моите класове' if bg else 'Mes classes' }}</h1><p class="lead">{{ 'Добре дошли' if bg else 'Bienvenue' }}, {{ teacher.display_name }}. {{ 'Тук виждате само класовете, за които имате разрешение.' if bg else 'Vous voyez uniquement les classes auxquelles vous avez accès.' }}</p>
 {% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id, lang='bg' if bg else 'fr') }}"><strong>{{ c.name }}</strong><span class="muted">{{ 'Виж уроците и домашните работи' if bg else 'Voir les cours et les devoirs' }} →</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">{{ 'Все още нямате разрешени класове. Свържете се с училището.' if bg else 'Aucune classe ne vous a encore été attribuée. Contactez votre école.' }}</p></div>{% endif %}
