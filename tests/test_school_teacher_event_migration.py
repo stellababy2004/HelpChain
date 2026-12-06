@@ -8,7 +8,8 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 
 
-def test_teacher_event_migration_sqlite_upgrade_downgrade(tmp_path, monkeypatch):
+@pytest.mark.parametrize("class_unique_exists", [True, False])
+def test_teacher_event_migration_sqlite_upgrade_downgrade(tmp_path, monkeypatch, class_unique_exists):
     path = Path(__file__).resolve().parents[1] / "migrations" / "versions" / "20261205_1200_school_teacher_class_events.py"
     spec = importlib.util.spec_from_file_location("school_teacher_event_migration", path)
     migration = importlib.util.module_from_spec(spec)
@@ -17,18 +18,28 @@ def test_teacher_event_migration_sqlite_upgrade_downgrade(tmp_path, monkeypatch)
     with engine.begin() as conn:
         conn.exec_driver_sql("PRAGMA foreign_keys=ON")
         conn.exec_driver_sql("CREATE TABLE structures (id INTEGER PRIMARY KEY)")
-        conn.exec_driver_sql("CREATE TABLE school_classes (id INTEGER PRIMARY KEY, structure_id INTEGER NOT NULL, UNIQUE(structure_id,id))")
+        conn.exec_driver_sql(
+            "CREATE TABLE school_classes (id INTEGER PRIMARY KEY, structure_id INTEGER NOT NULL"
+            + (", UNIQUE(structure_id,id)" if class_unique_exists else "") + ")"
+        )
         conn.exec_driver_sql("CREATE TABLE school_teachers (id INTEGER PRIMARY KEY, structure_id INTEGER NOT NULL, UNIQUE(structure_id,id))")
         conn.exec_driver_sql("INSERT INTO structures VALUES (1), (2)")
         conn.exec_driver_sql("INSERT INTO school_classes VALUES (10,1), (20,2)")
         conn.exec_driver_sql("INSERT INTO school_teachers VALUES (100,1), (200,2)")
         context = MigrationContext.configure(conn)
         operations = Operations(context)
+        monkeypatch.setattr(migration.op, "get_bind", lambda: conn)
+        monkeypatch.setattr(migration.op, "batch_alter_table", operations.batch_alter_table)
+        monkeypatch.setattr(migration.op, "create_unique_constraint", operations.create_unique_constraint)
         monkeypatch.setattr(migration.op, "create_table", operations.create_table)
         monkeypatch.setattr(migration.op, "create_index", operations.create_index)
         monkeypatch.setattr(migration.op, "drop_index", operations.drop_index)
         monkeypatch.setattr(migration.op, "drop_table", operations.drop_table)
         migration.upgrade()
+        assert ("structure_id", "id") in {
+            tuple(item["column_names"])
+            for item in sa.inspect(conn).get_unique_constraints("school_classes")
+        }
         assert "school_teacher_class_events" in sa.inspect(conn).get_table_names()
         insert = sa.text(
             "INSERT INTO school_teacher_class_events "
