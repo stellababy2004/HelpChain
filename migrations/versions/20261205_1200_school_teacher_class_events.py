@@ -9,6 +9,24 @@ depends_on = None
 
 
 def upgrade():
+    # PostgreSQL requires an exact UNIQUE target for the composite tenant FK.
+    # Earlier school migrations only declared UNIQUE(structure_id, name).
+    bind = op.get_bind()
+    unique_targets = {
+        tuple(constraint.get("column_names") or ())
+        for constraint in sa.inspect(bind).get_unique_constraints("school_classes")
+    }
+    if ("structure_id", "id") not in unique_targets:
+        if bind.dialect.name == "sqlite":
+            with op.batch_alter_table("school_classes", recreate="always") as batch_op:
+                batch_op.create_unique_constraint(
+                    "uq_school_classes_structure_id", ["structure_id", "id"]
+                )
+        else:
+            op.create_unique_constraint(
+                "uq_school_classes_structure_id", "school_classes", ["structure_id", "id"]
+            )
+
     op.create_table(
         "school_teacher_class_events",
         sa.Column("id", sa.Integer(), primary_key=True),
