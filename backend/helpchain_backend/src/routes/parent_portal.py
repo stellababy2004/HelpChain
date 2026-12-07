@@ -675,6 +675,26 @@ def _selected_contacts(sid: int):
     ).all()
 
 
+def _flash_parent_email_queue_result(queued: int, recipients: int) -> None:
+    """Report enqueue only; never claim that a message was delivered."""
+    bg = _parent_locale() == "bg"
+    if queued == 0:
+        message = (
+            "Email notifications were not queued. Check settings and allowlist."
+            if bg
+            else "Aucun e-mail mis en file d'attente. Verifiez la configuration et la liste autorisee."
+        )
+        category = "warning"
+    else:
+        message = (
+            f"Emails queued: {queued}/{recipients}. Delivery not confirmed."
+            if bg
+            else f"E-mails en attente : {queued}/{recipients}. Livraison non confirmee."
+        )
+        category = "success" if queued == recipients else "warning"
+    flash(message, category)
+
+
 @parent_admin_bp.post("/announcements")
 @admin_required
 @admin_role_required("admin", "superadmin")
@@ -707,11 +727,12 @@ def create_announcement():
     from ..services.parent_email_notifications import notify_parent_contacts
 
     school = db.session.get(Structure, sid)
-    notify_parent_contacts(
+    queued = notify_parent_contacts(
         recipients,
         kind="announcement",
         school_name=school.name if school else "HelpChain",
     )
+    _flash_parent_email_queue_result(queued, len(recipients))
     flash(
         (
             "Съобщението е публикувано."
@@ -810,9 +831,10 @@ def create_event():
     from ..services.parent_email_notifications import notify_parent_contacts
 
     school = db.session.get(Structure, sid)
-    notify_parent_contacts(
+    queued = notify_parent_contacts(
         recipients, kind="event", school_name=school.name if school else "HelpChain"
     )
+    _flash_parent_email_queue_result(queued, len(recipients))
     flash(
         "Събитието е публикувано." if _parent_locale() == "bg" else "Événement publié.",
         "success",
