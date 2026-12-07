@@ -17,8 +17,13 @@ from flask import (
     session,
     url_for,
 )
+from sqlalchemy import and_, or_
 
 from backend.extensions import db, limiter
+from backend.helpchain_backend.src.models.parent_communication import (
+    SchoolEvent,
+    SchoolEventClass,
+)
 from backend.helpchain_backend.src.models.school_lessons import (
     SchoolClass,
     SchoolLesson,
@@ -275,6 +280,31 @@ def teacher_calendar(teacher):
     for event in event_rows:
         local_start = event.starts_at.replace(tzinfo=UTC).astimezone(paris)
         events_by_day.setdefault(local_start.day, []).append((event, local_start))
+    # Explicit admin audiences only; legacy recipient-only events remain private.
+    scoped_class_events = db.session.query(SchoolEventClass.event_id).filter(
+        SchoolEventClass.structure_id == teacher.structure_id,
+        SchoolEventClass.class_id.in_(ids),
+    )
+    admin_events = (
+        SchoolEvent.query.filter(
+            SchoolEvent.structure_id == teacher.structure_id,
+            SchoolEvent.starts_at >= month_start_utc,
+            SchoolEvent.starts_at < month_end_utc,
+            or_(
+                SchoolEvent.audience_scope == "school",
+                and_(
+                    SchoolEvent.audience_scope == "classes",
+                    SchoolEvent.id.in_(scoped_class_events),
+                ),
+            ),
+        )
+        .order_by(SchoolEvent.starts_at)
+        .all()
+    )
+    admin_events_by_day = {}
+    for event in admin_events:
+        local_start = event.starts_at.replace(tzinfo=UTC).astimezone(paris)
+        admin_events_by_day.setdefault(local_start.day, []).append((event, local_start))
     weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
     previous = first - timedelta(days=1)
     following = last + timedelta(days=1)
@@ -287,6 +317,7 @@ def teacher_calendar(teacher):
         month=month,
         lessons_by_day=lessons_by_day,
         events_by_day=events_by_day,
+        admin_events_by_day=admin_events_by_day,
         classes=classes,
         classes_by_id={item.id: item for item in classes},
         previous_month=previous.strftime("%Y-%m"),
