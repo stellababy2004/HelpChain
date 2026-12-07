@@ -86,7 +86,7 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 <strong>{{ school_class.name }}</strong>
 <div class="field"><label>{{ 'Заглавие' if bg else 'Titre' }}<input name="title" maxlength="200" required></label></div>
 <div class="form-grid"><div class="field"><label>{{ 'Вид' if bg else 'Type' }}<select name="kind" required><option value="exam">{{ 'Контролно' if bg else 'Évaluation' }}</option><option value="holiday">{{ 'Празник' if bg else 'Vacances' }}</option><option value="meeting">{{ 'Среща' if bg else 'Réunion' }}</option><option value="other">{{ 'Друго' if bg else 'Autre' }}</option></select></label></div>
-<div class="field"><label>{{ 'Дата и час (с часова зона)' if bg else 'Date et heure (avec fuseau horaire)' }}<input name="starts_at" type="text" placeholder="2026-12-10T10:00:00+01:00" required></label></div></div>
+<div class="field"><label>{{ 'Дата и час (Париж)' if bg else 'Date et heure (Paris)' }}<input type="hidden" name="local_datetime" value="1"><input name="starts_at" type="datetime-local" required></label></div></div>
 <button class="btn" type="submit">{{ 'Добави събитие' if bg else 'Ajouter' }}</button></form>
 {% endfor %}</details>
 <p class="muted">{{ 'Събитията засега са видими само за учителите с достъп до класа; не изпращат известия до родители.' if bg else 'Les événements sont visibles uniquement aux enseignants autorisés ; aucune notification parentale.' }}</p>

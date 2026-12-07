@@ -1,24 +1,22 @@
 """School-scoped teacher portal; invitation delivery remains disabled."""
-from functools import wraps
-from datetime import date, datetime, timedelta, timezone
 import calendar
 import re
+from datetime import UTC, date, datetime, timedelta, timezone
+from functools import wraps
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
-from backend.helpchain_backend.src.models.school_lessons import SchoolLessonResource
-from backend.helpchain_backend.src.models.school_teacher_event import SchoolTeacherClassEvent
+from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for, current_app
 from backend.extensions import db, limiter
-from backend.helpchain_backend.src.security_logging import log_security_event
-from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant, SchoolTeacherAccessToken
-from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson
-from backend.helpchain_backend.src.services.school_teacher_auth import consume_teacher_token, issue_teacher_token, as_utc, utc_now
-from backend.helpchain_backend.src.services.school_teacher_access import teacher_can_access_class
-
+from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson, SchoolLessonResource
 from backend.helpchain_backend.src.models.school_private_file import SchoolPrivateLessonFile
-from backend.helpchain_backend.src.services.school_object_storage import (MAX_FILE_BYTES,
-    SchoolStorageUnavailable, delete_private, signed_download_url, upload_private)
+from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherAccessToken, SchoolTeacherClassGrant
+from backend.helpchain_backend.src.models.school_teacher_event import SchoolTeacherClassEvent
+from backend.helpchain_backend.src.security_logging import log_security_event
+from backend.helpchain_backend.src.services.school_object_storage import MAX_FILE_BYTES, SchoolStorageUnavailable, delete_private, signed_download_url, upload_private
+from backend.helpchain_backend.src.services.school_teacher_access import teacher_can_access_class
+from backend.helpchain_backend.src.services.school_teacher_auth import as_utc, consume_teacher_token, issue_teacher_token, utc_now
 
 teacher_bp = Blueprint("school_teacher_portal", __name__, url_prefix="/teachers")
 
@@ -160,10 +158,10 @@ def teacher_calendar(teacher):
     event_rows = SchoolTeacherClassEvent.query.filter(
         SchoolTeacherClassEvent.structure_id == teacher.structure_id,
         SchoolTeacherClassEvent.class_id.in_(ids),
-        SchoolTeacherClassEvent.starts_at >= datetime(year, month, 1, tzinfo=timezone.utc),
+        SchoolTeacherClassEvent.starts_at >= datetime(year, month, 1, tzinfo=UTC),
         SchoolTeacherClassEvent.starts_at < datetime(
             year + (1 if month == 12 else 0),
-            1 if month == 12 else month + 1, 1, tzinfo=timezone.utc),
+            1 if month == 12 else month + 1, 1, tzinfo=UTC),
     ).order_by(SchoolTeacherClassEvent.starts_at).all() if ids else []
     events_by_day = {}
     for event in event_rows:
@@ -197,20 +195,35 @@ def teacher_create_class_event(teacher, class_id):
         abort(400)
     try:
         starts_at = datetime.fromisoformat(request.form.get("starts_at") or "")
+        if starts_at.tzinfo is None and request.form.get("local_datetime") == "1":
+            paris = ZoneInfo("Europe/Paris")
+            first = starts_at.replace(tzinfo=paris, fold=0)
+            second = starts_at.replace(tzinfo=paris, fold=1)
+            if first.utcoffset() != second.utcoffset():
+                abort(400)  # Ambiguous or nonexistent local time at DST transition.
+            starts_at = first
         if starts_at.tzinfo is None:
             abort(400)
-        starts_at = starts_at.astimezone(timezone.utc)
+        starts_at = starts_at.astimezone(UTC)
     except ValueError:
         abort(400)
-    db.session.add(SchoolTeacherClassEvent(
-        structure_id=teacher.structure_id, class_id=class_id,
-        created_by_teacher_id=teacher.id, title=title,
-        kind=kind, starts_at=starts_at,
-    ))
+    db.session.add(
+        SchoolTeacherClassEvent(
+            structure_id=teacher.structure_id,
+            class_id=class_id,
+            created_by_teacher_id=teacher.id,
+            title=title,
+            kind=kind,
+            starts_at=starts_at,
+        )
+    )
     db.session.commit()
-    return redirect(url_for(
-        "school_teacher_portal.teacher_calendar", month=starts_at.strftime("%Y-%m")
-    ), code=303)
+    return redirect(
+        url_for(
+            "school_teacher_portal.teacher_calendar", month=starts_at.strftime("%Y-%m")
+        ),
+        code=303,
+    )
 
 
 @teacher_bp.post("/classes/<int:class_id>/rename")
@@ -348,7 +361,7 @@ def teacher_publish_lesson(teacher, class_id, lesson_id):
         class_id=class_id, created_by_teacher_id=teacher.id
     ).first_or_404()
     if lesson.published_at is None:
-        lesson.published_at = datetime.now(timezone.utc)
+        lesson.published_at = datetime.now(UTC)
         db.session.commit()
     return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
 
@@ -359,7 +372,6 @@ def teacher_logout(teacher):
     session.pop("school_teacher_id", None)
     session.pop("school_teacher_structure_id", None)
     return redirect(url_for("school_teacher_portal.teacher_start"), code=303)
-
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/create")
