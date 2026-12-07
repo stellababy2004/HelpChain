@@ -580,6 +580,28 @@ def admin_index():
     )
     bg = _parent_locale() == "bg"
     school = db.session.get(Structure, sid)
+    # Tenant-scoped event responses; only the school's authorized admins see emails.
+    events = (
+        SchoolEvent.query.filter_by(structure_id=sid)
+        .order_by(SchoolEvent.starts_at.desc(), SchoolEvent.id.desc())
+        .limit(50)
+        .all()
+    )
+    event_ids = [event.id for event in events]
+    response_rows = (
+        db.session.query(EventRecipient, ParentContact)
+        .join(ParentContact, ParentContact.id == EventRecipient.parent_contact_id)
+        .filter(
+            EventRecipient.event_id.in_(event_ids), ParentContact.structure_id == sid
+        )
+        .order_by(ParentContact.email.asc())
+        .all()
+        if event_ids
+        else []
+    )
+    event_responses = {event.id: [] for event in events}
+    for recipient, contact in response_rows:
+        event_responses[recipient.event_id].append((contact.email, recipient.response))
     classes = (
         SchoolClass.query.filter_by(structure_id=sid).order_by(SchoolClass.name).all()
     )
@@ -587,6 +609,8 @@ def admin_index():
         "parent_portal_admin.html",
         contacts=contacts,
         classes=classes,
+        events=events,
+        event_responses=event_responses,
         bg=bg,
         school_name=school.name if school else "",
         title="Комуникация с родители" if bg else "Communication parents",
