@@ -20943,3 +20943,12 @@ msgstr "✨ Учим, споделяме, растем заедно"
 
 msgid "🌈 Notre espace scolaire"
 msgstr "🌈 Нашето училищно пространство"
+
+msgid "Événements visibles par les enseignants et les parents"
+msgstr "Събития, видими за учители и родители"
+
+msgid "Les événements créés dans ce calendrier restent internes. Pour publier un événement à toute l’école ou à certaines classes, utilisez la communication scolaire."
+msgstr "Събитията, създадени в този календар, остават вътрешни. За да публикувате събитие за цялото училище или за избрани класове, използвайте училищните съобщения."
+
+msgid "Publier un événement scolaire (école / classes)"
+msgstr "Публикуване на училищно събитие (училище / класове)"
