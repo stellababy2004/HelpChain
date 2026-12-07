@@ -104,6 +104,8 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 <a class="calendar-lesson{{ ' draft' if not lesson.published_at else '' }}" href="{{ url_for('school_teacher_portal.teacher_class', class_id=lesson.class_id, lang='bg' if bg else 'fr') }}">{{ classes_by_id[lesson.class_id].name }} · {{ lesson.title }}{% if not lesson.published_at %} ({{ 'чернова' if bg else 'brouillon' }}){% endif %}</a>
 {% endfor %}{% for event, local_start in events_by_day.get(day.day, []) %}
 <div class="calendar-lesson" style="background:#f3e8ff;color:#6b21a8"><strong>{{ classes_by_id[event.class_id].name }}</strong> <span>{{ event.title }}</span> <time>{{ local_start.strftime('%H:%M') }}</time></div>
+{% endfor %}{% for event, local_start in admin_events_by_day.get(day.day, []) %}
+<div class="calendar-lesson" style="background:#dbeafe;color:#1e40af"><strong>{{ 'Училище' if bg else 'École' }}</strong> <span>{{ event.title }}</span> <time>{{ local_start.strftime('%H:%M') }}</time></div>
 {% endfor %}{% endif %}
 </div>{% endfor %}{% endfor %}
 </div>
