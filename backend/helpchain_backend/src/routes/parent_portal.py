@@ -5,6 +5,7 @@ import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 from functools import wraps
+from zoneinfo import ZoneInfo
 
 from flask import Blueprint, abort, current_app, flash, make_response, redirect, render_template, render_template_string, request, session, url_for
 from flask_login import current_user
@@ -16,6 +17,7 @@ from ..security_logging import log_security_event
 from ..models import (AnnouncementRecipient, EventRecipient, ParentAccessToken, ParentContact,
                       SchoolAnnouncement, SchoolEvent, SchoolClass, SchoolLesson, SchoolClassParentMembership, utc_now)
 from ..models.school_teacher import SchoolTeacher, SchoolTeacherClassGrant
+from ..models.school_teacher_event import SchoolTeacherClassEvent
 from ..models.school_lessons import SchoolLessonResource
 from ..services.school_teacher_auth import issue_teacher_token
 from .admin import _current_structure_id, _is_global_admin, admin_required, admin_role_required
@@ -222,11 +224,30 @@ def parent_home(contact):
         .filter(SchoolEvent.structure_id == contact.structure_id,
                 EventRecipient.parent_contact_id == contact.id)
         .order_by(SchoolEvent.starts_at.asc()).all())
+    # Teacher events are class-scoped and read-only; never expose other classes or tenants.
+    teacher_events = (
+        SchoolTeacherClassEvent.query
+        .join(SchoolClass, SchoolClass.id == SchoolTeacherClassEvent.class_id)
+        .join(
+            SchoolClassParentMembership,
+            SchoolClassParentMembership.class_id == SchoolTeacherClassEvent.class_id,
+        )
+        .filter(
+            SchoolTeacherClassEvent.structure_id == contact.structure_id,
+            SchoolClass.structure_id == contact.structure_id,
+            SchoolClassParentMembership.structure_id == contact.structure_id,
+            SchoolClassParentMembership.parent_contact_id == contact.id,
+        )
+        .order_by(SchoolTeacherClassEvent.starts_at.asc())
+        .all()
+    )
     unread = sum(1 for _, recipient in messages if recipient.acknowledged_at is None)
     school = db.session.get(Structure, contact.structure_id)
     school_logo = db.session.get(OrganizationLogo, contact.structure_id) is not None
     return render_template("parent_portal_home.html", bg=_parent_locale(contact.preferred_locale) == "bg",
-                           messages=messages, event_items=event_items, unread=unread, events=events,
+                           messages=messages, event_items=event_items, teacher_events=teacher_events,
+                           teacher_event_local_time=lambda event: _as_utc(event.starts_at).astimezone(ZoneInfo('Europe/Paris')).strftime('%d.%m.%Y %H:%M'),
+                           unread=unread, events=events,
                            school_name=school.name if school else "", school_logo=school_logo)
 
 
