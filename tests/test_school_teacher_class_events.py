@@ -84,6 +84,18 @@ def test_teacher_events_scoped_and_validated(client, session):
     response = client.get("/teachers/calendar?month=2026-12&lang=bg")
     assert response.status_code == 200
     assert "Math exam" in response.get_data(as_text=True)
+    assert "<time>10:00</time>" in response.get_data(as_text=True)
+    assert "<time>09:00</time>" not in response.get_data(as_text=True)
+    summer = client.get("/teachers/calendar?month=2026-07&lang=bg")
+    assert "Summer event" in summer.get_data(as_text=True)
+    assert "<time>10:00</time>" in summer.get_data(as_text=True)
+    boundary = {**local_form, "title": "Paris midnight", "starts_at": "2027-01-01T00:30"}
+    assert client.post(url(own.id), data=boundary).status_code == 303
+    january = client.get("/teachers/calendar?month=2027-01&lang=bg").get_data(as_text=True)
+    december = client.get("/teachers/calendar?month=2026-12&lang=bg").get_data(as_text=True)
+    assert "Paris midnight" in january
+    assert "<time>00:30</time>" in january
+    assert "Paris midnight" not in december
     for cid in (denied.id, foreign.id):
         assert client.post(url(cid), data=form).status_code == 404
     for changes in (
@@ -92,4 +104,4 @@ def test_teacher_events_scoped_and_validated(client, session):
         {"starts_at": "2026-12-10T10:00:00"},
     ):
         assert client.post(url(own.id), data={**form, **changes}).status_code == 400
-    assert SchoolTeacherClassEvent.query.count() == 3
+    assert SchoolTeacherClassEvent.query.count() == 4

@@ -155,17 +155,21 @@ def teacher_calendar(teacher):
     for lesson in lessons:
         if lesson.published_at is not None or lesson.created_by_teacher_id == teacher.id:
             lessons_by_day.setdefault(lesson.lesson_date.day, []).append(lesson)
+    paris = ZoneInfo("Europe/Paris")
+    month_start_utc = datetime(year, month, 1, tzinfo=paris).astimezone(UTC)
+    next_year = year + (month == 12)
+    next_month = 1 if month == 12 else month + 1
+    month_end_utc = datetime(next_year, next_month, 1, tzinfo=paris).astimezone(UTC)
     event_rows = SchoolTeacherClassEvent.query.filter(
         SchoolTeacherClassEvent.structure_id == teacher.structure_id,
         SchoolTeacherClassEvent.class_id.in_(ids),
-        SchoolTeacherClassEvent.starts_at >= datetime(year, month, 1, tzinfo=UTC),
-        SchoolTeacherClassEvent.starts_at < datetime(
-            year + (1 if month == 12 else 0),
-            1 if month == 12 else month + 1, 1, tzinfo=UTC),
+        SchoolTeacherClassEvent.starts_at >= month_start_utc,
+        SchoolTeacherClassEvent.starts_at < month_end_utc,
     ).order_by(SchoolTeacherClassEvent.starts_at).all() if ids else []
     events_by_day = {}
     for event in event_rows:
-        events_by_day.setdefault(event.starts_at.day, []).append(event)
+        local_start = event.starts_at.replace(tzinfo=UTC).astimezone(paris)
+        events_by_day.setdefault(local_start.day, []).append((event, local_start))
     weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
     previous = first - timedelta(days=1)
     following = last + timedelta(days=1)
