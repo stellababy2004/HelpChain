@@ -29,6 +29,16 @@
     </div>
   </div>
 
+  {% if current_user.is_authenticated and current_user.role in ('admin', 'superadmin') %}
+  <div class="hc-card p-3 mb-3">
+    <strong>{{ _('Événements visibles par les enseignants et les parents') }}</strong>
+    <p class="hc-muted mb-2">{{ _('Les événements créés dans ce calendrier restent internes. Pour publier un événement à toute l’école ou à certaines classes, utilisez la communication scolaire.') }}</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('parent_communications.admin_index', lang='bg') }}#school-events">
+      {{ _('Publier un événement scolaire (école / classes)') }}
+    </a>
+  </div>
+  {% endif %}
+
   <div class="collapse{% if calendar_request %} show{% endif %} mb-3" id="calendar-new-event">
     <div class="hc-card p-3">
       <h2 class="h6 mb-3">{{ _('Nouvel événement') }}</h2>
