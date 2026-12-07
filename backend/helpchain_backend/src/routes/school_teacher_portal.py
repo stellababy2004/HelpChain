@@ -1,4 +1,5 @@
 """School-scoped teacher portal; invitation delivery remains disabled."""
+
 import calendar
 import re
 from datetime import UTC, date, datetime, timedelta, timezone
@@ -6,17 +7,51 @@ from functools import wraps
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from backend.extensions import db, limiter
-from backend.helpchain_backend.src.models.school_lessons import SchoolClass, SchoolLesson, SchoolLessonResource
-from backend.helpchain_backend.src.models.school_private_file import SchoolPrivateLessonFile
-from backend.helpchain_backend.src.models.school_teacher import SchoolTeacher, SchoolTeacherAccessToken, SchoolTeacherClassGrant
-from backend.helpchain_backend.src.models.school_teacher_event import SchoolTeacherClassEvent
+from backend.helpchain_backend.src.models.school_lessons import (
+    SchoolClass,
+    SchoolLesson,
+    SchoolLessonResource,
+)
+from backend.helpchain_backend.src.models.school_private_file import (
+    SchoolPrivateLessonFile,
+)
+from backend.helpchain_backend.src.models.school_teacher import (
+    SchoolTeacher,
+    SchoolTeacherAccessToken,
+    SchoolTeacherClassGrant,
+)
+from backend.helpchain_backend.src.models.school_teacher_event import (
+    SchoolTeacherClassEvent,
+)
 from backend.helpchain_backend.src.security_logging import log_security_event
-from backend.helpchain_backend.src.services.school_object_storage import MAX_FILE_BYTES, SchoolStorageUnavailable, delete_private, signed_download_url, upload_private
-from backend.helpchain_backend.src.services.school_teacher_access import teacher_can_access_class
-from backend.helpchain_backend.src.services.school_teacher_auth import as_utc, consume_teacher_token, issue_teacher_token, utc_now
+from backend.helpchain_backend.src.services.school_object_storage import (
+    MAX_FILE_BYTES,
+    SchoolStorageUnavailable,
+    delete_private,
+    signed_download_url,
+    upload_private,
+)
+from backend.helpchain_backend.src.services.school_teacher_access import (
+    teacher_can_access_class,
+)
+from backend.helpchain_backend.src.services.school_teacher_auth import (
+    as_utc,
+    consume_teacher_token,
+    issue_teacher_token,
+    utc_now,
+)
 
 teacher_bp = Blueprint("school_teacher_portal", __name__, url_prefix="/teachers")
 
@@ -24,15 +59,20 @@ teacher_bp = Blueprint("school_teacher_portal", __name__, url_prefix="/teachers"
 def teacher_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
-        tid, sid = session.get("school_teacher_id"), session.get("school_teacher_structure_id")
+        tid, sid = session.get("school_teacher_id"), session.get(
+            "school_teacher_structure_id"
+        )
         if type(tid) is not int or type(sid) is not int:
             return redirect(url_for("school_teacher_portal.teacher_start"), code=303)
-        teacher = SchoolTeacher.query.filter_by(id=tid, structure_id=sid, is_active=True).first()
+        teacher = SchoolTeacher.query.filter_by(
+            id=tid, structure_id=sid, is_active=True
+        ).first()
         if teacher is None:
             session.pop("school_teacher_id", None)
             session.pop("school_teacher_structure_id", None)
             abort(403)
         return view(teacher, *args, **kwargs)
+
     return wrapped
 
 
@@ -53,40 +93,64 @@ def teacher_request_link():
     email = str(request.form.get("email") or "").strip().lower()
     allowed = {
         item.strip().lower()
-        for item in str(current_app.config.get("SCHOOL_TEACHER_EMAIL_ALLOWLIST") or "").split(",")
+        for item in str(
+            current_app.config.get("SCHOOL_TEACHER_EMAIL_ALLOWLIST") or ""
+        ).split(",")
         if item.strip()
     }
     enabled = current_app.config.get("SCHOOL_TEACHER_INVITATIONS_ENABLED", False)
-    if (enabled and email in allowed and len(email) <= 254
-            and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)):
-        matches = SchoolTeacher.query.filter_by(email=email, is_active=True).limit(2).all()
+    if (
+        enabled
+        and email in allowed
+        and len(email) <= 254
+        and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)
+    ):
+        matches = (
+            SchoolTeacher.query.filter_by(email=email, is_active=True).limit(2).all()
+        )
         teacher = matches[0] if len(matches) == 1 else None
-        if teacher and SchoolTeacherClassGrant.query.filter_by(
-                teacher_id=teacher.id, structure_id=teacher.structure_id).first():
-            last = (SchoolTeacherAccessToken.query.filter_by(
-                structure_id=teacher.structure_id, teacher_id=teacher.id)
-                .order_by(SchoolTeacherAccessToken.id.desc()).first())
+        if (
+            teacher
+            and SchoolTeacherClassGrant.query.filter_by(
+                teacher_id=teacher.id, structure_id=teacher.structure_id
+            ).first()
+        ):
+            last = (
+                SchoolTeacherAccessToken.query.filter_by(
+                    structure_id=teacher.structure_id, teacher_id=teacher.id
+                )
+                .order_by(SchoolTeacherAccessToken.id.desc())
+                .first()
+            )
             if not last or as_utc(last.created_at) <= utc_now() - timedelta(minutes=15):
                 raw = issue_teacher_token(
-                    structure_id=teacher.structure_id, teacher_id=teacher.id)
+                    structure_id=teacher.structure_id, teacher_id=teacher.id
+                )
                 if raw:
                     from backend.mail_service import send_notification_email
+
                     sent = send_notification_email(
                         teacher.email,
                         "HelpChain École — Accès enseignant / Учителски достъп",
                         "emails/school_teacher_magic_link.html",
-                        {"teacher_name": teacher.display_name,
-                         "teacher_link": url_for(
-                             "school_teacher_portal.teacher_consume", token=raw, _external=True)},
+                        {
+                            "teacher_name": teacher.display_name,
+                            "teacher_link": url_for(
+                                "school_teacher_portal.teacher_consume",
+                                token=raw,
+                                _external=True,
+                            ),
+                        },
                         purpose="school_teacher_access",
                         structure_id=teacher.structure_id,
                         require_actual_delivery=True,
                     )
                     if not sent:
                         SchoolTeacherAccessToken.query.filter_by(
-                            structure_id=teacher.structure_id, teacher_id=teacher.id,
-                            used_at=None).update(
-                                {"used_at": utc_now()}, synchronize_session=False)
+                            structure_id=teacher.structure_id,
+                            teacher_id=teacher.id,
+                            used_at=None,
+                        ).update({"used_at": utc_now()}, synchronize_session=False)
                         db.session.commit()
     return render_template("school_teacher_portal.html", page="request_result"), 200
 
@@ -109,12 +173,27 @@ def teacher_home(teacher):
     grants = SchoolTeacherClassGrant.query.filter_by(
         structure_id=teacher.structure_id, teacher_id=teacher.id
     ).all()
-    ids = [grant.class_id for grant in grants if teacher_can_access_class(
-        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=grant.class_id)]
-    classes = SchoolClass.query.filter(
-        SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
-    ).order_by(SchoolClass.name).all() if ids else []
-    return render_template("school_teacher_portal.html", page="home", teacher=teacher, classes=classes)
+    ids = [
+        grant.class_id
+        for grant in grants
+        if teacher_can_access_class(
+            structure_id=teacher.structure_id,
+            teacher_id=teacher.id,
+            class_id=grant.class_id,
+        )
+    ]
+    classes = (
+        SchoolClass.query.filter(
+            SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
+        )
+        .order_by(SchoolClass.name)
+        .all()
+        if ids
+        else []
+    )
+    return render_template(
+        "school_teacher_portal.html", page="home", teacher=teacher, classes=classes
+    )
 
 
 @teacher_bp.get("/calendar")
@@ -138,34 +217,60 @@ def teacher_calendar(teacher):
     grants = SchoolTeacherClassGrant.query.filter_by(
         structure_id=teacher.structure_id, teacher_id=teacher.id
     ).all()
-    ids = [grant.class_id for grant in grants if teacher_can_access_class(
-        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=grant.class_id)]
-    classes = SchoolClass.query.filter(
-        SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
-    ).all() if ids else []
+    ids = [
+        grant.class_id
+        for grant in grants
+        if teacher_can_access_class(
+            structure_id=teacher.structure_id,
+            teacher_id=teacher.id,
+            class_id=grant.class_id,
+        )
+    ]
+    classes = (
+        SchoolClass.query.filter(
+            SchoolClass.structure_id == teacher.structure_id, SchoolClass.id.in_(ids)
+        ).all()
+        if ids
+        else []
+    )
     first = date(year, month, 1)
     last = date(year, month, calendar.monthrange(year, month)[1])
-    lessons = SchoolLesson.query.filter(
-        SchoolLesson.structure_id == teacher.structure_id,
-        SchoolLesson.class_id.in_(ids),
-        SchoolLesson.lesson_date >= first,
-        SchoolLesson.lesson_date <= last,
-    ).order_by(SchoolLesson.lesson_date, SchoolLesson.id).all() if ids else []
+    lessons = (
+        SchoolLesson.query.filter(
+            SchoolLesson.structure_id == teacher.structure_id,
+            SchoolLesson.class_id.in_(ids),
+            SchoolLesson.lesson_date >= first,
+            SchoolLesson.lesson_date <= last,
+        )
+        .order_by(SchoolLesson.lesson_date, SchoolLesson.id)
+        .all()
+        if ids
+        else []
+    )
     lessons_by_day = {}
     for lesson in lessons:
-        if lesson.published_at is not None or lesson.created_by_teacher_id == teacher.id:
+        if (
+            lesson.published_at is not None
+            or lesson.created_by_teacher_id == teacher.id
+        ):
             lessons_by_day.setdefault(lesson.lesson_date.day, []).append(lesson)
     paris = ZoneInfo("Europe/Paris")
     month_start_utc = datetime(year, month, 1, tzinfo=paris).astimezone(UTC)
     next_year = year + (month == 12)
     next_month = 1 if month == 12 else month + 1
     month_end_utc = datetime(next_year, next_month, 1, tzinfo=paris).astimezone(UTC)
-    event_rows = SchoolTeacherClassEvent.query.filter(
-        SchoolTeacherClassEvent.structure_id == teacher.structure_id,
-        SchoolTeacherClassEvent.class_id.in_(ids),
-        SchoolTeacherClassEvent.starts_at >= month_start_utc,
-        SchoolTeacherClassEvent.starts_at < month_end_utc,
-    ).order_by(SchoolTeacherClassEvent.starts_at).all() if ids else []
+    event_rows = (
+        SchoolTeacherClassEvent.query.filter(
+            SchoolTeacherClassEvent.structure_id == teacher.structure_id,
+            SchoolTeacherClassEvent.class_id.in_(ids),
+            SchoolTeacherClassEvent.starts_at >= month_start_utc,
+            SchoolTeacherClassEvent.starts_at < month_end_utc,
+        )
+        .order_by(SchoolTeacherClassEvent.starts_at)
+        .all()
+        if ids
+        else []
+    )
     events_by_day = {}
     for event in event_rows:
         local_start = event.starts_at.replace(tzinfo=UTC).astimezone(paris)
@@ -174,9 +279,15 @@ def teacher_calendar(teacher):
     previous = first - timedelta(days=1)
     following = last + timedelta(days=1)
     return render_template(
-        "school_teacher_portal.html", page="calendar", teacher=teacher,
-        weeks=weeks, year=year, month=month, lessons_by_day=lessons_by_day,
-        events_by_day=events_by_day, classes=classes,
+        "school_teacher_portal.html",
+        page="calendar",
+        teacher=teacher,
+        weeks=weeks,
+        year=year,
+        month=month,
+        lessons_by_day=lessons_by_day,
+        events_by_day=events_by_day,
+        classes=classes,
         classes_by_id={item.id: item for item in classes},
         previous_month=previous.strftime("%Y-%m"),
         next_month=following.strftime("%Y-%m"),
@@ -252,10 +363,13 @@ def teacher_rename_class(teacher, class_id):
     school_class.name = name
     db.session.commit()
     log_security_event(
-        "school_teacher_class_renamed", actor_type="teacher",
+        "school_teacher_class_renamed",
+        actor_type="teacher",
         meta={"structure_id": teacher.structure_id, "class_id": class_id},
     )
-    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+    return redirect(
+        url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303
+    )
 
 
 @teacher_bp.get("/classes/<int:class_id>")
@@ -268,21 +382,43 @@ def teacher_class(teacher, class_id):
     school_class = SchoolClass.query.filter_by(
         id=class_id, structure_id=teacher.structure_id
     ).first_or_404()
-    lessons = SchoolLesson.query.filter_by(
-        class_id=class_id, structure_id=teacher.structure_id
-    ).order_by(SchoolLesson.lesson_date.desc()).all()
-    resource_rows = SchoolLessonResource.query.filter(SchoolLessonResource.lesson_id.in_([item.id for item in lessons])).all() if lessons else []
+    lessons = (
+        SchoolLesson.query.filter_by(
+            class_id=class_id, structure_id=teacher.structure_id
+        )
+        .order_by(SchoolLesson.lesson_date.desc())
+        .all()
+    )
+    resource_rows = (
+        SchoolLessonResource.query.filter(
+            SchoolLessonResource.lesson_id.in_([item.id for item in lessons])
+        ).all()
+        if lessons
+        else []
+    )
     resources_by_lesson = {}
     for item in resource_rows:
         resources_by_lesson.setdefault(item.lesson_id, []).append(item)
-    file_rows = SchoolPrivateLessonFile.query.filter(
-        SchoolPrivateLessonFile.structure_id == teacher.structure_id,
-        SchoolPrivateLessonFile.lesson_id.in_([item.id for item in lessons]),
-    ).all() if lessons else []
+    file_rows = (
+        SchoolPrivateLessonFile.query.filter(
+            SchoolPrivateLessonFile.structure_id == teacher.structure_id,
+            SchoolPrivateLessonFile.lesson_id.in_([item.id for item in lessons]),
+        ).all()
+        if lessons
+        else []
+    )
     files_by_lesson = {}
     for item in file_rows:
         files_by_lesson.setdefault(item.lesson_id, []).append(item)
-    return render_template("school_teacher_portal.html", page="class", school_class=school_class, lessons=lessons, teacher=teacher, resources_by_lesson=resources_by_lesson, files_by_lesson=files_by_lesson)
+    return render_template(
+        "school_teacher_portal.html",
+        page="class",
+        school_class=school_class,
+        lessons=lessons,
+        teacher=teacher,
+        resources_by_lesson=resources_by_lesson,
+        files_by_lesson=files_by_lesson,
+    )
 
 
 @teacher_bp.get("/classes/<int:class_id>/parent-preview")
@@ -296,11 +432,15 @@ def teacher_parent_preview(teacher, class_id):
     school_class = SchoolClass.query.filter_by(
         id=class_id, structure_id=teacher.structure_id
     ).first_or_404()
-    lessons = SchoolLesson.query.filter_by(
-        class_id=class_id, structure_id=teacher.structure_id
-    ).filter(SchoolLesson.published_at.isnot(None)).order_by(
-        SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc()
-    ).limit(100).all()
+    lessons = (
+        SchoolLesson.query.filter_by(
+            class_id=class_id, structure_id=teacher.structure_id
+        )
+        .filter(SchoolLesson.published_at.isnot(None))
+        .order_by(SchoolLesson.lesson_date.desc(), SchoolLesson.id.desc())
+        .limit(100)
+        .all()
+    )
     lesson_ids = [lesson.id for lesson in lessons]
     resources_by_lesson = {}
     files_by_lesson = {}
@@ -315,13 +455,16 @@ def teacher_parent_preview(teacher, class_id):
         ).all():
             files_by_lesson.setdefault(file.lesson_id, []).append(file)
     response = render_template(
-        "school_lessons_parent.html", lessons=lessons,
+        "school_lessons_parent.html",
+        lessons=lessons,
         resources_by_lesson=resources_by_lesson,
         files_by_lesson=files_by_lesson,
         bg=request.args.get("lang") != "fr",
-        teacher_preview=True, preview_class=school_class,
+        teacher_preview=True,
+        preview_class=school_class,
     )
     from flask import make_response
+
     result = make_response(response)
     result.headers["Cache-Control"] = "private, no-store"
     result.headers["X-Robots-Tag"] = "noindex, nofollow"
@@ -336,21 +479,34 @@ def teacher_add_resource(teacher, class_id, lesson_id):
     ):
         abort(404)
     lesson = SchoolLesson.query.filter_by(
-        id=lesson_id, structure_id=teacher.structure_id,
-        class_id=class_id, created_by_teacher_id=teacher.id
+        id=lesson_id,
+        structure_id=teacher.structure_id,
+        class_id=class_id,
+        created_by_teacher_id=teacher.id,
     ).first_or_404()
     label = (request.form.get("label") or "").strip()
     url = (request.form.get("resource_url") or "").strip()
     parsed = urlsplit(url)
-    if (not label or len(label) > 200 or len(url) > 2048
-            or parsed.scheme != "https" or not parsed.hostname
-            or parsed.username or parsed.password or any(ord(c) < 32 for c in url)):
+    if (
+        not label
+        or len(label) > 200
+        or len(url) > 2048
+        or parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+        or any(ord(c) < 32 for c in url)
+    ):
         abort(400)
     if SchoolLessonResource.query.filter_by(lesson_id=lesson.id).count() >= 10:
         abort(400)
-    db.session.add(SchoolLessonResource(lesson_id=lesson.id, label=label, resource_url=url))
+    db.session.add(
+        SchoolLessonResource(lesson_id=lesson.id, label=label, resource_url=url)
+    )
     db.session.commit()
-    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+    return redirect(
+        url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303
+    )
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/publish")
@@ -361,13 +517,17 @@ def teacher_publish_lesson(teacher, class_id, lesson_id):
     ):
         abort(404)
     lesson = SchoolLesson.query.filter_by(
-        id=lesson_id, structure_id=teacher.structure_id,
-        class_id=class_id, created_by_teacher_id=teacher.id
+        id=lesson_id,
+        structure_id=teacher.structure_id,
+        class_id=class_id,
+        created_by_teacher_id=teacher.id,
     ).first_or_404()
     if lesson.published_at is None:
         lesson.published_at = datetime.now(UTC)
         db.session.commit()
-    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+    return redirect(
+        url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303
+    )
 
 
 @teacher_bp.post("/logout")
@@ -390,22 +550,33 @@ def teacher_create_lesson(teacher, class_id):
     if not title or not subject or len(title) > 200 or len(subject) > 120:
         abort(400)
     try:
-        lesson_date = datetime.strptime(request.form.get("lesson_date", ""), "%Y-%m-%d").date()
+        lesson_date = datetime.strptime(
+            request.form.get("lesson_date", ""), "%Y-%m-%d"
+        ).date()
     except ValueError:
         abort(400)
     summary = (request.form.get("summary") or "").strip()
     homework = (request.form.get("homework") or "").strip()
     if len(summary) > 10000 or len(homework) > 10000:
         abort(400)
-    db.session.add(SchoolLesson(
-        structure_id=teacher.structure_id, class_id=class_id,
-        created_by_teacher_id=teacher.id, created_by_admin_id=None,
-        subject=subject, title=title, summary=summary or None,
-        homework=homework or None, lesson_date=lesson_date,
-        published_at=None,
-    ))
+    db.session.add(
+        SchoolLesson(
+            structure_id=teacher.structure_id,
+            class_id=class_id,
+            created_by_teacher_id=teacher.id,
+            created_by_admin_id=None,
+            subject=subject,
+            title=title,
+            summary=summary or None,
+            homework=homework or None,
+            lesson_date=lesson_date,
+            published_at=None,
+        )
+    )
     db.session.commit()
-    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+    return redirect(
+        url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303
+    )
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/edit")
@@ -417,8 +588,11 @@ def teacher_edit_lesson(teacher, class_id, lesson_id):
     ):
         abort(404)
     lesson = SchoolLesson.query.filter_by(
-        id=lesson_id, class_id=class_id, structure_id=teacher.structure_id,
-        created_by_teacher_id=teacher.id, published_at=None,
+        id=lesson_id,
+        class_id=class_id,
+        structure_id=teacher.structure_id,
+        created_by_teacher_id=teacher.id,
+        published_at=None,
     ).first_or_404()
     title = (request.form.get("title") or "").strip()
     subject = (request.form.get("subject") or "").strip()
@@ -429,7 +603,9 @@ def teacher_edit_lesson(teacher, class_id, lesson_id):
     if len(summary) > 10000 or len(homework) > 10000:
         abort(400)
     try:
-        lesson_date = datetime.strptime(request.form.get("lesson_date", ""), "%Y-%m-%d").date()
+        lesson_date = datetime.strptime(
+            request.form.get("lesson_date", ""), "%Y-%m-%d"
+        ).date()
     except ValueError:
         abort(400)
     lesson.title = title
@@ -438,7 +614,9 @@ def teacher_edit_lesson(teacher, class_id, lesson_id):
     lesson.homework = homework or None
     lesson.lesson_date = lesson_date
     db.session.commit()
-    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+    return redirect(
+        url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303
+    )
 
 
 @teacher_bp.post("/classes/<int:class_id>/lessons/<int:lesson_id>/files")
@@ -446,29 +624,45 @@ def teacher_edit_lesson(teacher, class_id, lesson_id):
 @limiter.limit("20 per hour", methods=["POST"])
 def teacher_upload_lesson_file(teacher, class_id, lesson_id):
     """Upload only to this teacher's own lesson in an explicitly granted class."""
-    if not teacher_can_access_class(structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
         abort(404)
     lesson = SchoolLesson.query.filter_by(
-        id=lesson_id, class_id=class_id, structure_id=teacher.structure_id,
+        id=lesson_id,
+        class_id=class_id,
+        structure_id=teacher.structure_id,
         created_by_teacher_id=teacher.id,
     ).first_or_404()
     label = (request.form.get("label") or "").strip()
     if not label or len(label) > 200:
         abort(400)
-    if SchoolPrivateLessonFile.query.filter_by(lesson_id=lesson.id, structure_id=teacher.structure_id).count() >= 10:
+    if (
+        SchoolPrivateLessonFile.query.filter_by(
+            lesson_id=lesson.id, structure_id=teacher.structure_id
+        ).count()
+        >= 10
+    ):
         abort(400)
     uploaded = request.files.get("file")
     if uploaded is None:
         abort(400)
     filename = uploaded.filename or ""
-    if (not filename or len(filename) > 255 or "/" in filename or "\\" in filename
-            or any(ord(char) < 32 for char in filename)):
+    if (
+        not filename
+        or len(filename) > 255
+        or "/" in filename
+        or "\\" in filename
+        or any(ord(char) < 32 for char in filename)
+    ):
         abort(400)
     data = uploaded.stream.read(MAX_FILE_BYTES + 1)
     if not data or len(data) > MAX_FILE_BYTES:
         abort(413)
     try:
-        key, mime = upload_private(structure_id=teacher.structure_id, lesson_id=lesson.id, data=data)
+        key, mime = upload_private(
+            structure_id=teacher.structure_id, lesson_id=lesson.id, data=data
+        )
     except ValueError:
         abort(400)
     except SchoolStorageUnavailable:
@@ -476,36 +670,64 @@ def teacher_upload_lesson_file(teacher, class_id, lesson_id):
         abort(503)
     try:
         item = SchoolPrivateLessonFile(
-            structure_id=teacher.structure_id, lesson_id=lesson.id,
-            uploaded_by_teacher_id=teacher.id, label=label, object_key=key,
-            content_type=mime, size_bytes=len(data),
+            structure_id=teacher.structure_id,
+            lesson_id=lesson.id,
+            uploaded_by_teacher_id=teacher.id,
+            label=label,
+            object_key=key,
+            content_type=mime,
+            size_bytes=len(data),
         )
         db.session.add(item)
         db.session.commit()
     except Exception:
         db.session.rollback()
         try:
-            delete_private(structure_id=teacher.structure_id, lesson_id=lesson.id, key=key)
+            delete_private(
+                structure_id=teacher.structure_id, lesson_id=lesson.id, key=key
+            )
         except Exception:
             current_app.logger.error("School private upload cleanup failed")
         current_app.logger.error("School private file metadata write failed")
         abort(503)
-    log_security_event("school_private_file_uploaded", actor_type="teacher", actor_id=teacher.id,
-                       meta={"structure_id": teacher.structure_id, "lesson_id": lesson.id,
-                             "file_id": item.id, "content_type": mime, "size_bytes": len(data)})
-    return redirect(url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303)
+    log_security_event(
+        "school_private_file_uploaded",
+        actor_type="teacher",
+        actor_id=teacher.id,
+        meta={
+            "structure_id": teacher.structure_id,
+            "lesson_id": lesson.id,
+            "file_id": item.id,
+            "content_type": mime,
+            "size_bytes": len(data),
+        },
+    )
+    return redirect(
+        url_for("school_teacher_portal.teacher_class", class_id=class_id), code=303
+    )
 
 
 @teacher_bp.get("/classes/<int:class_id>/files/<int:file_id>")
 @teacher_required
 def teacher_download_lesson_file(teacher, class_id, file_id):
-    if not teacher_can_access_class(structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
         abort(404)
-    item = SchoolPrivateLessonFile.query.filter_by(id=file_id, structure_id=teacher.structure_id).first_or_404()
-    SchoolLesson.query.filter_by(id=item.lesson_id, class_id=class_id, structure_id=teacher.structure_id).first_or_404()
+    item = SchoolPrivateLessonFile.query.filter_by(
+        id=file_id, structure_id=teacher.structure_id
+    ).first_or_404()
+    SchoolLesson.query.filter_by(
+        id=item.lesson_id, class_id=class_id, structure_id=teacher.structure_id
+    ).first_or_404()
     try:
-        return redirect(signed_download_url(structure_id=teacher.structure_id,
-                                            lesson_id=item.lesson_id,
-                                            key=item.object_key), code=303)
+        return redirect(
+            signed_download_url(
+                structure_id=teacher.structure_id,
+                lesson_id=item.lesson_id,
+                key=item.object_key,
+            ),
+            code=303,
+        )
     except SchoolStorageUnavailable:
         abort(503)

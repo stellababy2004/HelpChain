@@ -89,10 +89,18 @@ def test_teacher_events_scoped_and_validated(client, session):
     summer = client.get("/teachers/calendar?month=2026-07&lang=bg")
     assert "Summer event" in summer.get_data(as_text=True)
     assert "<time>10:00</time>" in summer.get_data(as_text=True)
-    boundary = {**local_form, "title": "Paris midnight", "starts_at": "2027-01-01T00:30"}
+    boundary = {
+        **local_form,
+        "title": "Paris midnight",
+        "starts_at": "2027-01-01T00:30",
+    }
     assert client.post(url(own.id), data=boundary).status_code == 303
-    january = client.get("/teachers/calendar?month=2027-01&lang=bg").get_data(as_text=True)
-    december = client.get("/teachers/calendar?month=2026-12&lang=bg").get_data(as_text=True)
+    january = client.get("/teachers/calendar?month=2027-01&lang=bg").get_data(
+        as_text=True
+    )
+    december = client.get("/teachers/calendar?month=2026-12&lang=bg").get_data(
+        as_text=True
+    )
     assert "Paris midnight" in january
     assert "<time>00:30</time>" in january
     assert "Paris midnight" not in december
