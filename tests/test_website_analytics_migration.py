@@ -60,4 +60,7 @@ def test_website_analytics_revision_is_the_single_head():
     teacher_events = scripts.get_revision("20261205_1200")
     assert teacher_events is not None
     assert teacher_events.down_revision == school_tenant_constraints.revision
-    assert heads == [teacher_events.revision]
+    event_audiences = scripts.get_revision("20261207_1200")
+    assert event_audiences is not None
+    assert event_audiences.down_revision == teacher_events.revision
+    assert heads == [event_audiences.revision]
