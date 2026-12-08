@@ -1,0 +1,90 @@
+name: School DB S3 Restore Drill (Manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: school-db-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  restore-drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      S3_BUCKET: ${{ secrets.S3_BUCKET }}
+      ARCHIVE: helpchain_school_20261208T102707Z_48039807429.dump
+    steps:
+      - name: Validate S3-only configuration
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION S3_BUCKET; do
+            if [[ -z "${!name:-}" ]]; then echo "::error::Missing ${name}"; exit 1; fi
+          done
+          [[ "$AWS_REGION" == "eu-central-1" && "$S3_BUCKET" == "helpchain-prod-backups" ]] || exit 1
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Download and independently verify S3 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/school-restore-drill"
+          cd "$RUNNER_TEMP/school-restore-drill"
+          prefix="school/postgres"
+          for suffix in "" ".sha256" ".manifest.json"; do
+            aws s3 cp "s3://${S3_BUCKET}/${prefix}/${ARCHIVE}${suffix}" "./${ARCHIVE}${suffix}" --region "$AWS_REGION" --only-show-errors
+          done
+          sha256sum --status -c "${ARCHIVE}.sha256"
+          python3 - <<'PY'
+          import json, os
+          archive = os.environ["ARCHIVE"]
+          with open(archive + ".manifest.json", encoding="utf-8") as f:
+              manifest = json.load(f)
+          assert manifest.get("archive") == archive, "Manifest archive mismatch"
+          assert str(manifest.get("run_id")) == "48039807429", "Source run mismatch"
+          assert manifest.get("source") == "helpchain-school-pilot", "Source mismatch"
+          print("PASS: S3 download, SHA-256, and manifest")
+          PY
+
+      - name: Restore into isolated PostgreSQL 18 and check school schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/school-restore-drill"
+          container="school-restore-${GITHUB_RUN_ID}"
+          cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker run -d --name "$container" --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18 >/dev/null
+          for i in $(seq 1 45); do
+            if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$container" pg_isready -U postgres >/dev/null
+          docker exec "$container" createdb -U postgres school_restore
+          docker run --rm -i postgres:18 pg_restore --list < "$ARCHIVE" > /dev/null
+          docker exec -i "$container" pg_restore -U postgres -d school_restore --exit-on-error --no-owner --no-acl < "$ARCHIVE"
+          result=$(docker exec "$container" psql -U postgres -d school_restore -At -v ON_ERROR_STOP=1 -c "
+            SELECT count(*) FROM information_schema.tables
+            WHERE table_schema='public' AND table_name IN
+            ('parent_contacts','parent_access_tokens','school_announcements','school_events');
+          ")
+          if [[ "$result" != "4" ]]; then
+            echo "::error::Expected school schema tables not restored"
+            exit 1
+          fi
+          echo "PASS: PostgreSQL 18 isolated restore; 4 required school tables present (no row data printed)"
