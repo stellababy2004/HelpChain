@@ -44,6 +44,17 @@ jobs:
             echo "::error::School connection must require TLS."
             exit 1
           fi
+          # Fail closed if this secret points to the main HelpChain database.
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+
+          url = urlsplit(os.environ['SCHOOL_DATABASE_URL'])
+          expected_host = 'ep-summer-glade-bhzy0oso.c-10.eu-central-1.aws.neon.tech'
+          if url.hostname != expected_host or url.path != '/neondb':
+              raise SystemExit('School Neon endpoint mismatch; refusing to dump.')
+          print('School Neon endpoint validated (host and database only).')
+          PY
           # Never echo the connection string.
 
       - name: Configure AWS credentials
@@ -64,8 +75,10 @@ jobs:
           filename="helpchain_school_${ts}_${GITHUB_RUN_ID}.dump"
           docker pull postgres:18
           # pg_dump custom format: one archive, suitable for pg_restore.
-          docker run --rm -e PGPASSWORD='' -e SCHOOL_DATABASE_URL             postgres:18 sh -c 'exec pg_dump --dbname="$SCHOOL_DATABASE_URL" --format=custom --no-owner --no-acl' > "$filename"
+          docker run --rm -e SCHOOL_DATABASE_URL postgres:18 \
+            sh -c 'exec pg_dump --dbname="$SCHOOL_DATABASE_URL" --format=custom --no-owner --no-acl' > "$filename"
           test -s "$filename"
+          docker run --rm -i postgres:18 pg_restore --list < "$filename" > /dev/null
           sha256sum "$filename" > "$filename.sha256"
           printf '{"source":"helpchain-school-pilot","created_utc":"%s","run_id":"%s","git_sha":"%s","archive":"%s"}\n' \
             "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$filename" > "$filename.manifest.json"
