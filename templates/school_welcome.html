@@ -1,6 +1,17 @@
+{% set school_locale = school_locale if school_locale in ('bg', 'fr', 'en') else 'bg' %}
+{% set seo = {
+  'bg': {'title': 'HelpChain École | Платформа за български училища в чужбина', 'description': 'Платформа за български неделни училища в чужбина: сигурна комуникация между училище, учители и родители.', 'og_locale': 'bg_BG'},
+  'fr': {'title': 'HelpChain École | Communication école-parents', 'description': 'Plateforme scolaire pour associations et écoles bulgares à l’étranger : communication sécurisée entre l’école, les enseignants et les parents.', 'og_locale': 'fr_FR'},
+  'en': {'title': 'HelpChain École | School-parent communication platform', 'description': 'A secure school-parent communication platform for Bulgarian schools abroad, teachers and families.', 'og_locale': 'en_US'}
+}[school_locale] %}
 <!doctype html>
-<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ _('School welcome page title') }}</title>
+<html lang="{{ school_locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+<link rel="canonical" href="{{ url_for('main.index', lang=school_locale, _external=True) }}">
+{% for locale, locale_code in (('bg', 'bg-BG'), ('fr', 'fr-FR'), ('en', 'en')) %}<link rel="alternate" hreflang="{{ locale_code }}" href="{{ url_for('main.index', lang=locale, _external=True) }}">
+{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ url_for('main.index', lang='bg', _external=True) }}">
+<meta property="og:site_name" content="HelpChain École"><meta property="og:type" content="website"><meta property="og:title" content="{{ seo.title }}"><meta property="og:description" content="{{ seo.description }}"><meta property="og:url" content="{{ url_for('main.index', lang=school_locale, _external=True) }}"><meta property="og:locale" content="{{ seo.og_locale }}">
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#203b65}*{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,transparent 32%),radial-gradient(circle at 92% 18%,#c9faea 0,transparent 34%),radial-gradient(circle at 75% 90%,#f3d9fa 0,transparent 40%),#f5f7ff}
