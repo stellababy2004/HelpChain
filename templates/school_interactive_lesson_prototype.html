@@ -2,7 +2,7 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HelpChain École — Интерактивен урок (локален прототип)</title>
+<title>{{ _('school.reader.01') }}</title>
 <style>
 :root{font-family:system-ui,sans-serif;color:#173554;background:#eef5fc}*{box-sizing:border-box}
 body{margin:0}main{max-width:1100px;margin:auto;padding:20px}header,.toolbar,.pager{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
@@ -17,13 +17,13 @@ input[type=file]{max-width:230px}.spread{display:grid;grid-template-columns:repe
 </style>
 </head>
 <body data-pdf-url="{{ pdf_url|default('') }}" data-annotations-url="{{ annotations_url|default('') }}" data-csrf="{{ csrf_token() if annotations_url is defined else '' }}"><main>
-<header><div><h1>📖 Интерактивен урок</h1><p class="status">Локален прототип — не изпраща файлове или рисунки към сървър.</p></div><input id="pdf" type="file" accept="application/pdf,.pdf" aria-label="Избери PDF урок"></header>
+<header><div><h1>{{ _('school.reader.02') }}</h1><p class="status">{{ _('school.reader.03') }}</p></div><input id="pdf" type="file" accept="application/pdf,.pdf" aria-label="{{ _('school.reader.04') }} урок"></header>
 <div class="toolbar" role="toolbar" aria-label="Инструменти">
-<div><button data-tool="pen" aria-pressed="true">✏️ Молив</button> <button data-tool="marker" aria-pressed="false">🖍️ Маркер</button> <button data-tool="eraser" aria-pressed="false">Гума</button></div>
-<div><label>Цвят <input id="color" type="color" value="#2061b6"></label> <button id="clear">Изчисти страниците</button> <button id="save" hidden>Запази в платформата</button> <button id="export">Запази рисунките (JSON)</button></div>
+<div><button data-tool="pen" aria-pressed="true">{{ _('school.reader.05') }}</button> <button data-tool="marker" aria-pressed="false">{{ _('school.reader.06') }}</button> <button data-tool="eraser" aria-pressed="false">{{ _('school.reader.07') }}</button></div>
+<div><label>{{ _('school.reader.08') }} <input id="color" type="color" value="#2061b6"></label> <button id="clear">{{ _('school.reader.09') }}</button> <button id="save" hidden>{{ _('school.reader.10') }}</button> <button id="export">{{ _('school.reader.11') }}</button></div>
 </div>
 <section class="spread" aria-label="Страници на урока"><div class="sheet"><canvas class="paper"></canvas><canvas class="ink" aria-label="Рисувай върху лявата страница"></canvas></div><div class="sheet"><canvas class="paper"></canvas><canvas class="ink" aria-label="Рисувай върху дясната страница"></canvas></div></section>
-<div class="pager"><button id="prev">← Назад</button><strong id="counter">Избери PDF</strong><button id="next">Напред →</button></div>
-<p class="status" id="status" role="status">PDF се обработва само в браузъра. Рисунките се пазят временно в паметта; използвай „Запази рисунките“, за да ги изтеглиш.</p>
+<div class="pager"><button id="prev">{{ _('school.reader.12') }}</button><strong id="counter">{{ _('school.reader.04') }}</strong><button id="next">{{ _('school.reader.13') }}</button></div>
+<p class="status" id="status" role="status">{{ _('school.reader.14') }}</p>
 </main>
 <script type="module" src="{{ url_for('static', filename='js/school-interactive-reader.mjs') if annotations_url is defined else '../static/js/school-interactive-reader.mjs' }}"></script></body></html>

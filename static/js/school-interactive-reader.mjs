@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), sheets=[...document.querySelectorAll('.sheet')], strokes=new Map();
 let pdf=null, first=1, tool='pen', active=null, pdfjs=null, fileName='';
 const status=t=>$('#status').textContent=t;
-const annotationsUrl=document.body.dataset.annotationsUrl.startsWith('/parents/') ? document.body.dataset.annotationsUrl : '';
+const annotationsUrl=(/^(\/parents\/|\/teachers\/)/.test(document.body.dataset.annotationsUrl)) ? document.body.dataset.annotationsUrl : '';
 const savedPayload=()=>({version:1,strokes:Object.fromEntries([...strokes].map(([page,items])=>[page,items.map(({tool,color,points,page})=>({tool,color,points,page}))]))});
 async function loadAnnotations(){
  if(!annotationsUrl)return;
@@ -40,7 +40,7 @@ async function render(){if(!pdf)return;const token=++render.token;for(let i=0;i<
 render.token=0;
 async function loadFile(file){if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status('Избери PDF файл.');return}try{status('Зареждане…');const lib=await loadPdfJs();pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;fileName=file.name;first=1;strokes.clear();await render();status('Готово — рисувай с пръст, стилус или мишка.')}catch(err){pdf=null;status('PDF не се зареди. Проверете връзката или формата на файла.')}}
 $('#pdf').addEventListener('change',e=>loadFile(e.target.files[0]));
-if(document.body.dataset.pdfUrl.startsWith('/parents/')){$('#pdf').hidden=true;fetch(document.body.dataset.pdfUrl,{credentials:'same-origin',cache:'no-store'}).then(async response=>{if(!response.ok)throw Error('unauthorized');return new File([await response.blob()],'Урок.pdf',{type:'application/pdf'})}).then(async file=>{await loadFile(file);if(pdf)await loadAnnotations()}).catch(()=>status('Нямате достъп до PDF урока или файлът не е наличен.'));}
+if((/^(\/parents\/|\/teachers\/)/.test(document.body.dataset.pdfUrl))){$('#pdf').hidden=true;fetch(document.body.dataset.pdfUrl,{credentials:'same-origin',cache:'no-store'}).then(async response=>{if(!response.ok)throw Error('unauthorized');return new File([await response.blob()],'Урок.pdf',{type:'application/pdf'})}).then(async file=>{await loadFile(file);if(pdf)await loadAnnotations()}).catch(()=>status('Нямате достъп до PDF урока или файлът не е наличен.'));}
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
 function point(e,canvas){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
 sheets.forEach((box,i)=>{const canvas=box.querySelector('.ink');canvas.addEventListener('pointerdown',e=>{if(!pdf||first+i>pdf.numPages)return;canvas.setPointerCapture(e.pointerId);active={pointer:e.pointerId,page:first+i,tool,color:$('#color').value,points:[point(e,canvas)]};const arr=strokes.get(active.page)||[];arr.push(active);strokes.set(active.page,arr);drawStrokes(canvas,arr)});canvas.addEventListener('pointermove',e=>{if(!active||active.pointer!==e.pointerId||active.page!==first+i)return;active.points.push(point(e,canvas));drawStrokes(canvas,strokes.get(active.page))});const end=e=>{if(active&&active.pointer===e.pointerId)active=null};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end)});

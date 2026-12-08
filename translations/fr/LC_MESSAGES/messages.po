@@ -21113,3 +21113,68 @@ msgstr "Actions recommandées"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
+
+msgid "school.reader.01"
+msgstr "HelpChain École — Leçon interactive (prototype local)"
+
+
+msgid "school.reader.02"
+msgstr "📖 Leçon interactive"
+
+
+msgid "school.reader.03"
+msgstr "Prototype local — aucun fichier ni dessin envoyé au serveur."
+
+
+msgid "school.reader.04"
+msgstr "Choisir un PDF"
+
+
+msgid "school.reader.05"
+msgstr "✏️ Crayon"
+
+
+msgid "school.reader.06"
+msgstr "🖍️ Surligneur"
+
+
+msgid "school.reader.07"
+msgstr "Gomme"
+
+
+msgid "school.reader.08"
+msgstr "Couleur"
+
+
+msgid "school.reader.09"
+msgstr "Effacer les pages"
+
+
+msgid "school.reader.10"
+msgstr "Enregistrer sur la plateforme"
+
+
+msgid "school.reader.11"
+msgstr "Exporter les dessins (JSON)"
+
+
+msgid "school.reader.12"
+msgstr "← Précédent"
+
+
+msgid "school.reader.13"
+msgstr "Suivant →"
+
+
+msgid "school.reader.14"
+msgstr ""
+"Le PDF est traité dans le navigateur. Les dessins sont conservés "
+"temporairement en mémoire ; exportez-les pour les télécharger."
+
+
+msgid "school.reader.open_draw"
+msgstr "Ouvrir et dessiner"
+
+
+msgid "school.reader.kb"
+msgstr "Ko"
