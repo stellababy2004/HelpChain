@@ -1,4 +1,5 @@
 """Local-only Edge E2E: PDF drawing, persistence and reload, real CSRF."""
+
 import io
 import threading
 
@@ -6,7 +7,9 @@ from playwright.sync_api import expect, sync_playwright
 from reportlab.pdfgen import canvas
 from werkzeug.serving import make_server
 
-from backend.helpchain_backend.src.models.school_private_file import SchoolPrivateLessonFile
+from backend.helpchain_backend.src.models.school_private_file import (
+    SchoolPrivateLessonFile,
+)
 from backend.helpchain_backend.src.services import school_object_storage as storage
 from tests.test_school_private_lesson_files_security import _parent_session, _seed
 
@@ -14,10 +17,15 @@ from tests.test_school_private_lesson_files_security import _parent_session, _se
 def test_browser_draw_save_reload(app, client, session, monkeypatch):
     one, _, teacher, _, parent, _, _, _, lesson, _ = _seed(session)
     item = SchoolPrivateLessonFile(
-        structure_id=one.id, lesson_id=lesson.id, uploaded_by_teacher_id=teacher.id,
-        label="PDF", object_key=storage.private_object_key(
-            structure_id=one.id, lesson_id=lesson.id, content_type="application/pdf"),
-        content_type="application/pdf", size_bytes=200,
+        structure_id=one.id,
+        lesson_id=lesson.id,
+        uploaded_by_teacher_id=teacher.id,
+        label="PDF",
+        object_key=storage.private_object_key(
+            structure_id=one.id, lesson_id=lesson.id, content_type="application/pdf"
+        ),
+        content_type="application/pdf",
+        size_bytes=200,
     )
     session.add(item)
     session.commit()
@@ -41,14 +49,24 @@ def test_browser_draw_save_reload(app, client, session, monkeypatch):
                 context = browser.new_context()
                 cookie = client.get_cookie("session")
                 assert cookie is not None
-                context.add_cookies([{"name": "session", "value": cookie.value,
-                                     "url": base, "httpOnly": True}])
+                context.add_cookies(
+                    [
+                        {
+                            "name": "session",
+                            "value": cookie.value,
+                            "url": base,
+                            "httpOnly": True,
+                        }
+                    ]
+                )
                 page = context.new_page()
                 page.goto(f"{base}/parents/lessons/files/{item.id}/read")
                 expect(page.locator("#counter")).to_contain_text("2", timeout=25000)
                 page.locator(".ink").first.click(position={"x": 80, "y": 90})
                 page.locator("#save").click()
-                page.get_by_text("Рисунките са запазени успешно.").wait_for(timeout=10000)
+                page.get_by_text("Рисунките са запазени успешно.").wait_for(
+                    timeout=10000
+                )
                 page.reload()
                 expect(page.locator("#counter")).to_contain_text("2", timeout=25000)
                 assert page.locator(".ink").first.is_visible()
