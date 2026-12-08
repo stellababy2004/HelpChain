@@ -619,3 +619,131 @@ def parent_download_lesson_file(contact, file_id):
         return response
     except SchoolStorageUnavailable:
         abort(503)
+
+@parent_bp.get('/lessons/files/<int:file_id>/inline-pdf')
+@_parent_required
+def parent_inline_lesson_pdf(contact, file_id):
+    """Authenticated same-origin PDF bytes; membership is checked on every request."""
+    from flask import Response
+    from ..models.school_private_file import SchoolPrivateLessonFile
+    from ..services.school_object_storage import SchoolStorageUnavailable, read_private_pdf
+
+    item = SchoolPrivateLessonFile.query.filter_by(
+        id=file_id, structure_id=contact.structure_id, content_type='application/pdf'
+    ).first_or_404()
+    lesson = (SchoolLesson.query
+        .join(SchoolClassParentMembership, SchoolClassParentMembership.class_id == SchoolLesson.class_id)
+        .join(SchoolClass, SchoolClass.id == SchoolLesson.class_id)
+        .filter(SchoolLesson.id == item.lesson_id,
+                SchoolLesson.structure_id == contact.structure_id,
+                SchoolClass.structure_id == contact.structure_id,
+                SchoolClassParentMembership.structure_id == contact.structure_id,
+                SchoolClassParentMembership.parent_contact_id == contact.id,
+                SchoolLesson.published_at.isnot(None)).first_or_404())
+    try:
+        data = read_private_pdf(structure_id=contact.structure_id, lesson_id=lesson.id, key=item.object_key)
+    except (SchoolStorageUnavailable, ValueError):
+        abort(503)
+    response = Response(data, mimetype='application/pdf')
+    response.headers['Cache-Control'] = 'private, no-store'
+    response.headers['Content-Disposition'] = 'inline'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
+@parent_bp.get('/lessons/files/<int:file_id>/read')
+@_parent_required
+def parent_read_lesson_pdf(contact, file_id):
+    """Viewer shell only; PDF bytes still require membership on every fetch."""
+    from ..models.school_private_file import SchoolPrivateLessonFile
+    item = SchoolPrivateLessonFile.query.filter_by(
+        id=file_id, structure_id=contact.structure_id, content_type='application/pdf'
+    ).first_or_404()
+    authorized = (SchoolLesson.query
+        .join(SchoolClassParentMembership, SchoolClassParentMembership.class_id == SchoolLesson.class_id)
+        .join(SchoolClass, SchoolClass.id == SchoolLesson.class_id)
+        .filter(SchoolLesson.id == item.lesson_id,
+                SchoolLesson.structure_id == contact.structure_id,
+                SchoolClass.structure_id == contact.structure_id,
+                SchoolClassParentMembership.structure_id == contact.structure_id,
+                SchoolClassParentMembership.parent_contact_id == contact.id,
+                SchoolLesson.published_at.isnot(None)).first_or_404())
+    return render_template('school_interactive_lesson_prototype.html',
+        pdf_url=url_for('parent_portal.parent_inline_lesson_pdf', file_id=item.id),
+        annotations_url=url_for('parent_portal.parent_lesson_annotations', file_id=item.id))
+
+
+@parent_bp.route('/lessons/files/<int:file_id>/annotations', methods=['GET', 'PUT'])
+@_parent_required
+@limiter.limit("30 per minute")
+def parent_lesson_annotations(contact, file_id):
+    """Private parent-scoped draft; CSRFProtect applies to PUT."""
+    import json
+    from flask import jsonify
+    from ..models.school_private_file import SchoolPrivateLessonFile
+    from ..models.school_lesson_annotation import SchoolLessonAnnotation
+
+    item = SchoolPrivateLessonFile.query.filter_by(
+        id=file_id, structure_id=contact.structure_id, content_type='application/pdf'
+    ).first_or_404()
+    (SchoolLesson.query
+        .join(SchoolClassParentMembership, SchoolClassParentMembership.class_id == SchoolLesson.class_id)
+        .join(SchoolClass, SchoolClass.id == SchoolLesson.class_id)
+        .filter(SchoolLesson.id == item.lesson_id,
+                SchoolLesson.structure_id == contact.structure_id,
+                SchoolClass.structure_id == contact.structure_id,
+                SchoolClassParentMembership.structure_id == contact.structure_id,
+                SchoolClassParentMembership.parent_contact_id == contact.id,
+                SchoolLesson.published_at.isnot(None)).first_or_404())
+    annotation = SchoolLessonAnnotation.query.filter_by(
+        structure_id=contact.structure_id, lesson_file_id=item.id,
+        parent_contact_id=contact.id).first()
+    if request.method == 'GET':
+        response = jsonify(json.loads(annotation.strokes_json) if annotation else {'version': 1, 'strokes': {}})
+        response.headers['Cache-Control'] = 'private, no-store'
+        return response
+
+    if request.content_length is None or request.content_length > 200_000:
+        abort(413)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or set(data) != {'version', 'strokes'} or data['version'] != 1:
+        abort(400)
+    strokes = data['strokes']
+    if not isinstance(strokes, dict) or len(strokes) > 100:
+        abort(400)
+    count = 0
+    for page, items in strokes.items():
+        if not str(page).isdigit() or int(page) < 1 or int(page) > 1000 or not isinstance(items, list):
+            abort(400)
+        count += len(items)
+        if count > 1000:
+            abort(400)
+        for stroke in items:
+            if not isinstance(stroke, dict) or set(stroke) != {'tool', 'color', 'points', 'page'}:
+                abort(400)
+            if stroke['tool'] not in ('pen', 'marker', 'eraser') or not isinstance(stroke['color'], str):
+                abort(400)
+            if not __import__('re').fullmatch(r'#[0-9a-fA-F]{6}', stroke['color']):
+                abort(400)
+            if type(stroke['page']) is not int or stroke['page'] != int(page):
+                abort(400)
+            points = stroke['points']
+            if not isinstance(points, list) or len(points) > 2000:
+                abort(400)
+            for pt in points:
+                if not isinstance(pt, list) or len(pt) != 2 or any(
+                    type(v) not in (int, float) or not __import__('math').isfinite(v) or not 0 <= v <= 1 for v in pt
+                ):
+                    abort(400)
+    if annotation is None:
+        annotation = SchoolLessonAnnotation(
+            structure_id=contact.structure_id, lesson_file_id=item.id,
+            parent_contact_id=contact.id)
+        db.session.add(annotation)
+    annotation.strokes_json = json.dumps(data, separators=(',', ':'))
+    annotation.updated_at = datetime.now(UTC)
+    db.session.commit()
+    response = jsonify({'saved': True})
+    response.headers['Cache-Control'] = 'private, no-store'
+    return response

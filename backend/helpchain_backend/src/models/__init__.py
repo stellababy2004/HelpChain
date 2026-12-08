@@ -142,3 +142,5 @@ __all__ = [
     "GuardrailCounter",
 ]
 from .school_private_file import SchoolPrivateLessonFile  # noqa: F401
+
+from .school_lesson_annotation import SchoolLessonAnnotation  # noqa: F401
