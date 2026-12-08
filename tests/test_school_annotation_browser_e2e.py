@@ -1,6 +1,7 @@
 """Local-only Edge E2E: PDF drawing, persistence and reload, real CSRF."""
 
 import io
+import os
 import threading
 
 from playwright.sync_api import expect, sync_playwright
@@ -43,6 +44,10 @@ def test_browser_draw_save_reload(app, client, session, monkeypatch):
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}"
     try:
+        # Chromium on Linux requires a short Unix socket path for its profile.
+        # The CI runner TMPDIR is nested too deeply for Edge ProcessSingleton.
+        if os.name == "posix":
+            monkeypatch.setenv("TMPDIR", "/tmp")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel="msedge", headless=True)
             try:
