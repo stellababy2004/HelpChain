@@ -1675,7 +1675,10 @@ def index():
         school_host == "ecole.helpchain.live"
         and os.environ.get("SCHOOL_PILOT_MODE", "").lower() == "true"
     ):
-        return render_template("school_welcome.html")
+        school_locale = (request.args.get("lang") or "bg").strip().lower()
+        if school_locale not in {"bg", "fr", "en"}:
+            school_locale = "bg"
+        return render_template("school_welcome.html", school_locale=school_locale)
     latest_requests = []
     active_count = 0
     try:
