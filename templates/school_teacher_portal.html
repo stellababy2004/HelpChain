@@ -48,7 +48,7 @@ input:focus,textarea:focus{outline:2px solid #74a8eb;outline-offset:1px}textarea
 {% for lesson in lessons %}<article class="lesson"><div class="lesson-head"><span class="meta">{{ lesson.lesson_date.strftime('%d.%m.%Y') }} · {{ lesson.subject }}</span><span class="pill {{ '' if lesson.published_at else 'draft' }}">{{ ('Публикуван' if bg else 'Publié') if lesson.published_at else ('Чернова' if bg else 'Brouillon') }}</span></div><h3>{{ lesson.title }}</h3>
 {% if files_by_lesson.get(lesson.id) %}
 <div class="field"><strong>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</strong><ul>
-{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">({{ (item.size_bytes / 1024)|round|int }} KB)</span></li>{% endfor %}
+{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a>{% if item.content_type == "application/pdf" %} <a href="{{ url_for('school_teacher_portal.teacher_read_lesson_pdf', class_id=school_class.id, file_id=item.id) }}">{{ _('school.reader.open_draw') }}</a>{% endif %} <span class="muted">({{ (item.size_bytes / 1024)|round|int }} {{ _('school.reader.kb') }})</span></li>{% endfor %}
 </ul></div>{% endif %}
 {% if resources_by_lesson.get(lesson.id) %}<ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul>{% endif %}
 {% if lesson.created_by_teacher_id == teacher.id %}
