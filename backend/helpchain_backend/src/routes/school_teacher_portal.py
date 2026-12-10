@@ -762,3 +762,110 @@ def teacher_download_lesson_file(teacher, class_id, file_id):
         )
     except SchoolStorageUnavailable:
         abort(503)
+
+
+def _authorized_teacher_pdf(teacher, class_id, file_id):
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id, teacher_id=teacher.id, class_id=class_id
+    ):
+        abort(404)
+    item = SchoolPrivateLessonFile.query.filter_by(
+        id=file_id, structure_id=teacher.structure_id, content_type="application/pdf"
+    ).first_or_404()
+    SchoolLesson.query.filter_by(
+        id=item.lesson_id, class_id=class_id, structure_id=teacher.structure_id
+    ).first_or_404()
+    return item
+
+
+@teacher_bp.get("/classes/<int:class_id>/files/<int:file_id>/read")
+@teacher_required
+def teacher_read_lesson_pdf(teacher, class_id, file_id):
+    item = _authorized_teacher_pdf(teacher, class_id, file_id)
+    return render_template(
+        "school_interactive_lesson_prototype.html",
+        pdf_url=url_for(
+            "school_teacher_portal.teacher_inline_lesson_pdf",
+            class_id=class_id,
+            file_id=item.id,
+        ),
+        annotations_url=url_for(
+            "school_teacher_portal.teacher_lesson_annotations",
+            class_id=class_id,
+            file_id=item.id,
+        ),
+    )
+
+
+@teacher_bp.get("/classes/<int:class_id>/files/<int:file_id>/inline-pdf")
+@teacher_required
+def teacher_inline_lesson_pdf(teacher, class_id, file_id):
+    from flask import Response
+
+    from backend.helpchain_backend.src.services.school_object_storage import (
+        read_private_pdf,
+    )
+
+    item = _authorized_teacher_pdf(teacher, class_id, file_id)
+    try:
+        data = read_private_pdf(
+            structure_id=teacher.structure_id,
+            lesson_id=item.lesson_id,
+            key=item.object_key,
+        )
+    except (SchoolStorageUnavailable, ValueError):
+        abort(503)
+    response = Response(data, mimetype="application/pdf")
+    response.headers["Content-Disposition"] = "inline"
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@teacher_bp.route(
+    "/classes/<int:class_id>/files/<int:file_id>/annotations", methods=["GET", "PUT"]
+)
+@teacher_required
+@limiter.limit("30 per minute")
+def teacher_lesson_annotations(teacher, class_id, file_id):
+    import json
+    from datetime import UTC, datetime
+
+    from flask import jsonify
+
+    from backend.helpchain_backend.src.models.school_lesson_annotation import (
+        SchoolTeacherLessonAnnotation,
+    )
+
+    item = _authorized_teacher_pdf(teacher, class_id, file_id)
+    annotation = SchoolTeacherLessonAnnotation.query.filter_by(
+        structure_id=teacher.structure_id, lesson_file_id=item.id, teacher_id=teacher.id
+    ).first()
+    if request.method == "GET":
+        response = jsonify(
+            json.loads(annotation.strokes_json)
+            if annotation
+            else {"version": 1, "strokes": {}}
+        )
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    from backend.helpchain_backend.src.routes.parent_portal import (
+        _validate_lesson_annotation_payload,
+    )
+
+    data = _validate_lesson_annotation_payload(request)
+    if annotation is None:
+        annotation = SchoolTeacherLessonAnnotation(
+            structure_id=teacher.structure_id,
+            lesson_file_id=item.id,
+            teacher_id=teacher.id,
+        )
+        db.session.add(annotation)
+    annotation.strokes_json = json.dumps(data, separators=(",", ":"))
+    annotation.updated_at = datetime.now(UTC)
+    db.session.commit()
+    response = jsonify({"saved": True})
+    response.headers["Cache-Control"] = "private, no-store"
+    return response

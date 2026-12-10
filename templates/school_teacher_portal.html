@@ -143,7 +143,7 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 {% endif %}
 {% if files_by_lesson.get(lesson.id) %}
 <div class="field"><strong>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</strong><ul>
-{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">{{ _('File size in KB').format(size=(item.size_bytes / 1024)|round|int) }}</span></li>{% endfor %}
+{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a>{% if item.content_type == "application/pdf" %} <a href="{{ url_for('school_teacher_portal.teacher_read_lesson_pdf', class_id=school_class.id, file_id=item.id) }}">{{ _('school.reader.open_draw') }}</a>{% endif %} <span class="muted">{{ _('File size in KB').format(size=(item.size_bytes / 1024)|round|int) }}</span></li>{% endfor %}
 </ul></div>{% endif %}
 {% if resources_by_lesson.get(lesson.id) %}<ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul>{% endif %}
 {% if lesson.created_by_teacher_id == teacher.id %}

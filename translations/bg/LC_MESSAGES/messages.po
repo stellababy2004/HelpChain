@@ -20952,3 +20952,68 @@ msgstr "Събитията, създадени в този календар, о�
 
 msgid "Publier un événement scolaire (école / classes)"
 msgstr "Публикуване на училищно събитие (училище / класове)"
+
+msgid "school.reader.01"
+msgstr "HelpChain École — Интерактивен урок (локален прототип)"
+
+
+msgid "school.reader.02"
+msgstr "📖 Интерактивен урок"
+
+
+msgid "school.reader.03"
+msgstr "Локален прототип — не изпраща файлове или рисунки към сървър."
+
+
+msgid "school.reader.04"
+msgstr "Избери PDF"
+
+
+msgid "school.reader.05"
+msgstr "✏️ Молив"
+
+
+msgid "school.reader.06"
+msgstr "🖍️ Маркер"
+
+
+msgid "school.reader.07"
+msgstr "Гума"
+
+
+msgid "school.reader.08"
+msgstr "Цвят"
+
+
+msgid "school.reader.09"
+msgstr "Изчисти страниците"
+
+
+msgid "school.reader.10"
+msgstr "Запази в платформата"
+
+
+msgid "school.reader.11"
+msgstr "Запази рисунките (JSON)"
+
+
+msgid "school.reader.12"
+msgstr "← Назад"
+
+
+msgid "school.reader.13"
+msgstr "Напред →"
+
+
+msgid "school.reader.14"
+msgstr ""
+"PDF се обработва само в браузъра. Рисунките се пазят временно в паметта; "
+"използвай „Запази рисунките“, за да ги изтеглиш."
+
+
+msgid "school.reader.open_draw"
+msgstr "Отвори и рисувай"
+
+
+msgid "school.reader.kb"
+msgstr "KB"

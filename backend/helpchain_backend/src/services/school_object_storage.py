@@ -99,3 +99,23 @@ def delete_private(*, structure_id: int, lesson_id: int, key: str) -> None:
     validate_private_object_key(structure_id=structure_id, lesson_id=lesson_id, key=key)
     client, bucket = _storage_client()
     client.delete_object(Bucket=bucket, Key=key)
+
+
+def read_private_pdf(*, structure_id: int, lesson_id: int, key: str) -> bytes:
+    """Fetch bounded private PDF bytes after caller has authorized class membership."""
+    validate_private_object_key(structure_id=structure_id, lesson_id=lesson_id, key=key)
+    if not key.endswith('.pdf'):
+        raise ValueError('Not a PDF')
+    client, bucket = _storage_client()
+    try:
+        obj = client.get_object(Bucket=bucket, Key=key)
+        if int(obj.get('ContentLength', MAX_FILE_BYTES + 1)) > MAX_FILE_BYTES:
+            raise SchoolStorageUnavailable('Object too large')
+        data = obj['Body'].read(MAX_FILE_BYTES + 1)
+    except SchoolStorageUnavailable:
+        raise
+    except Exception as exc:
+        raise SchoolStorageUnavailable('Private PDF read failed') from exc
+    if len(data) > MAX_FILE_BYTES or detect_type(data) != 'application/pdf':
+        raise SchoolStorageUnavailable('Invalid private PDF')
+    return data
