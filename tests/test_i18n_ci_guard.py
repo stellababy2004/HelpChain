@@ -24,6 +24,18 @@ def test_new_msgid_without_bg_fails():
     }
 
 
+def test_new_msgid_without_fr_fails():
+    msgid = "New public heading"
+    catalogs = {"FR": set(), "EN": {msgid}, "BG": {msgid}}
+
+    assert "New public heading" in {
+        item[0]
+        for item in missing_new_msgids(
+            {msgid: [("templates/index.html", 10)]}, catalogs
+        )["FR"]
+    }
+
+
 def test_new_msgid_without_en_fails():
     msgid = "New public heading"
     catalogs = {"FR": {msgid}, "EN": set(), "BG": {msgid}}

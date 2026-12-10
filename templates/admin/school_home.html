@@ -1,0 +1,30 @@
+<div class="hc-admin-wrap hc-admin-wrap--wide" style="max-width:1180px;margin:0 auto;padding:24px 12px 48px">
+  <header style="margin-bottom:26px">
+    <p class="hc-muted" style="margin-bottom:8px">{{ _('Portail scolaire · HelpChain') }}</p>
+    <h1 class="hc-admin-title">{{ _('Tableau de bord scolaire') }}</h1>
+    <p class="hc-muted">{{ _('Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit.') }}</p>
+  </header>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">{{ _('Parents et messages') }}</h2>
+      <p class="hc-muted">{{ _('Invitations des parents, messages et événements scolaires.') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('parent_communications.admin_index', lang='bg') }}">{{ _('Ouvrir la communication') }}</a>
+    </section>
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">{{ _('Classes et leçons') }}</h2>
+      <p class="hc-muted">{{ _('Préparez des leçons et des devoirs pour les élèves absents.') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('parent_communications.school_lessons_index', lang='bg') }}">{{ _('Ouvrir les leçons') }}</a>
+    </section>
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">{{ _('Calendrier scolaire') }}</h2>
+      <p class="hc-muted">{{ _('Consultez les dates scolaires et les événements à venir.') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('admin.admin_calendar') }}">{{ _('Ouvrir le calendrier') }}</a>
+    </section>
+    <section class="hc-card" style="padding:24px">
+      <h2 style="font-size:1.2rem">{{ _('Équipe scolaire') }}</h2>
+      <p class="hc-muted">{{ _('Accédez à la gestion de l\'équipe scolaire.') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('admin.admin_team') }}">{{ _('Ouvrir l\'équipe') }}</a>
+    </section>
+  </div>
+  <p class="hc-muted" style="margin-top:22px">{{ _('Version pilote — utilisez uniquement des données de test jusqu\'à la fin des vérifications de sécurité et de confidentialité.') }}</p>
+</div>

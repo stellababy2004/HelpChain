@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="{{ 'fr' if request.args.get('lang') == 'fr' else 'bg' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ ('Mes classes' if request.args.get('lang') == 'fr' else 'Моите класове') if page == 'home' else school_class.name if page == 'class' else ('Portail enseignants' if request.args.get('lang') == 'fr' else 'Учителски портал') }} · HelpChain École</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#173451;background:#f2f5fb;font-size:16px}
+*{box-sizing:border-box}body{margin:0}a{color:#245ab2}a:hover{text-decoration:none}
+.shell{max-width:1060px;margin:0 auto;padding:32px 22px 72px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+.brand{font-size:1.12rem;font-weight:800;color:#173451;text-decoration:none}.tag{color:#536b84;font-size:.88rem}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2;margin:8px 0 12px}h2{font-size:1.35rem;margin:0 0 18px}
+.lead{color:#526780;line-height:1.55;margin:0 0 26px}.card{background:white;border:1px solid #e1e8f1;border-radius:20px;padding:28px;box-shadow:0 8px 28px rgba(27,57,90,.045);margin:18px 0}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.class-card{display:block;text-decoration:none;color:#173451;padding:24px;border:1px solid #dfe8f3;border-radius:16px;background:#fff;box-shadow:0 6px 20px #1734510b}
+.class-card:hover{border-color:#3674c6}.class-card strong{display:block;font-size:1.18rem;margin-bottom:8px}.muted{color:#65768b}
+label{display:block;font-weight:650;margin-bottom:7px}.field{margin-bottom:18px}
+input,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid #c9d4e3;border-radius:10px;background:#fff;color:#173451}
+input:focus,textarea:focus{outline:2px solid #74a8eb;outline-offset:1px}textarea{min-height:110px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 19px;background:#245ab2;color:white;border:0;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}
+.btn:hover{background:#19498f}.btn-secondary{background:#eef4fc;color:#245ab2}.btn-secondary:hover{background:#dce9fa}
+.lesson{border:1px solid #e3eaf3;border-radius:14px;padding:19px;margin:12px 0}.lesson-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.lesson h3{margin:10px 0 6px;font-size:1.08rem}.pill{display:inline-block;padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:700;background:#e8f5ee;color:#17633b}.pill.draft{background:#fff3dd;color:#895b0e}
+.lang-switch{display:inline-flex;align-items:center;gap:4px;padding:5px;border:1px solid #dfe7f3;background:#f3f6fc;border-radius:999px;box-shadow:0 3px 12px #203b6510}.lang-switch a{font-size:13px;font-weight:750;color:#60718c;border-radius:999px;padding:10px 15px;text-decoration:none}.lang-switch a[aria-current="true"]{background:#fff;color:#214d8f;box-shadow:0 2px 9px #203b6522}.lang-switch a:focus-visible{outline:3px solid #4488d4;outline-offset:2px}.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.meta{color:#63768d;font-size:.9rem}.lesson form{margin-top:14px}.empty{padding:18px;color:#62758b;background:#f6f9fd;border-radius:12px}
+@media(max-width:620px){.shell{padding:20px 14px 48px}.card{padding:20px 16px;border-radius:16px}.form-grid{grid-template-columns:1fr}.top{margin-bottom:22px}}
+</style>
+</head>
+<body><main class="shell">
+{% set bg = request.args.get("lang") != "fr" %}
+<header class="top"><a class="brand" href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') if page != 'start' else url_for('school_teacher_portal.teacher_start', lang='bg' if bg else 'fr') }}">HelpChain <span style="color:#3674c6">École</span></a><div class="top-right"><span class="tag">{{ "Учителско пространство" if bg else "Espace enseignants" }}</span><nav class="lang-switch" aria-label="Език / Langue"><a href="{{ request.path }}?lang=bg" lang="bg" aria-current="{{ 'true' if bg else 'false' }}">БГ</a><a href="{{ request.path }}?lang=fr" lang="fr" aria-current="{{ 'false' if bg else 'true' }}">FR</a></nav></div></header>
+{% if page == 'start' %}
+<section class="card"><h1>{{ "Учителски портал" if bg else "Portail enseignants" }}</h1><p class="lead">{{ "Достъпът е само с персонална покана от училището. Ако сте учител, използвайте получения по имейл линк за вход." if bg else "L’accès se fait uniquement sur invitation personnelle de l’école. Si vous êtes enseignant, utilisez le lien de connexion reçu par e-mail." }}</p></section>
+{% elif page == 'home' %}
+<h1>{{ 'Моите класове' if bg else 'Mes classes' }}</h1><p class="lead">{{ 'Добре дошли' if bg else 'Bienvenue' }}, {{ teacher.display_name }}. {{ 'Тук виждате само класовете, за които имате разрешение.' if bg else 'Vous voyez uniquement les classes auxquelles vous avez accès.' }}</p>
+{% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id, lang='bg' if bg else 'fr') }}"><strong>{{ c.name }}</strong><span class="muted">{{ 'Виж уроците и домашните работи' if bg else 'Voir les cours et les devoirs' }} →</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">{{ 'Все още нямате разрешени класове. Свържете се с училището.' if bg else 'Aucune classe ne vous a encore été attribuée. Contactez votre école.' }}</p></div>{% endif %}
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}" style="margin-top:26px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-secondary" type="submit">{{ 'Изход' if bg else 'Déconnexion' }}</button></form>
+{% elif page == 'class' %}
+<p><a href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') }}">← {{ 'Моите класове' if bg else 'Mes classes' }}</a></p><h1>{{ school_class.name }}</h1><p class="lead">{{ 'Подгответе урок като чернова и го публикувайте, когато е готов за родителите.' if bg else 'Préparez votre cours en brouillon, puis publiez-le quand il est prêt pour les parents.' }}</p>
+<section class="card"><h2>{{ 'Нов урок' if bg else 'Nouveau cours' }} <span class="pill draft">{{ 'Чернова' if bg else 'Brouillon' }}</span></h2>
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_create_lesson', class_id=school_class.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label for="title">{{ 'Заглавие' if bg else 'Titre' }}</label><input id="title" name="title" maxlength="200" required placeholder="{{ 'Например: Урок по природознание' if bg else 'Exemple : leçon de sciences' }}"></div>
+<div class="form-grid"><div class="field"><label for="subject">{{ 'Предмет' if bg else 'Matière' }}</label><input id="subject" name="subject" maxlength="120" required></div><div class="field"><label for="lesson_date">{{ 'Дата' if bg else 'Date' }}</label><input id="lesson_date" name="lesson_date" type="date" required></div></div>
+<div class="field"><label for="summary">{{ 'Описание' if bg else 'Description' }}</label><textarea id="summary" name="summary" maxlength="10000" placeholder="{{ 'Какво изучавахме в часа?' if bg else 'Qu’avons-nous étudié en classe ?' }}"></textarea></div>
+<div class="field"><label for="homework">{{ 'Домашна работа' if bg else 'Devoirs' }}</label><textarea id="homework" name="homework" maxlength="10000" placeholder="{{ 'Задачи за самостоятелна работа' if bg else 'Exercices à faire à la maison' }}"></textarea></div>
+<button class="btn" type="submit">{{ 'Запази чернова' if bg else 'Enregistrer le brouillon' }}</button></form></section>
+<section class="card"><h2>{{ 'Уроци' if bg else 'Cours' }}</h2>
+{% for lesson in lessons %}<article class="lesson"><div class="lesson-head"><span class="meta">{{ lesson.lesson_date.strftime('%d.%m.%Y') }} · {{ lesson.subject }}</span><span class="pill {{ '' if lesson.published_at else 'draft' }}">{{ ('Публикуван' if bg else 'Publié') if lesson.published_at else ('Чернова' if bg else 'Brouillon') }}</span></div><h3>{{ lesson.title }}</h3>
+{% if files_by_lesson.get(lesson.id) %}
+<div class="field"><strong>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</strong><ul>
+{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=school_class.id, file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a> <span class="muted">({{ (item.size_bytes / 1024)|round|int }} KB)</span></li>{% endfor %}
+</ul></div>{% endif %}
+{% if resources_by_lesson.get(lesson.id) %}<ul>{% for resource in resources_by_lesson[lesson.id] %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.label }}</a></li>{% endfor %}</ul>{% endif %}
+{% if lesson.created_by_teacher_id == teacher.id %}
+<form method="post" enctype="multipart/form-data" action="{{ url_for('school_teacher_portal.teacher_upload_lesson_file', class_id=school_class.id, lesson_id=lesson.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-grid"><div class="field"><label>{{ 'Име на файла' if bg else 'Nom du fichier' }}<input name="label" maxlength="200" required placeholder="{{ 'Например: Упражнения за урока' if bg else 'Exemple : exercices du cours' }}"></label></div><div class="field"><label>{{ 'PDF или изображение (до 10 MB)' if bg else 'PDF ou image (10 Mo max.)' }}<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label></div></div>
+<button class="btn btn-secondary" type="submit">{{ 'Качи файл' if bg else 'Téléverser le fichier' }}</button>
+</form>
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_add_resource', class_id=school_class.id, lesson_id=lesson.id) }}" style="margin-top:14px">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-grid"><div class="field"><label>{{ 'Име на материала' if bg else 'Nom de la ressource' }}<input name="label" maxlength="200" required placeholder="Например: Упражнения"></label></div><div class="field"><label>{{ 'HTTPS линк към материала' if bg else 'Lien HTTPS vers la ressource' }}<input name="resource_url" type="url" maxlength="2048" required placeholder="https://..."></label></div></div>
+<button class="btn btn-secondary" type="submit">{{ 'Добави материал' if bg else 'Ajouter la ressource' }}</button>
+</form>
+{% endif %}
+{% if not lesson.published_at and lesson.created_by_teacher_id == teacher.id %}<form method="post" action="{{ url_for('school_teacher_portal.teacher_publish_lesson', class_id=school_class.id, lesson_id=lesson.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">{{ 'Публикувай' if bg else 'Publier' }}</button></form>{% endif %}</article>
+{% else %}<p class="empty">{{ 'Все още няма уроци за този клас.' if bg else 'Aucun cours pour cette classe pour le moment.' }}</p>{% endfor %}</section>
+{% endif %}
+</main></body></html>

@@ -19,9 +19,9 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 try:
-    from backend.extensions import babel, csrf, db, mail, migrate
+    from backend.extensions import babel, csrf, db, limiter, mail, migrate
 except ModuleNotFoundError:
-    from .extensions import babel, csrf, db, mail, migrate
+    from .extensions import babel, csrf, db, limiter, mail, migrate
 
 from .security_logging import log_security_event
 
@@ -696,6 +696,13 @@ def create_app(config_object=None) -> Flask:
     def _env_str(name: str) -> str:
         return (os.getenv(name) or "").strip()
 
+    # Parent school mail stays disabled until explicitly enabled with a public
+    # HTTPS portal URL and a recipient allowlist. No production defaults.
+    app.config['PARENT_COMMUNICATION_EMAIL_ENABLED'] = _env_bool('PARENT_COMMUNICATION_EMAIL_ENABLED', False)
+    app.config['PARENT_COMMUNICATION_SELF_SERVICE_ENABLED'] = _env_bool('PARENT_COMMUNICATION_SELF_SERVICE_ENABLED', False)
+    app.config['PARENT_COMMUNICATION_PUBLIC_URL'] = _env_str('PARENT_COMMUNICATION_PUBLIC_URL')
+    app.config['PARENT_COMMUNICATION_EMAIL_ALLOWLIST'] = _env_str('PARENT_COMMUNICATION_EMAIL_ALLOWLIST')
+
     # Re-sync MAIL_* from the resolved runtime environment so Flask-Mail gets the
     # same values regardless of where create_app() was launched from.
     # Important for local demo flow: do not silently fall back to Mailtrap.
@@ -779,6 +786,7 @@ def create_app(config_object=None) -> Flask:
 
     # CSRF for browser forms (JWT APIs are exempted per-blueprint)
     csrf.init_app(app)
+    limiter.init_app(app)
 
     @app.before_request
     def _relax_secure_cookie_for_local_http():
@@ -1042,6 +1050,15 @@ def create_app(config_object=None) -> Flask:
         app.register_blueprint(ops_bp)
     except Exception as e:
         app.logger.info("admin blueprint not loaded: %s", e)
+
+    try:
+        from .routes.parent_portal import parent_admin_bp, parent_bp
+        app.register_blueprint(parent_bp)
+        app.register_blueprint(parent_admin_bp)
+        from .routes.school_teacher_portal import teacher_bp
+        app.register_blueprint(teacher_bp)
+    except Exception as e:
+        app.logger.info("parent communication blueprints not loaded: %s", e)
 
     try:
         from .routes.admin_risk import admin_risk_bp
