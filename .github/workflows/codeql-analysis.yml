@@ -2,9 +2,9 @@ name: CodeQL Advanced Security
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "integration/ecole-staging-pilot"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "integration/ecole-staging-pilot"]
   schedule:
     - cron: "0 3 * * 1" # Понеделник 03:00 UTC
   workflow_dispatch:
