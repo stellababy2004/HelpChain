@@ -2,9 +2,9 @@ name: Trivy Security Scan
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "integration/ecole-staging-pilot"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "integration/ecole-staging-pilot"]
   schedule:
     - cron: "0 4 * * *" # Всеки ден 04:00 UTC
   workflow_dispatch:
