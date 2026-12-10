@@ -369,13 +369,15 @@ class ScannerProvenanceTests(unittest.TestCase):
     def test_untrusted_first_parent_is_rejected_even_if_pr_base_matches(self):
         self.client.trusted_bases = ["4" * 40]
         with self.assertRaisesRegex(
-            gate.GitHubApiError, "outside trusted default branch"
+            gate.GitHubApiError, "^scanned base is outside trusted branch ancestry$"
         ):
             gate.resolve_pr_identity(self.client, self.run)
 
     def test_wrong_base_branch_is_rejected(self):
         self.client.pr["base"]["ref"] = "untrusted"
-        with self.assertRaisesRegex(gate.GitHubApiError, "trusted default branch"):
+        with self.assertRaisesRegex(
+            gate.GitHubApiError, "^PR base is not an allowed trusted branch$"
+        ):
             gate.resolve_pr_identity(self.client, self.run)
 
     def test_stale_head_has_specific_diagnostic(self):

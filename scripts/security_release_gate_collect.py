@@ -69,6 +69,14 @@ SCANNER_WORKFLOWS = {
     "Secret Scan": ("secret-scan.yml", {"scan": ("gitleaks-results.sarif",)}),
 }
 CHECKOUT_ACTION = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
+PILOT_BRANCH = "integration/ecole-staging-pilot"
+# Reviewed blobs from PR #268. Update only through the trusted default branch.
+PILOT_SCANNER_BLOBS = {
+    "codeql-analysis.yml": "faa238d32ff6737be01ff96afadba7598be3c825",
+    "trivy-scan.yml": "689ff1bbdb42e062d1ba91fb33acadae0de481bd",
+    "security-scans.yml": "0fdfcea8d02082efa83e31d08e9581a142ac5575",
+    "secret-scan.yml": "03002fda52420a6ca199818d79d5f577bb60015a",
+}
 
 
 class GitHubApiError(RuntimeError):
@@ -1128,20 +1136,29 @@ def write(path: Path, value) -> None:
 
 def verify_base_ancestry(
     client: GitHubClient, pr: dict[str, Any], scan_base: str, snapshot_base: str | None
-) -> None:
-    """Anchor the scan parent and PR snapshots to the repository default branch."""
+) -> str:
+    """Anchor the scan parent and PR snapshots to the selected trusted branch."""
     repository = client.get("")
-    branch = repository.get("default_branch")
+    default_branch = repository.get("default_branch")
+    branch = pr.get("base", {}).get("ref")
     if (
         repository.get("full_name") != client.repository
-        or not isinstance(branch, str)
-        or not branch
-        or pr.get("base", {}).get("ref") != branch
+        or not isinstance(default_branch, str)
+        or not default_branch
+        or branch not in (default_branch, PILOT_BRANCH)
     ):
-        raise GitHubApiError("PR base is not the trusted default branch")
-    trusted = (
-        client.get(f"branches/{quote(branch, safe='')}").get("commit", {}).get("sha")
-    )
+        raise GitHubApiError("PR base is not an allowed trusted branch")
+    encoded_branch = quote(branch, safe="")
+    branch_data = client.get(f"branches/{encoded_branch}")
+    if branch != default_branch:
+        rules = client.get(f"rules/branches/{encoded_branch}")
+        if branch_data.get("protected") is not True or not {
+            "deletion",
+            "non_fast_forward",
+            "pull_request",
+        }.issubset({rule.get("type") for rule in rules}):
+            raise GitHubApiError("pilot branch protection is incomplete")
+    trusted = branch_data.get("commit", {}).get("sha")
     if not isinstance(trusted, str) or not SHA1_PATTERN.fullmatch(trusted):
         raise GitHubApiError("missing or invalid trusted branch SHA")
 
@@ -1156,7 +1173,7 @@ def verify_base_ancestry(
         )
 
     if not ancestor(scan_base, trusted):
-        raise GitHubApiError("scanned base is outside trusted default branch ancestry")
+        raise GitHubApiError("scanned base is outside trusted branch ancestry")
     for base in dict.fromkeys([pr["base"]["sha"], snapshot_base]):
         if base is None:
             continue
@@ -1166,6 +1183,7 @@ def verify_base_ancestry(
             ancestor(base, scan_base) or ancestor(scan_base, base)
         ):
             raise GitHubApiError("PR base snapshot has unrelated trusted ancestry")
+    return branch
 
 
 def resolve_pr_identity(client: GitHubClient, run: dict[str, Any]) -> dict[str, Any]:
@@ -1254,20 +1272,25 @@ def resolve_pr_identity(client: GitHubClient, run: dict[str, Any]) -> dict[str, 
                 f"PR #{number}: checkout commit is unrelated to current PR"
             )
             continue
-        verify_base_ancestry(client, pr, scan_base, snapshot_base)
+        base_ref = verify_base_ancestry(client, pr, scan_base, snapshot_base)
         filename = SCANNER_WORKFLOWS[run["name"]][0]
         workflow_path = f".github/workflows/{filename}"
         trusted_source = client.get(f"contents/{workflow_path}?ref={scan_base}")
         scanned_source = client.get(f"contents/{workflow_path}?ref={scanned_sha}")
+        expected_blob = (
+            PILOT_SCANNER_BLOBS[filename]
+            if base_ref == PILOT_BRANCH
+            else trusted_source.get("sha")
+        )
         if (
             trusted_source.get("type") != "file"
             or scanned_source.get("type") != "file"
             or trusted_source.get("path") != workflow_path
             or scanned_source.get("path") != workflow_path
             or not SHA1_PATTERN.fullmatch(str(trusted_source.get("sha", "")))
-            or scanned_source.get("sha") != trusted_source["sha"]
+            or scanned_source.get("sha") != expected_blob
         ):
-            raise GitHubApiError("scanner workflow differs from trusted base source")
+            raise GitHubApiError("scanner workflow differs from the trusted source")
         validation = validate_workflow_run(
             run,
             pr,
@@ -1295,6 +1318,7 @@ def resolve_pr_identity(client: GitHubClient, run: dict[str, Any]) -> dict[str, 
                 "scanned_ref": provenance["scanned_ref"],
                 "jobs": provenance["jobs"],
                 "base_sha": scan_base,
+                "base_ref": base_ref,
             }
         )
     if len(matches) != 1:
