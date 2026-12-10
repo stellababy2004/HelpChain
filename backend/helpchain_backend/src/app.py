@@ -758,6 +758,11 @@ def create_app(config_object=None) -> Flask:
 
     engine_options = dict(app.config.get("SQLALCHEMY_ENGINE_OPTIONS") or {})
     engine_options.setdefault("hide_parameters", True)
+    if str(app.config.get("SQLALCHEMY_DATABASE_URI") or "").startswith(
+        ("postgresql://", "postgresql+")
+    ):
+        # Avoid reusing connections closed by a database restart or failover.
+        engine_options.setdefault("pool_pre_ping", True)
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_options
 
     # DB + Migrate
