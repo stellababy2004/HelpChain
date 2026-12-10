@@ -2,9 +2,9 @@ name: Security Scans (Bandit & pip-audit)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, integration/ecole-staging-pilot ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, integration/ecole-staging-pilot ]
 
 permissions:
   contents: read
