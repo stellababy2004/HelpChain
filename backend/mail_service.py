@@ -691,7 +691,7 @@ def send_notification_email(
                 structure_id=sid,
             )
             return _delivery_result(DELIVERY_ACCEPTED, structured=structured_result)
-        if purpose == "parent_access" and structured_result and resend_outcome == DELIVERY_AMBIGUOUS:
+        if purpose in {"parent_access", "school_teacher_access"} and structured_result and resend_outcome == DELIVERY_AMBIGUOUS:
             # A timeout/transport error may follow provider acceptance. Do not
             # try SMTP and accidentally downgrade it to a confirmed rejection.
             return DELIVERY_AMBIGUOUS

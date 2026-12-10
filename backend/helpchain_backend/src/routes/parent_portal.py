@@ -1038,8 +1038,9 @@ def school_teacher_invite(teacher_id):
         purpose="school_teacher_access",
         structure_id=sid,
         require_actual_delivery=True,
+        structured_result=True,
     )
-    if not sent:
+    if sent == "not_accepted":
         from ..models.school_teacher import SchoolTeacherAccessToken
 
         SchoolTeacherAccessToken.query.filter_by(
