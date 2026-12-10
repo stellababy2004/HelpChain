@@ -149,8 +149,9 @@ def teacher_request_link():
                         purpose="school_teacher_access",
                         structure_id=teacher.structure_id,
                         require_actual_delivery=True,
+                        structured_result=True,
                     )
-                    if not sent:
+                    if sent == "not_accepted":
                         SchoolTeacherAccessToken.query.filter_by(
                             structure_id=teacher.structure_id,
                             teacher_id=teacher.id,
