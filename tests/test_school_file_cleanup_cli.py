@@ -2,7 +2,6 @@
 
 from datetime import UTC, datetime, timedelta
 
-from backend.extensions import db
 from backend.models import Structure
 from backend.helpchain_backend.src.models.school_file_deletion import SchoolFileDeletion
 
