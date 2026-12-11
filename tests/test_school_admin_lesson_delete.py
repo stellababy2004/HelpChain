@@ -130,12 +130,19 @@ def test_admin_delete_refuses_lesson_with_private_pdf(client, session, app):
     response = admin_client.post(
         f"/admin/parent-communications/lessons/{lesson.id}/delete"
     )
-    assert response.status_code == 303
-    assert session.get(SchoolLesson, lesson.id) is None
-    assert session.get(SchoolPrivateLessonFile, item.id) is None
-    jobs = SchoolFileDeletion.query.filter_by(
-        structure_id=school.id, lesson_id=lesson.id
-    ).all()
-    assert len(jobs) == 1
-    assert jobs[0].object_key == item.object_key
-    assert jobs[0].status == "pending"
+    assert response.status_code == 409
+    assert session.get(SchoolLesson, lesson.id) is not None
+    assert session.get(SchoolPrivateLessonFile, item.id) is not None
+    assert (
+        SchoolFileDeletion.query.filter_by(
+            structure_id=school.id, lesson_id=lesson.id
+        ).count()
+        == 0
+    )
+    page = admin_client.get("/admin/parent-communications/lessons")
+    assert page.status_code == 200
+    assert f"/lessons/{lesson.id}/delete".encode() not in page.data
+    assert (
+        "Suppression bloqu?e".encode() in page.data
+        or "??????????? ? ?????????".encode() in page.data
+    )

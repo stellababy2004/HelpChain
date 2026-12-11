@@ -880,6 +880,14 @@ def school_lessons_index():
         .limit(100)
         .all()
     )
+    from ..models.school_private_file import SchoolPrivateLessonFile
+
+    protected_lesson_ids = {
+        row.lesson_id
+        for row in SchoolPrivateLessonFile.query.filter_by(structure_id=sid)
+        .with_entities(SchoolPrivateLessonFile.lesson_id)
+        .all()
+    }
     bg = _parent_locale() == "bg"
     parents = (
         ParentContact.query.filter_by(structure_id=sid, is_active=True, deleted_at=None)
@@ -910,6 +918,7 @@ def school_lessons_index():
         "school_lessons_admin.html",
         classes=classes,
         lessons=lessons,
+        protected_lesson_ids=protected_lesson_ids,
         parents=parents,
         bg=bg,
         linked_parents=linked_parents,
@@ -1213,14 +1222,8 @@ def school_membership_remove(membership_id):
 @admin_required
 @admin_role_required("admin", "superadmin")
 def school_lesson_delete(lesson_id):
-    """Delete school lesson and atomically enqueue private object cleanup."""
-    from ..models.school_file_deletion import SchoolFileDeletion
-    from ..models.school_lesson_annotation import (
-        SchoolLessonAnnotation,
-        SchoolTeacherLessonAnnotation,
-    )
+    """Delete an unfiled school lesson; reject private-file lessons."""
     from ..models.school_private_file import SchoolPrivateLessonFile
-    from ..services.school_object_storage import validate_private_object_key
 
     sid = _admin_structure_id()
     lesson = SchoolLesson.query.filter_by(id=lesson_id, structure_id=sid).first_or_404()
@@ -1228,27 +1231,11 @@ def school_lesson_delete(lesson_id):
     files = SchoolPrivateLessonFile.query.filter_by(
         structure_id=sid, lesson_id=lesson.id
     ).all()
-    for item in files:
-        validate_private_object_key(
-            structure_id=sid, lesson_id=lesson.id, key=item.object_key
-        )
-        db.session.add(
-            SchoolFileDeletion(
-                structure_id=sid,
-                lesson_id=lesson.id,
-                object_key=item.object_key,
-            )
-        )
-        SchoolLessonAnnotation.query.filter_by(
-            structure_id=sid, lesson_file_id=item.id
-        ).delete(synchronize_session=False)
-        SchoolTeacherLessonAnnotation.query.filter_by(
-            structure_id=sid, lesson_file_id=item.id
-        ).delete(synchronize_session=False)
-        db.session.delete(item)
-    # Both the outbox and the lesson deletion commit together; R2 cleanup
-    # is asynchronous and retryable. No object is deleted during the request.
-    # Guard against inconsistent references rather than deleting another tenant's data.
+    # Fail closed until an isolated, verified school cleanup runner is active.
+    # Never orphan private R2 objects by removing their database metadata.
+    if files:
+        abort(409, description="PDF cleanup worker is not active")
+    # Only lessons without private objects may be deleted.
     if db.session.query(SchoolLessonResource).filter_by(lesson_id=lesson.id).count():
         SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(
             synchronize_session=False
