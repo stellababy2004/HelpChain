@@ -6,7 +6,7 @@ Run explicitly with Flask CLI; no production scheduler is enabled by this module
 import logging
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import or_, update
+from sqlalchemy import update
 
 from backend.extensions import db
 
