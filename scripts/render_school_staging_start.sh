@@ -8,6 +8,7 @@ python scripts/school_staging_preflight.py
 export HC_SKIP_SELFHEAL=1
 export HC_SELFHEAL_ALLOW_DESTRUCTIVE=false
 export SESSION_COOKIE_SECURE=true
+export HC_ECOLE_STAGING=1
 
 # The school pilot start script has additional rollout-specific policy and
 # must not be silently replaced or modified by this staging-only wrapper.

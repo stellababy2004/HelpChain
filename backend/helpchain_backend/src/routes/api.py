@@ -934,6 +934,12 @@ def export():
     }
     try:
         _actor, structure_id, is_global_admin = _api_admin_scope()
+        # Use server-side staging identity, independent of the request host.
+        if fmt == "pdf" and (
+            os.getenv("HC_ECOLE_STAGING") == "1"
+            or os.getenv("RENDER_SERVICE_NAME") == "helpchain-ecole-staging"
+        ):
+            return jsonify({"error": "PDF export is disabled on school staging"}), 403
         path, mimetype, filename = controller.export_requests(
             filters,
             fmt,
