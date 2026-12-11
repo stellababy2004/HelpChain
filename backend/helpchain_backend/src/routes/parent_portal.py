@@ -919,6 +919,10 @@ def school_lessons_index():
         classes=classes,
         lessons=lessons,
         protected_lesson_ids=protected_lesson_ids,
+        school_cleanup_enabled=(
+            __import__("os").getenv("HC_ECOLE_STAGING") == "1"
+            and __import__("os").getenv("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
+        ),
         parents=parents,
         bg=bg,
         linked_parents=linked_parents,
@@ -1231,11 +1235,39 @@ def school_lesson_delete(lesson_id):
     files = SchoolPrivateLessonFile.query.filter_by(
         structure_id=sid, lesson_id=lesson.id
     ).all()
-    # Fail closed until an isolated, verified school cleanup runner is active.
-    # Never orphan private R2 objects by removing their database metadata.
-    if files:
+    # Keep deletion blocked until a school-specific cleanup runner is enabled.
+    import os
+
+    if files and not (
+        os.getenv("HC_ECOLE_STAGING") == "1"
+        and os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
+    ):
         abort(409, description="PDF cleanup worker is not active")
-    # Only lessons without private objects may be deleted.
+    if files:
+        from ..models.school_file_deletion import SchoolFileDeletion
+        from ..models.school_lesson_annotation import (
+            SchoolLessonAnnotation,
+            SchoolTeacherLessonAnnotation,
+        )
+        from ..services.school_object_storage import validate_private_object_key
+
+        for item in files:
+            validate_private_object_key(
+                structure_id=sid, lesson_id=lesson.id, key=item.object_key
+            )
+            db.session.add(
+                SchoolFileDeletion(
+                    structure_id=sid, lesson_id=lesson.id, object_key=item.object_key
+                )
+            )
+            SchoolLessonAnnotation.query.filter_by(
+                structure_id=sid, lesson_file_id=item.id
+            ).delete(synchronize_session=False)
+            SchoolTeacherLessonAnnotation.query.filter_by(
+                structure_id=sid, lesson_file_id=item.id
+            ).delete(synchronize_session=False)
+            db.session.delete(item)
+    # The outbox and DB deletion commit atomically; R2 deletion is retried.
     if db.session.query(SchoolLessonResource).filter_by(lesson_id=lesson.id).count():
         SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(
             synchronize_session=False

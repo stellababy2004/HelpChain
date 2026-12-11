@@ -1,7 +1,7 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
-import json
 import ipaddress
+import json
 import logging
 import os
 import threading
@@ -15,8 +15,8 @@ from flask_babel import get_locale as babel_get_locale
 from flask_babel import gettext as babel_gettext
 from flask_login import LoginManager
 from flask_wtf.csrf import generate_csrf
-from werkzeug.middleware.proxy_fix import ProxyFix
 from sqlalchemy.exc import OperationalError, ProgrammingError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 try:
     from backend.extensions import babel, csrf, db, limiter, mail, migrate
@@ -24,8 +24,11 @@ except ModuleNotFoundError:
     from .extensions import babel, csrf, db, limiter, mail, migrate
 
 from .security_logging import log_security_event
-
-from .statuses import REQUEST_STATUS_META, REQUEST_STATUS_ORDER, normalize_request_status
+from .statuses import (
+    REQUEST_STATUS_META,
+    REQUEST_STATUS_ORDER,
+    normalize_request_status,
+)
 
 try:
     from backend.models import AdminUser
@@ -101,7 +104,9 @@ def _init_sentry_if_configured(app: Flask, env_name: str) -> None:
         or env_name
         or "unknown"
     )
-    release = (os.getenv("SENTRY_RELEASE") or app.config.get("SENTRY_RELEASE") or "").strip() or None
+    release = (
+        os.getenv("SENTRY_RELEASE") or app.config.get("SENTRY_RELEASE") or ""
+    ).strip() or None
     try:
         traces_sample_rate = float(
             os.getenv("SENTRY_TRACES_SAMPLE_RATE")
@@ -298,8 +303,7 @@ def add_security_headers(app: Flask):
             "frame-ancestors 'self'; "
             "form-action 'self'; "
             "base-uri 'self'; "
-            "object-src 'none'; "
-            + csp_upgrade
+            "object-src 'none'; " + csp_upgrade
         )
         resp.headers["Content-Security-Policy"] = csp_enforce
 
@@ -325,8 +329,6 @@ def add_security_headers(app: Flask):
     return app
 
 
-
-
 def maybe_self_heal_local_sqlite(app, db):
     if __import__("os").getenv("HC_SELFHEAL_RUNNING") == "1":
         app.logger.info("[SELFHEAL] skipped because HC_SELFHEAL_RUNNING=1")
@@ -346,7 +348,9 @@ def maybe_self_heal_local_sqlite(app, db):
 
     from sqlalchemy import inspect
 
-    skip_selfheal = os.getenv("HC_SKIP_SELFHEAL") == "1" or os.getenv("DISABLE_SELF_HEAL") == "1"
+    skip_selfheal = (
+        os.getenv("HC_SKIP_SELFHEAL") == "1" or os.getenv("DISABLE_SELF_HEAL") == "1"
+    )
     if skip_selfheal:
         app.logger.info("[SELFHEAL] skipped: self-heal disabled by environment")
         return
@@ -389,19 +393,19 @@ def maybe_self_heal_local_sqlite(app, db):
     if "structures" in tables:
         return
 
-    app.logger.warning("[SELFHEAL] broken local SQLite detected: missing structures table")
+    app.logger.warning(
+        "[SELFHEAL] broken local SQLite detected: missing structures table"
+    )
 
     if not db_path.exists():
         app.logger.warning("[SELFHEAL] DB file does not exist: %s", db_path)
         return
 
     safe_path = str(db_path).lower()
-    if not (
-        "instance" in db_path.parts
-        or "local" in safe_path
-        or "dev" in safe_path
-    ):
-        app.logger.warning("[SELFHEAL] refused: DB path does not look local/dev: %s", db_path)
+    if not ("instance" in db_path.parts or "local" in safe_path or "dev" in safe_path):
+        app.logger.warning(
+            "[SELFHEAL] refused: DB path does not look local/dev: %s", db_path
+        )
         return
 
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -411,7 +415,9 @@ def maybe_self_heal_local_sqlite(app, db):
         shutil.copy2(db_path, backup_path)
         app.logger.warning("[SELFHEAL] backup created: %s", backup_path)
 
-        allow_destructive = os.getenv("HC_SELFHEAL_ALLOW_DESTRUCTIVE", "").strip().lower() == "true"
+        allow_destructive = (
+            os.getenv("HC_SELFHEAL_ALLOW_DESTRUCTIVE", "").strip().lower() == "true"
+        )
         if not allow_destructive:
             app.logger.warning(
                 "[SELFHEAL] destructive repair blocked: set HC_SELFHEAL_ALLOW_DESTRUCTIVE=true to allow"
@@ -442,7 +448,9 @@ def maybe_self_heal_local_sqlite(app, db):
             text=True,
             env=heal_env,
             capture_output=True,
-            timeout=int(__import__("os").getenv("HC_SELFHEAL_MIGRATION_TIMEOUT", "300")),
+            timeout=int(
+                __import__("os").getenv("HC_SELFHEAL_MIGRATION_TIMEOUT", "300")
+            ),
         )
 
         if result.returncode != 0:
@@ -464,7 +472,6 @@ from backend.helpchain_backend.src.services.adaptive_experience import (
     resolve_dashboard_profile,
 )
 from backend.models import Structure
-
 
 _INSECURE_SECRET_KEYS = {
     "dev-only-change-me",
@@ -514,7 +521,9 @@ def create_app(config_object=None) -> Flask:
     trace_log_path = os.getenv("HC_LOCAL_TRACE_LOG", "").strip()
     if trace_log_path and not app.extensions.get("hc_local_trace_logging"):
         trace_handler = logging.FileHandler(trace_log_path, encoding="utf-8")
-        trace_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        trace_handler.setFormatter(
+            logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s")
+        )
         trace_handler.setLevel(logging.INFO)
         app.logger.addHandler(trace_handler)
         app.logger.setLevel(logging.INFO)
@@ -569,9 +578,9 @@ def create_app(config_object=None) -> Flask:
         str(app.config.get("DEMO_MODE", os.getenv("DEMO_MODE", "false"))).lower()
         == "true"
     )
-    app.config["DEMO_SCENARIO"] = os.getenv(
-        "DEMO_SCENARIO", "pilot_ccas"
-    ).strip().lower()
+    app.config["DEMO_SCENARIO"] = (
+        os.getenv("DEMO_SCENARIO", "pilot_ccas").strip().lower()
+    )
 
     explicit_require_admin_mfa = isinstance(config_object, dict) and (
         "REQUIRE_ADMIN_MFA" in config_object
@@ -700,10 +709,18 @@ def create_app(config_object=None) -> Flask:
 
     # Parent school mail stays disabled until explicitly enabled with a public
     # HTTPS portal URL and a recipient allowlist. No production defaults.
-    app.config['PARENT_COMMUNICATION_EMAIL_ENABLED'] = _env_bool('PARENT_COMMUNICATION_EMAIL_ENABLED', False)
-    app.config['PARENT_COMMUNICATION_SELF_SERVICE_ENABLED'] = _env_bool('PARENT_COMMUNICATION_SELF_SERVICE_ENABLED', False)
-    app.config['PARENT_COMMUNICATION_PUBLIC_URL'] = _env_str('PARENT_COMMUNICATION_PUBLIC_URL')
-    app.config['PARENT_COMMUNICATION_EMAIL_ALLOWLIST'] = _env_str('PARENT_COMMUNICATION_EMAIL_ALLOWLIST')
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = _env_bool(
+        "PARENT_COMMUNICATION_EMAIL_ENABLED", False
+    )
+    app.config["PARENT_COMMUNICATION_SELF_SERVICE_ENABLED"] = _env_bool(
+        "PARENT_COMMUNICATION_SELF_SERVICE_ENABLED", False
+    )
+    app.config["PARENT_COMMUNICATION_PUBLIC_URL"] = _env_str(
+        "PARENT_COMMUNICATION_PUBLIC_URL"
+    )
+    app.config["PARENT_COMMUNICATION_EMAIL_ALLOWLIST"] = _env_str(
+        "PARENT_COMMUNICATION_EMAIL_ALLOWLIST"
+    )
 
     # Re-sync MAIL_* from the resolved runtime environment so Flask-Mail gets the
     # same values regardless of where create_app() was launched from.
@@ -769,15 +786,14 @@ def create_app(config_object=None) -> Flask:
     db.init_app(app)
     migrate.init_app(app, db, directory="migrations")
 
-    from backend.system_guard import ensure_default_structure
     from backend.system_checks import check_database_integrity
+    from backend.system_guard import ensure_default_structure
 
     with app.app_context():
         maybe_self_heal_local_sqlite(app, db)
 
-        if (
-            not app.config.get("TESTING", False)
-            and app.config.get("HC_AUTO_HEAL_DEFAULT_STRUCTURE", True)
+        if not app.config.get("TESTING", False) and app.config.get(
+            "HC_AUTO_HEAL_DEFAULT_STRUCTURE", True
         ):
             ensure_default_structure()
         if not app.config.get("TESTING", False):
@@ -842,11 +858,10 @@ def create_app(config_object=None) -> Flask:
 
     # Ensure models are imported so Alembic sees them
     with app.app_context():
-        # Eagerly load the canonical model registry, then the src compatibility
-        # exports. This avoids bootstrap drift in environments where both
-        # `src/models.py` and `src/models/` are importable.
-        import backend.models  # noqa: F401
+        # backend.models was already loaded by the AdminUser import above.
+        # Load the src compatibility exports to register remaining models.
         import backend.helpchain_backend.src.models  # noqa: F401
+
         from .models.audit_guard import install_admin_audit_append_only_guard
         from .services.risk_engine import register_request_risk_hooks
 
@@ -896,7 +911,9 @@ def create_app(config_object=None) -> Flask:
                 "novembre",
                 "décembre",
             )
-            date_label = f"{local_dt.day} {month_names[local_dt.month - 1]} {local_dt.year}"
+            date_label = (
+                f"{local_dt.day} {month_names[local_dt.month - 1]} {local_dt.year}"
+            )
             if style_key == "date":
                 return date_label
             if style_key == "time":
@@ -942,7 +959,9 @@ def create_app(config_object=None) -> Flask:
 
             row = (
                 UiTranslation.query.filter_by(key=k, locale=loc, is_active=True).first()
-                or UiTranslation.query.filter_by(key=k, locale=loc_short, is_active=True).first()
+                or UiTranslation.query.filter_by(
+                    key=k, locale=loc_short, is_active=True
+                ).first()
             )
             if row and row.text:
                 text = row.text
@@ -969,7 +988,7 @@ def create_app(config_object=None) -> Flask:
 
     app.jinja_env.globals["t"] = db_t
 
-        # Login manager (admin UI)
+    # Login manager (admin UI)
     login_manager = LoginManager()
     login_manager.init_app(app)
     login_manager.login_view = "admin.admin_login"
@@ -1060,9 +1079,11 @@ def create_app(config_object=None) -> Flask:
 
     try:
         from .routes.parent_portal import parent_admin_bp, parent_bp
+
         app.register_blueprint(parent_bp)
         app.register_blueprint(parent_admin_bp)
         from .routes.school_teacher_portal import teacher_bp
+
         app.register_blueprint(teacher_bp)
     except Exception as e:
         app.logger.info("parent communication blueprints not loaded: %s", e)
@@ -1094,8 +1115,6 @@ def create_app(config_object=None) -> Flask:
         app.register_blueprint(admin_command_bp)
     except Exception as e:
         app.logger.info("admin_command blueprint not loaded: %s", e)
-
-
 
     try:
         from .routes.risk_map import risk_map_bp
@@ -1216,6 +1235,26 @@ def create_app(config_object=None) -> Flask:
             return jsonify(payload), 503
         return jsonify(payload), 200
 
+    @app.cli.command("school-files.cleanup")
+    def school_files_cleanup():
+        """Explicit school-only R2 cleanup with retry."""
+        if not (
+            os.getenv("HC_ECOLE_STAGING") == "1"
+            and os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
+        ):
+            raise RuntimeError(
+                "School file cleanup disabled outside explicitly approved school runtime"
+            )
+        from .services.school_file_deletions import process_school_file_deletions
+
+        stats = process_school_file_deletions(limit=25)
+        app.logger.info(
+            "[SCHOOL] cleanup scanned=%s deleted=%s retried=%s",
+            stats["scanned"],
+            stats["deleted"],
+            stats["retried"],
+        )
+
     @app.cli.command("notifications.process")
     def notifications_process():
         """Process pending notification jobs."""
@@ -1226,7 +1265,9 @@ def create_app(config_object=None) -> Flask:
         except Exception:
             from .services.notification_jobs import process_pending_notifications
 
-        stats = process_pending_notifications(limit=int(os.getenv("NOTIFY_BATCH", "50")))
+        stats = process_pending_notifications(
+            limit=int(os.getenv("NOTIFY_BATCH", "50"))
+        )
         app.logger.info(
             "[NOTIFY] processed scanned=%s completed=%s requeued=%s terminal=%s",
             stats.get("scanned"),
@@ -1319,7 +1360,10 @@ def create_app(config_object=None) -> Flask:
         except Exception:
             return "Forbidden", 403
 
-        if request.path.startswith("/api/") or request.accept_mimetypes.best == "application/json":
+        if (
+            request.path.startswith("/api/")
+            or request.accept_mimetypes.best == "application/json"
+        ):
             return jsonify({"ok": False, "error": "forbidden"}), 403
 
         role = None
@@ -1366,6 +1410,7 @@ def create_app(config_object=None) -> Flask:
         app.logger.warning("404 Not Found: %s", path)
         try:
             from flask import g as _g
+
             _g.hc_protected_404 = path.startswith("/ops") or path.startswith("/admin")
         except Exception:
             pass
@@ -1418,7 +1463,7 @@ def create_app(config_object=None) -> Flask:
             )
 
         def professional_lead_status_meta(status: str | None):
-            key = ((status or "").strip().lower() or "new")
+            key = (status or "").strip().lower() or "new"
             return {
                 "new": {
                     "label": "new",
@@ -1481,8 +1526,10 @@ def create_app(config_object=None) -> Flask:
     def inject_config_flags():
         try:
             from flask import current_app as _ca
+
             try:
                 from .models import ProAccessRequest as _PAR  # type: ignore
+
                 _pro_access_available = _PAR is not None
             except Exception:
                 _pro_access_available = False
@@ -1570,16 +1617,19 @@ def create_app(config_object=None) -> Flask:
                 "volunteer_notif_preview": [],
             }
 
-
     # --- Proposal Engine V1 route ---
     @app.get("/admin/proposal/<int:lead_id>")
     def proposal_engine_v1(lead_id):
+        from datetime import datetime
+
+        from flask import abort, render_template_string
+        from sqlalchemy import inspect
+        from sqlalchemy import text as sa_text
+
+        from backend.extensions import db
+
         from .admin_actor import resolve_current_admin_actor
         from .admin_policies import can_access_professional_leads
-        from datetime import datetime
-        from flask import render_template_string, abort
-        from sqlalchemy import inspect, text as sa_text
-        from backend.extensions import db
 
         if not can_access_professional_leads(resolve_current_admin_actor()):
             abort(404)
@@ -1607,10 +1657,14 @@ def create_app(config_object=None) -> Flask:
         if not lead_table:
             abort(404)
 
-        row = db.session.execute(
-            sa_text(f"SELECT * FROM {lead_table} WHERE id = :id"),
-            {"id": lead_id},
-        ).mappings().first()
+        row = (
+            db.session.execute(
+                sa_text(f"SELECT * FROM {lead_table} WHERE id = :id"),
+                {"id": lead_id},
+            )
+            .mappings()
+            .first()
+        )
 
         if not row:
             abort(404)
@@ -1622,15 +1676,34 @@ def create_app(config_object=None) -> Flask:
                     return value
             return default
 
-        org = pick("organization", "organisation", "organization_name", "company", "structure_name", default="Structure partenaire")
-        contact = pick("contact_name", "name", "full_name", "profession", "role", default="Contact professionnel")
+        org = pick(
+            "organization",
+            "organisation",
+            "organization_name",
+            "company",
+            "structure_name",
+            default="Structure partenaire",
+        )
+        contact = pick(
+            "contact_name",
+            "name",
+            "full_name",
+            "profession",
+            "role",
+            default="Contact professionnel",
+        )
         email = pick("email", "contact_email", default="EUR")
         city = pick("city", "ville", default="France")
         status = pick("status", "stage", default="pilot")
-        notes = pick("notes", "message", default="Besoin identifie : structurer le suivi, la qualification et la coordination operationnelle.")
+        notes = pick(
+            "notes",
+            "message",
+            default="Besoin identifie : structurer le suivi, la qualification et la coordination operationnelle.",
+        )
         value = pick("estimated_value", "value", "amount", "mrr", default="490")
 
-        return render_template_string("""
+        return render_template_string(
+            """
 <!doctype html>
 <html lang="fr">
 <head>
@@ -1725,19 +1798,30 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
 <script defer src="/static/js/proposal-print.js"></script>
 </body>
 </html>
-""", org=org, contact=contact, email=email, city=city, status=status, notes=notes, value=value, today=datetime.now().strftime("%d/%m/%Y"))
-
-
+""",
+            org=org,
+            contact=contact,
+            email=email,
+            city=city,
+            status=status,
+            notes=notes,
+            value=value,
+            today=datetime.now().strftime("%d/%m/%Y"),
+        )
 
     # --- Proposal Engine Clean V2 ---
     @app.get("/admin/proposal-clean/<int:lead_id>")
     def proposal_engine_clean_v2(lead_id):
+        from datetime import datetime
+
+        from flask import abort, render_template_string
+        from sqlalchemy import inspect
+        from sqlalchemy import text as sa_text
+
+        from backend.extensions import db
+
         from .admin_actor import resolve_current_admin_actor
         from .admin_policies import can_access_professional_leads
-        from datetime import datetime
-        from flask import render_template_string, abort
-        from sqlalchemy import inspect, text as sa_text
-        from backend.extensions import db
 
         if not can_access_professional_leads(resolve_current_admin_actor()):
             abort(404)
@@ -1749,10 +1833,14 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
         if not lead_table:
             abort(404)
 
-        row = db.session.execute(
-            sa_text("SELECT * FROM professional_leads WHERE id = :id"),
-            {"id": lead_id},
-        ).mappings().first()
+        row = (
+            db.session.execute(
+                sa_text("SELECT * FROM professional_leads WHERE id = :id"),
+                {"id": lead_id},
+            )
+            .mappings()
+            .first()
+        )
 
         if not row:
             abort(404)
@@ -1770,10 +1858,15 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
         city = pick("city", default="France")
         status = pick("status", default="pilote")
         value = pick("estimated_value", "value", "amount", "mrr", default="490")
-        notes = pick("notes", "message", default="Besoin identifie : structurer le suivi, la qualification et la coordination operationnelle.")
+        notes = pick(
+            "notes",
+            "message",
+            default="Besoin identifie : structurer le suivi, la qualification et la coordination operationnelle.",
+        )
         notes = notes.replace("Demo Paris Elite EUR", "Demo Paris Elite EUR")
 
-        return render_template_string("""
+        return render_template_string(
+            """
 <!doctype html>
 <html lang="fr">
 <head>
@@ -1868,10 +1961,18 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
 <script defer src="/static/js/proposal-print.js"></script>
 </body>
 </html>
-""", org=org, contact=contact, email=email, city=city, status=status, notes=notes, value=value, today=datetime.now().strftime("%d/%m/%Y"))
+""",
+            org=org,
+            contact=contact,
+            email=email,
+            city=city,
+            status=status,
+            notes=notes,
+            value=value,
+            today=datetime.now().strftime("%d/%m/%Y"),
+        )
+
     # --- End Proposal Engine Clean V2 ---
-
-
 
     @app.context_processor
     def inject_adaptive_experience():
@@ -1899,8 +2000,10 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
                     global_admin=is_global_admin,
                 )
                 organization_type = (
-                    getattr(structure, "organization_type", None) or ""
-                ).strip().lower()
+                    (getattr(structure, "organization_type", None) or "")
+                    .strip()
+                    .lower()
+                )
                 dashboard_profile = resolve_dashboard_profile(structure)
         except Exception:
             app.logger.exception(
@@ -1910,9 +2013,7 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
 
         return {
             "adaptive_modules": modules,
-            "adaptive_module_enabled": (
-                lambda module: module in modules
-            ),
+            "adaptive_module_enabled": (lambda module: module in modules),
             "adaptive_global_admin": is_global_admin,
             "adaptive_organization_type": organization_type,
             "adaptive_dashboard_profile": dashboard_profile,
@@ -1954,7 +2055,3 @@ def _log_l10n_missing_once(
 if __name__ == "__main__":
     app = create_app()
     app.run(debug=False, host="127.0.0.1")
-
-
-
-
