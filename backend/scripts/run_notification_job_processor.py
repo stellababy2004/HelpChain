@@ -28,10 +28,10 @@ def main() -> int:
     interval_seconds = max(5, int(os.getenv("HC_NOTIFICATION_PROCESSOR_INTERVAL", "30")))
     batch_size = max(1, int(os.getenv("HC_NOTIFICATION_PROCESSOR_BATCH", "25")))
 
-    from run import app
     from backend.helpchain_backend.src.services.notification_jobs import (
         process_pending_notifications,
     )
+    from run import app
 
     print(
         f"[HC] notification job processor started "

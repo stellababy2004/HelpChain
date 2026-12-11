@@ -1,5 +1,6 @@
 """Durable private object deletion outbox, independent of deleted lesson rows."""
 from datetime import UTC, datetime
+
 from backend.extensions import db
 
 

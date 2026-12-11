@@ -1214,11 +1214,12 @@ def school_membership_remove(membership_id):
 @admin_role_required("admin", "superadmin")
 def school_lesson_delete(lesson_id):
     """Delete school lesson and atomically enqueue private object cleanup."""
-    from ..models.school_private_file import SchoolPrivateLessonFile
     from ..models.school_file_deletion import SchoolFileDeletion
     from ..models.school_lesson_annotation import (
-        SchoolLessonAnnotation, SchoolTeacherLessonAnnotation,
+        SchoolLessonAnnotation,
+        SchoolTeacherLessonAnnotation,
     )
+    from ..models.school_private_file import SchoolPrivateLessonFile
     from ..services.school_object_storage import validate_private_object_key
 
     sid = _admin_structure_id()
