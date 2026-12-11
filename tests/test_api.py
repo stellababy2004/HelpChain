@@ -1,3 +1,6 @@
+import pytest
+
+
 class TestAPIAuthentication:
     """Тестове за API автентикация"""
 
@@ -364,6 +367,65 @@ def _seed_admin_api_scope(session, *, prefix: str):
     )
     session.commit()
     return structure_a, structure_b, admin_a, req_a, req_b
+
+
+@pytest.mark.parametrize(
+    ("service_name", "startup_marker", "query", "expected_status", "expected_format"),
+    [
+        ("helpchain-ecole-staging", None, "format=pdf", 403, None),
+        ("helpchain-ecole-staging", "0", "format=%50dF&format=excel", 403, None),
+        (None, "1", "format=pdf", 403, None),
+        ("helpchain-ecole-staging", "1", "", 200, "excel"),
+        ("helpchain-ecole-staging", "1", "format=excel", 200, "excel"),
+        ("helpchain-ecole-staging", "1", "format=csv", 200, "csv"),
+        ("helpchain", None, "format=pdf", 200, "pdf"),
+    ],
+)
+def test_api_export_pdf_staging_policy(
+    app,
+    session,
+    monkeypatch,
+    tmp_path,
+    service_name,
+    startup_marker,
+    query,
+    expected_status,
+    expected_format,
+):
+    for key, value in (
+        ("RENDER_SERVICE_NAME", service_name),
+        ("HC_ECOLE_STAGING", startup_marker),
+    ):
+        if value is None:
+            monkeypatch.delenv(key, raising=False)
+        else:
+            monkeypatch.setenv(key, value)
+
+    structure, _, admin, _, _ = _seed_admin_api_scope(session, prefix="export_policy")
+    monkeypatch.setitem(app.config, "REQUIRE_ADMIN_MFA", False)
+    with app.app_context():
+        token = encode_access_token(admin.id)
+
+    export_path = tmp_path / "synthetic-export.txt"
+    export_path.write_text("synthetic export", encoding="utf-8")
+    calls = []
+
+    def fake_export(filters, fmt, *, structure_id, allow_global):
+        calls.append((fmt, structure_id, allow_global))
+        return str(export_path), "text/plain", export_path.name
+
+    monkeypatch.setattr(api_routes.controller, "export_requests", fake_export)
+    response = app.test_client().get(
+        f"/api/export?{query}",
+        headers={"Authorization": f"Bearer {token}", "Host": "alternate.test.local"},
+    )
+
+    assert response.status_code == expected_status
+    if expected_format is None:
+        assert calls == []
+    else:
+        assert calls == [(expected_format, structure.id, False)]
+        assert response.get_data() == b"synthetic export"
 
 
 def test_api_export_passes_scoped_actor_to_controller(app, session, monkeypatch, tmp_path):
