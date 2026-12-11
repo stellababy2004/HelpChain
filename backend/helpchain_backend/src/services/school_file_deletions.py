@@ -2,6 +2,7 @@
 
 Run explicitly with Flask CLI; no production scheduler is enabled by this module.
 """
+
 import logging
 from datetime import UTC, datetime, timedelta
 
@@ -17,20 +18,30 @@ logger = logging.getLogger(__name__)
 
 def process_school_file_deletions(limit=25):
     now = datetime.now(UTC)
-    candidates = (SchoolFileDeletion.query
-                  .filter(SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
-                          SchoolFileDeletion.next_attempt_at <= now)
-                  .order_by(SchoolFileDeletion.id).limit(min(max(int(limit), 1), 100)).all())
+    candidates = (
+        SchoolFileDeletion.query.filter(
+            SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
+            SchoolFileDeletion.next_attempt_at <= now,
+        )
+        .order_by(SchoolFileDeletion.id)
+        .limit(min(max(int(limit), 1), 100))
+        .all()
+    )
     stats = {"scanned": 0, "deleted": 0, "retried": 0}
     for item in candidates:
         # Atomic claim; concurrent workers must not process the same object.
         claimed = db.session.execute(
             update(SchoolFileDeletion)
-            .where(SchoolFileDeletion.id == item.id,
-                   SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
-                   SchoolFileDeletion.next_attempt_at <= now)
-            .values(status="processing", attempts=SchoolFileDeletion.attempts + 1,
-                    next_attempt_at=now + timedelta(minutes=20))
+            .where(
+                SchoolFileDeletion.id == item.id,
+                SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
+                SchoolFileDeletion.next_attempt_at <= now,
+            )
+            .values(
+                status="processing",
+                attempts=SchoolFileDeletion.attempts + 1,
+                next_attempt_at=now + timedelta(minutes=20),
+            )
             .execution_options(synchronize_session=False)
         )
         db.session.commit()
@@ -38,13 +49,17 @@ def process_school_file_deletions(limit=25):
             continue
         stats["scanned"] += 1
         try:
-            delete_private(structure_id=item.structure_id,
-                           lesson_id=item.lesson_id, key=item.object_key)
+            delete_private(
+                structure_id=item.structure_id,
+                lesson_id=item.lesson_id,
+                key=item.object_key,
+            )
         except Exception:
             logger.warning("School object cleanup retry scheduled | job_id=%s", item.id)
             item.status = "retry"
             item.next_attempt_at = datetime.now(UTC) + timedelta(
-                minutes=min(5 * (3 ** min(item.attempts - 1, 5)), 720))
+                minutes=min(5 * (3 ** min(item.attempts - 1, 5)), 720)
+            )
             stats["retried"] += 1
         else:
             item.status = "done"

@@ -1,4 +1,5 @@
 """Durable private school object deletion outbox."""
+
 import sqlalchemy as sa
 from alembic import op
 
@@ -12,7 +13,9 @@ def upgrade():
     op.create_table(
         "school_file_deletions",
         sa.Column("id", sa.Integer(), primary_key=True),
-        sa.Column("structure_id", sa.Integer(), sa.ForeignKey("structures.id"), nullable=False),
+        sa.Column(
+            "structure_id", sa.Integer(), sa.ForeignKey("structures.id"), nullable=False
+        ),
         sa.Column("lesson_id", sa.Integer(), nullable=False),
         sa.Column("object_key", sa.String(256), nullable=False, unique=True),
         sa.Column("status", sa.String(16), nullable=False),
@@ -20,9 +23,15 @@ def upgrade():
         sa.Column("next_attempt_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     )
-    op.create_index("ix_school_file_deletions_structure_id", "school_file_deletions", ["structure_id"])
+    op.create_index(
+        "ix_school_file_deletions_structure_id",
+        "school_file_deletions",
+        ["structure_id"],
+    )
 
 
 def downgrade():
-    op.drop_index("ix_school_file_deletions_structure_id", table_name="school_file_deletions")
+    op.drop_index(
+        "ix_school_file_deletions_structure_id", table_name="school_file_deletions"
+    )
     op.drop_table("school_file_deletions")

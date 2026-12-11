@@ -1229,10 +1229,16 @@ def school_lesson_delete(lesson_id):
         structure_id=sid, lesson_id=lesson.id
     ).all()
     for item in files:
-        validate_private_object_key(structure_id=sid, lesson_id=lesson.id, key=item.object_key)
-        db.session.add(SchoolFileDeletion(
-            structure_id=sid, lesson_id=lesson.id, object_key=item.object_key,
-        ))
+        validate_private_object_key(
+            structure_id=sid, lesson_id=lesson.id, key=item.object_key
+        )
+        db.session.add(
+            SchoolFileDeletion(
+                structure_id=sid,
+                lesson_id=lesson.id,
+                object_key=item.object_key,
+            )
+        )
         SchoolLessonAnnotation.query.filter_by(
             structure_id=sid, lesson_file_id=item.id
         ).delete(synchronize_session=False)
@@ -1244,11 +1250,14 @@ def school_lesson_delete(lesson_id):
     # is asynchronous and retryable. No object is deleted during the request.
     # Guard against inconsistent references rather than deleting another tenant's data.
     if db.session.query(SchoolLessonResource).filter_by(lesson_id=lesson.id).count():
-        SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(synchronize_session=False)
+        SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(
+            synchronize_session=False
+        )
     db.session.delete(lesson)
     db.session.commit()
     log_security_event(
-        "school_lesson_deleted", actor_type="admin",
+        "school_lesson_deleted",
+        actor_type="admin",
         meta={"structure_id": sid, "lesson_id": lesson_id},
     )
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
