@@ -1237,13 +1237,27 @@ def create_app(config_object=None) -> Flask:
         return jsonify(payload), 200
 
     @app.cli.command("school-files.cleanup")
-    @click.option("--apply", is_flag=True, default=False, help="Actually delete queued private objects.")
-    @click.option("--confirm-delete", is_flag=True, default=False, help="Confirm irreversible R2 deletion.")
+    @click.option(
+        "--apply",
+        is_flag=True,
+        default=False,
+        help="Actually delete queued private objects.",
+    )
+    @click.option(
+        "--confirm-delete",
+        is_flag=True,
+        default=False,
+        help="Confirm irreversible R2 deletion.",
+    )
     def school_files_cleanup(apply, confirm_delete):
         """School-only manual cleanup. Default is read-only dry-run."""
         if os.getenv("HC_ECOLE_STAGING") != "1":
-            raise RuntimeError("School file cleanup disabled outside explicitly approved school runtime")
+            raise RuntimeError(
+                "School file cleanup disabled outside explicitly approved school runtime"
+            )
         if not apply:
+            from datetime import UTC, datetime
+
             from .models.school_file_deletion import SchoolFileDeletion
 
             ready = SchoolFileDeletion.query.filter(
@@ -1253,13 +1267,17 @@ def create_app(config_object=None) -> Flask:
             click.echo(f"DRY RUN: {ready} eligible deletion job(s); no objects deleted")
             return
         if not confirm_delete or os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") != "true":
-            raise RuntimeError("Deletion requires --apply --confirm-delete and SCHOOL_FILE_CLEANUP_ENABLED=true")
+            raise RuntimeError(
+                "Deletion requires --apply --confirm-delete and SCHOOL_FILE_CLEANUP_ENABLED=true"
+            )
         from .services.school_file_deletions import process_school_file_deletions
 
         stats = process_school_file_deletions(limit=25)
         app.logger.info(
             "[SCHOOL] cleanup scanned=%s deleted=%s retried=%s",
-            stats["scanned"], stats["deleted"], stats["retried"],
+            stats["scanned"],
+            stats["deleted"],
+            stats["retried"],
         )
 
     @app.cli.command("notifications.process")
