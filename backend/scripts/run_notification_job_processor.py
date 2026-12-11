@@ -16,16 +16,26 @@ def _prepare_import_path() -> None:
             sys.path.insert(0, path)
 
 
+def school_cleanup_enabled(env) -> bool:
+    """Keep private R2 cleanup disabled in the main HelpChain worker."""
+    return (
+        env.get("HC_ECOLE_STAGING") == "1"
+        and env.get("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
+    )
+
+
 def main() -> int:
     _prepare_import_path()
 
-    interval_seconds = max(5, int(os.getenv("HC_NOTIFICATION_PROCESSOR_INTERVAL", "30")))
+    interval_seconds = max(
+        5, int(os.getenv("HC_NOTIFICATION_PROCESSOR_INTERVAL", "30"))
+    )
     batch_size = max(1, int(os.getenv("HC_NOTIFICATION_PROCESSOR_BATCH", "25")))
 
-    from run import app
     from backend.helpchain_backend.src.services.notification_jobs import (
         process_pending_notifications,
     )
+    from run import app
 
     print(
         f"[HC] notification job processor started "
@@ -36,6 +46,12 @@ def main() -> int:
         try:
             with app.app_context():
                 stats = process_pending_notifications(limit=batch_size)
+                if school_cleanup_enabled(os.environ):
+                    from backend.helpchain_backend.src.services.school_file_deletions import (
+                        process_school_file_deletions,
+                    )
+
+                    process_school_file_deletions(limit=25)
             print(
                 "[HC] notification job processor tick: "
                 f"scanned={stats.get('scanned', 0)} "
