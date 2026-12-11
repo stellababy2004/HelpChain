@@ -148,7 +148,6 @@ __all__ = [
     "EmailSendEvent",
     "GuardrailCounter",
 ]
-from .school_file_deletion import SchoolFileDeletion  # noqa: F401
 from .school_lesson_annotation import (
     SchoolLessonAnnotation,  # noqa: F401
     SchoolTeacherLessonAnnotation,  # noqa: F401

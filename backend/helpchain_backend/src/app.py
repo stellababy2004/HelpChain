@@ -1216,17 +1216,6 @@ def create_app(config_object=None) -> Flask:
             return jsonify(payload), 503
         return jsonify(payload), 200
 
-    @app.cli.command("school-files.cleanup")
-    def school_files_cleanup():
-        """Explicit, retryable R2 cleanup for deleted school lessons."""
-        if (os.getenv("HC_ECOLE_STAGING") != "1" or
-                os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") != "true"):
-            raise RuntimeError("School file cleanup disabled outside explicitly approved school runtime")
-        from .services.school_file_deletions import process_school_file_deletions
-        stats = process_school_file_deletions(limit=25)
-        app.logger.info("[SCHOOL] file cleanup scanned=%s deleted=%s retried=%s",
-                        stats["scanned"], stats["deleted"], stats["retried"])
-
     @app.cli.command("notifications.process")
     def notifications_process():
         """Process pending notification jobs."""

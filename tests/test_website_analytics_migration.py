@@ -67,7 +67,4 @@ def test_website_analytics_revision_is_the_single_head():
     teacher_annotations = scripts.get_revision("20261208_1300")
     assert parent_annotations.down_revision == event_audiences.revision
     assert teacher_annotations.down_revision == parent_annotations.revision
-    cleanup_outbox = scripts.get_revision("20261211_1200")
-    assert cleanup_outbox is not None
-    assert cleanup_outbox.down_revision == teacher_annotations.revision
-    assert heads == [cleanup_outbox.revision]
+    assert heads == [teacher_annotations.revision]
