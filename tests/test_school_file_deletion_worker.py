@@ -65,3 +65,46 @@ def test_worker_recovers_expired_processing_lease(session, monkeypatch):
     monkeypatch.setattr(worker, "delete_private", lambda **kwargs: None)
     assert worker.process_school_file_deletions()["deleted"] == 1
     assert job.status == "done"
+
+
+def test_cleanup_scoped_to_one_school_and_lesson(session, monkeypatch):
+    from backend.helpchain_backend.src.models.school_file_deletion import (
+        SchoolFileDeletion,
+    )
+
+    own = Structure(name="Scoped cleanup one", slug="scoped-cleanup-one")
+    other = Structure(name="Scoped cleanup two", slug="scoped-cleanup-two")
+    session.add_all([own, other])
+    session.flush()
+    own_job = SchoolFileDeletion(
+        structure_id=own.id,
+        lesson_id=42,
+        object_key=private_object_key(
+            structure_id=own.id, lesson_id=42, content_type="application/pdf"
+        ),
+    )
+    other_job = SchoolFileDeletion(
+        structure_id=other.id,
+        lesson_id=43,
+        object_key=private_object_key(
+            structure_id=other.id, lesson_id=43, content_type="application/pdf"
+        ),
+    )
+    session.add_all([own_job, other_job])
+    session.commit()
+    touched = []
+    monkeypatch.setattr(
+        worker, "delete_private", lambda **kwargs: touched.append(kwargs)
+    )
+    stats = worker.process_school_file_deletions(structure_id=own.id, lesson_id=42)
+    assert stats == {"scanned": 1, "deleted": 1, "retried": 0}
+    assert touched[0]["structure_id"] == own.id
+    assert own_job.status == "done"
+    assert other_job.status == "pending"
+
+
+def test_cleanup_scope_requires_tenant(session):
+    import pytest
+
+    with pytest.raises(ValueError, match="structure_id"):
+        worker.process_school_file_deletions(lesson_id=42)

@@ -1272,8 +1272,15 @@ def school_lesson_delete(lesson_id):
         SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(
             synchronize_session=False
         )
+    had_private_files = bool(files)
     db.session.delete(lesson)
     db.session.commit()
+    if had_private_files:
+        # No persistent school cleanup worker is deployed. Process only this
+        # lesson's queued objects now; failures remain retryable via Flask CLI.
+        from ..services.school_file_deletions import process_school_file_deletions
+
+        process_school_file_deletions(structure_id=sid, lesson_id=lesson_id)
     log_security_event(
         "school_lesson_deleted",
         actor_type="admin",

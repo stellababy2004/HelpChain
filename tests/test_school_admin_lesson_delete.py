@@ -136,3 +136,80 @@ def test_admin_delete_refuses_lesson_with_private_pdf(client, session, app):
     assert page.status_code == 200
     assert f"/lessons/{lesson.id}/delete".encode() not in page.data
     assert b"Suppression bloqu" in page.data or b"PDF" in page.data
+
+
+def test_admin_delete_pdf_runs_only_scoped_cleanup(app, session, monkeypatch):
+    from backend.helpchain_backend.src.models.school_file_deletion import (
+        SchoolFileDeletion,
+    )
+    from backend.helpchain_backend.src.services import school_file_deletions
+
+    monkeypatch.setenv("HC_ECOLE_STAGING", "1")
+    monkeypatch.setenv("SCHOOL_FILE_CLEANUP_ENABLED", "true")
+    school = Structure(name="Enabled school", slug="enabled-school")
+    session.add(school)
+    session.flush()
+    admin = AdminUser(
+        username="enabled-delete-admin",
+        email="enabled-delete@test.local",
+        password_hash="x",
+        role="admin",
+        structure_id=school.id,
+        is_active=True,
+    )
+    klass = SchoolClass(structure_id=school.id, name="Class")
+    teacher = SchoolTeacher(
+        structure_id=school.id,
+        email="enabled-teacher@test.invalid",
+        display_name="Teacher",
+        is_active=True,
+    )
+    session.add_all([admin, klass, teacher])
+    session.flush()
+    lesson = SchoolLesson(
+        structure_id=school.id,
+        class_id=klass.id,
+        created_by_admin_id=admin.id,
+        subject="Math",
+        title="Delete protected",
+        lesson_date=utc_now().date(),
+    )
+    session.add(lesson)
+    session.flush()
+    item = SchoolPrivateLessonFile(
+        structure_id=school.id,
+        lesson_id=lesson.id,
+        uploaded_by_teacher_id=teacher.id,
+        label="PDF",
+        object_key=private_object_key(
+            structure_id=school.id,
+            lesson_id=lesson.id,
+            content_type="application/pdf",
+        ),
+        content_type="application/pdf",
+        size_bytes=20,
+    )
+    session.add(item)
+    session.commit()
+    lesson_id = lesson.id
+    deleted = []
+    monkeypatch.setattr(
+        school_file_deletions,
+        "delete_private",
+        lambda **kw: deleted.append(kw),
+    )
+    admin_client = app.test_client()
+    _login(admin_client, admin)
+    response = admin_client.post(
+        f"/admin/parent-communications/lessons/{lesson_id}/delete"
+    )
+    assert response.status_code == 303
+    assert session.get(SchoolLesson, lesson_id) is None
+    assert len(deleted) == 1
+    assert deleted[0]["lesson_id"] == lesson_id
+    assert (
+        SchoolFileDeletion.query.filter_by(
+            structure_id=school.id, lesson_id=lesson_id, status="done"
+        ).count()
+        == 1
+    )

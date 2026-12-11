@@ -16,16 +16,21 @@ from .school_object_storage import delete_private
 logger = logging.getLogger(__name__)
 
 
-def process_school_file_deletions(limit=25):
+def process_school_file_deletions(limit=25, *, structure_id=None, lesson_id=None):
+    """Process a bounded queue batch, optionally limited to one school lesson."""
     now = datetime.now(UTC)
+    query = SchoolFileDeletion.query.filter(
+        SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
+        SchoolFileDeletion.next_attempt_at <= now,
+    )
+    if structure_id is not None:
+        query = query.filter(SchoolFileDeletion.structure_id == structure_id)
+    if lesson_id is not None:
+        if structure_id is None:
+            raise ValueError("Lesson cleanup requires a structure_id")
+        query = query.filter(SchoolFileDeletion.lesson_id == lesson_id)
     candidates = (
-        SchoolFileDeletion.query.filter(
-            SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
-            SchoolFileDeletion.next_attempt_at <= now,
-        )
-        .order_by(SchoolFileDeletion.id)
-        .limit(min(max(int(limit), 1), 100))
-        .all()
+        query.order_by(SchoolFileDeletion.id).limit(min(max(int(limit), 1), 100)).all()
     )
     stats = {"scanned": 0, "deleted": 0, "retried": 0}
     for item in candidates:
