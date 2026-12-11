@@ -880,6 +880,14 @@ def school_lessons_index():
         .limit(100)
         .all()
     )
+    from ..models.school_private_file import SchoolPrivateLessonFile
+
+    protected_lesson_ids = {
+        row.lesson_id
+        for row in SchoolPrivateLessonFile.query.filter_by(structure_id=sid)
+        .with_entities(SchoolPrivateLessonFile.lesson_id)
+        .all()
+    }
     bg = _parent_locale() == "bg"
     parents = (
         ParentContact.query.filter_by(structure_id=sid, is_active=True, deleted_at=None)
@@ -910,6 +918,7 @@ def school_lessons_index():
         "school_lessons_admin.html",
         classes=classes,
         lessons=lessons,
+        protected_lesson_ids=protected_lesson_ids,
         parents=parents,
         bg=bg,
         linked_parents=linked_parents,
@@ -1205,6 +1214,38 @@ def school_membership_remove(membership_id):
         "school_parent_membership_removed",
         actor_type="admin",
         meta={"structure_id": sid, "class_id": membership.class_id},
+    )
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/<int:lesson_id>/delete")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_lesson_delete(lesson_id):
+    """Delete an unfiled school lesson; reject private-file lessons."""
+    from ..models.school_private_file import SchoolPrivateLessonFile
+
+    sid = _admin_structure_id()
+    lesson = SchoolLesson.query.filter_by(id=lesson_id, structure_id=sid).first_or_404()
+    SchoolClass.query.filter_by(id=lesson.class_id, structure_id=sid).first_or_404()
+    files = SchoolPrivateLessonFile.query.filter_by(
+        structure_id=sid, lesson_id=lesson.id
+    ).all()
+    # Fail closed until an isolated, verified school cleanup runner is active.
+    # Never orphan private R2 objects by removing their database metadata.
+    if files:
+        abort(409, description="PDF cleanup worker is not active")
+    # Only lessons without private objects may be deleted.
+    if db.session.query(SchoolLessonResource).filter_by(lesson_id=lesson.id).count():
+        SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(
+            synchronize_session=False
+        )
+    db.session.delete(lesson)
+    db.session.commit()
+    log_security_event(
+        "school_lesson_deleted",
+        actor_type="admin",
+        meta={"structure_id": sid, "lesson_id": lesson_id},
     )
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
