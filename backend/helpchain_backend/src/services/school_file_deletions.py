@@ -2,10 +2,13 @@
 
 Run explicitly with Flask CLI; no production scheduler is enabled by this module.
 """
-from datetime import UTC, datetime, timedelta
 import logging
-from sqlalchemy import update, or_
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import or_, update
+
 from backend.extensions import db
+
 from ..models.school_file_deletion import SchoolFileDeletion
 from .school_object_storage import delete_private
 
