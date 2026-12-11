@@ -153,3 +153,4 @@ from .school_lesson_annotation import (
     SchoolTeacherLessonAnnotation,  # noqa: F401
 )
 from .school_private_file import SchoolPrivateLessonFile  # noqa: F401
+from .school_file_deletion import SchoolFileDeletion  # noqa: F401

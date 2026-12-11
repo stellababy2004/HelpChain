@@ -1209,6 +1209,50 @@ def school_membership_remove(membership_id):
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
 
+@parent_admin_bp.post("/lessons/<int:lesson_id>/delete")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_lesson_delete(lesson_id):
+    """Delete school lesson and atomically enqueue private object cleanup."""
+    from ..models.school_private_file import SchoolPrivateLessonFile
+    from ..models.school_file_deletion import SchoolFileDeletion
+    from ..models.school_lesson_annotation import (
+        SchoolLessonAnnotation, SchoolTeacherLessonAnnotation,
+    )
+    from ..services.school_object_storage import validate_private_object_key
+
+    sid = _admin_structure_id()
+    lesson = SchoolLesson.query.filter_by(id=lesson_id, structure_id=sid).first_or_404()
+    SchoolClass.query.filter_by(id=lesson.class_id, structure_id=sid).first_or_404()
+    files = SchoolPrivateLessonFile.query.filter_by(
+        structure_id=sid, lesson_id=lesson.id
+    ).all()
+    for item in files:
+        validate_private_object_key(structure_id=sid, lesson_id=lesson.id, key=item.object_key)
+        db.session.add(SchoolFileDeletion(
+            structure_id=sid, lesson_id=lesson.id, object_key=item.object_key,
+        ))
+        SchoolLessonAnnotation.query.filter_by(
+            structure_id=sid, lesson_file_id=item.id
+        ).delete(synchronize_session=False)
+        SchoolTeacherLessonAnnotation.query.filter_by(
+            structure_id=sid, lesson_file_id=item.id
+        ).delete(synchronize_session=False)
+        db.session.delete(item)
+    # Both the outbox and the lesson deletion commit together; R2 cleanup
+    # is asynchronous and retryable. No object is deleted during the request.
+    # Guard against inconsistent references rather than deleting another tenant's data.
+    if db.session.query(SchoolLessonResource).filter_by(lesson_id=lesson.id).count():
+        SchoolLessonResource.query.filter_by(lesson_id=lesson.id).delete(synchronize_session=False)
+    db.session.delete(lesson)
+    db.session.commit()
+    log_security_event(
+        "school_lesson_deleted", actor_type="admin",
+        meta={"structure_id": sid, "lesson_id": lesson_id},
+    )
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
 @parent_admin_bp.post("/lessons/<int:lesson_id>/publish")
 @admin_required
 @admin_role_required("admin", "superadmin")
