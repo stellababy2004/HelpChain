@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
+import click
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, make_response, render_template, request, session
 from flask_babel import get_locale as babel_get_locale
@@ -1236,14 +1237,38 @@ def create_app(config_object=None) -> Flask:
         return jsonify(payload), 200
 
     @app.cli.command("school-files.cleanup")
-    def school_files_cleanup():
-        """Explicit school-only R2 cleanup with retry."""
-        if not (
-            os.getenv("HC_ECOLE_STAGING") == "1"
-            and os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
-        ):
+    @click.option(
+        "--apply",
+        is_flag=True,
+        default=False,
+        help="Actually delete queued private objects.",
+    )
+    @click.option(
+        "--confirm-delete",
+        is_flag=True,
+        default=False,
+        help="Confirm irreversible R2 deletion.",
+    )
+    def school_files_cleanup(apply, confirm_delete):
+        """School-only manual cleanup. Default is read-only dry-run."""
+        if os.getenv("HC_ECOLE_STAGING") != "1":
             raise RuntimeError(
                 "School file cleanup disabled outside explicitly approved school runtime"
+            )
+        if not apply:
+            from datetime import UTC, datetime
+
+            from .models.school_file_deletion import SchoolFileDeletion
+
+            ready = SchoolFileDeletion.query.filter(
+                SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
+                SchoolFileDeletion.next_attempt_at <= datetime.now(UTC),
+            ).count()
+            click.echo(f"DRY RUN: {ready} eligible deletion job(s); no objects deleted")
+            return
+        if not confirm_delete or os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") != "true":
+            raise RuntimeError(
+                "Deletion requires --apply --confirm-delete and SCHOOL_FILE_CLEANUP_ENABLED=true"
             )
         from .services.school_file_deletions import process_school_file_deletions
 
