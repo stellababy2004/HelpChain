@@ -34,9 +34,9 @@ def test_school_manifest_is_installable_without_a_service_worker(client, monkeyp
             asset = client.get(icon["src"], base_url=base)
             assert asset.status_code == 200
             assert asset.mimetype == "image/png"
-            assert Image.open(BytesIO(asset.data)).size == tuple(
-                map(int, icon["sizes"].split("x"))
-            )
+            with Image.open(BytesIO(asset.data)) as image:
+                actual_size = image.size
+            assert actual_size == tuple(map(int, icon["sizes"].split("x")))
 
 
 def test_school_pwa_does_not_replace_main_site_manifest(client, monkeypatch):
