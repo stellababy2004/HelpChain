@@ -8,6 +8,9 @@
 <html lang="{{ school_locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ seo.title }}</title>
 <meta name="description" content="{{ seo.description }}">
+<link rel="manifest" href="{{ url_for('static', filename='school-manifest.webmanifest') }}">
+<meta name="theme-color" content="#326bc9">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/helpchain-logo-180.png') }}">
 <link rel="canonical" href="{{ url_for('main.index', lang=school_locale, _external=True) }}">
 {% for locale, locale_code in (('bg', 'bg-BG'), ('fr', 'fr-FR'), ('en', 'en')) %}<link rel="alternate" hreflang="{{ locale_code }}" href="{{ url_for('main.index', lang=locale, _external=True) }}">
 {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ url_for('main.index', lang='bg', _external=True) }}">
