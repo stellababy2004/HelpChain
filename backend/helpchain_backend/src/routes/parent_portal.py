@@ -222,6 +222,39 @@ def parent_request_result():
     return render_template("parent_portal_request_result.html", bg=bg, message=message)
 
 
+@parent_bp.errorhandler(429)
+def parent_rate_limited(error):
+    """Explain the limit without revealing whether an email belongs to a parent."""
+    bg = _parent_locale() == "bg"
+    title = "Твърде много опити" if bg else "Trop de tentatives"
+    message = (
+        "Изпратихте твърде много заявки. Опитайте отново по-късно."
+        if bg
+        else "Vous avez effectué trop de demandes. Réessayez plus tard."
+    )
+    label = "Към началото" if bg else "Retour à l’accueil"
+    html = render_template_string(
+        """<!doctype html><html lang="{{ language }}"><head>
+        <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ title }} – HelpChain École</title>
+        <style>body{font-family:Arial,sans-serif;background:#f5f7fc;color:#17345f;
+        margin:0;padding:24px}main{max-width:560px;margin:12vh auto;background:white;
+        padding:32px;border-radius:16px;box-shadow:0 6px 24px #172f5215}
+        p{line-height:1.6}a{color:#284bb8}</style></head>
+        <body><main><h1>{{ title }}</h1><p>{{ message }}</p>
+        <a href="{{ home }}">{{ label }}</a></main></body></html>""",
+        language="bg" if bg else "fr",
+        title=title,
+        message=message,
+        label=label,
+        home=url_for("parent_portal.parent_start"),
+    )
+    response = make_response(html, 429)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Retry-After"] = str(getattr(error, "retry_after", None) or 3600)
+    return response
+
+
 @parent_bp.post("/request-link")
 @limiter.limit("3 per hour")
 def parent_request_link():
