@@ -888,6 +888,12 @@ def school_lessons_index():
         .with_entities(SchoolPrivateLessonFile.lesson_id)
         .all()
     }
+    from ..models.school_file_deletion import SchoolFileDeletion
+
+    pending_cleanup_count = SchoolFileDeletion.query.filter(
+        SchoolFileDeletion.structure_id == sid,
+        SchoolFileDeletion.status.in_(("pending", "retry", "processing")),
+    ).count()
     bg = _parent_locale() == "bg"
     parents = (
         ParentContact.query.filter_by(structure_id=sid, is_active=True, deleted_at=None)
@@ -919,6 +925,7 @@ def school_lessons_index():
         classes=classes,
         lessons=lessons,
         protected_lesson_ids=protected_lesson_ids,
+        pending_cleanup_count=pending_cleanup_count,
         school_cleanup_enabled=(
             __import__("os").getenv("HC_ECOLE_STAGING") == "1"
             and __import__("os").getenv("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
@@ -1218,6 +1225,30 @@ def school_membership_remove(membership_id):
         "school_parent_membership_removed",
         actor_type="admin",
         meta={"structure_id": sid, "class_id": membership.class_id},
+    )
+    return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+@parent_admin_bp.post("/lessons/cleanup/retry")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_lesson_cleanup_retry():
+    """Explicit tenant-scoped retry of due orphaned PDFs; never bypass gates."""
+    import os
+
+    if not (
+        os.getenv("HC_ECOLE_STAGING") == "1"
+        and os.getenv("SCHOOL_FILE_CLEANUP_ENABLED") == "true"
+    ):
+        abort(403)
+    sid = _admin_structure_id()
+    from ..services.school_file_deletions import process_school_file_deletions
+
+    stats = process_school_file_deletions(limit=25, structure_id=sid)
+    log_security_event(
+        "school_pdf_cleanup_retried",
+        actor_type="admin",
+        meta={"structure_id": sid, **stats},
     )
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 

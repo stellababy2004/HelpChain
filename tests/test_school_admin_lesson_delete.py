@@ -213,3 +213,73 @@ def test_admin_delete_pdf_runs_only_scoped_cleanup(app, session, monkeypatch):
         ).count()
         == 1
     )
+
+
+def test_admin_retry_cleanup_scoped_and_flagged(app, session, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from backend.helpchain_backend.src.models.school_file_deletion import (
+        SchoolFileDeletion,
+    )
+    from backend.helpchain_backend.src.services import school_file_deletions
+
+    own = Structure(name="Retry school", slug="retry-school")
+    other = Structure(name="Other retry school", slug="other-retry-school")
+    session.add_all([own, other])
+    session.flush()
+    admin = AdminUser(
+        username="retry-admin",
+        email="retry-admin@test.local",
+        password_hash="x",
+        role="admin",
+        structure_id=own.id,
+        is_active=True,
+    )
+    session.add(admin)
+    session.flush()
+    pending_own = SchoolFileDeletion(
+        structure_id=own.id,
+        lesson_id=42,
+        object_key=private_object_key(
+            structure_id=own.id, lesson_id=42, content_type="application/pdf"
+        ),
+        status="retry",
+        next_attempt_at=datetime.now(UTC) - timedelta(minutes=1),
+    )
+    pending_other = SchoolFileDeletion(
+        structure_id=other.id,
+        lesson_id=43,
+        object_key=private_object_key(
+            structure_id=other.id, lesson_id=43, content_type="application/pdf"
+        ),
+        status="retry",
+        next_attempt_at=datetime.now(UTC) - timedelta(minutes=1),
+    )
+    session.add_all([pending_own, pending_other])
+    session.commit()
+    client = app.test_client()
+    _login(client, admin)
+    path = "/admin/parent-communications/lessons/cleanup/retry"
+    monkeypatch.setenv("HC_ECOLE_STAGING", "1")
+    monkeypatch.delenv("SCHOOL_FILE_CLEANUP_ENABLED", raising=False)
+    assert client.post(path).status_code == 403
+    assert pending_own.status == "retry"
+    monkeypatch.setenv("SCHOOL_FILE_CLEANUP_ENABLED", "true")
+    before = client.get("/admin/parent-communications/lessons")
+    assert before.status_code == 200
+    assert b"/lessons/cleanup/retry" in before.data
+    touched = []
+    monkeypatch.setattr(
+        school_file_deletions,
+        "delete_private",
+        lambda **kw: touched.append(kw),
+    )
+    assert client.post(path).status_code == 303
+    assert len(touched) == 1
+    assert touched[0]["structure_id"] == own.id
+    assert pending_own.status == "done"
+    assert pending_other.status == "retry"
+    page = client.get("/admin/parent-communications/lessons")
+    assert page.status_code == 200
+    assert b"Relancer le nettoyage" not in page.data
+    assert b"/lessons/cleanup/retry" not in page.data
