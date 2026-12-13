@@ -53,6 +53,16 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 .calendar-lesson{display:block;background:#e5f8f2;color:#1d6b57;border-radius:9px;padding:7px;margin:5px 0;text-decoration:none;font-size:12px}
 .calendar-lesson.draft{background:#fff0c8;color:#815a12}
 @media(max-width:720px){.calendar-grid{gap:3px}.calendar-day{min-height:72px;padding:5px;border-radius:9px}.calendar-lesson{font-size:10px;padding:4px}.calendar-weekday{font-size:11px}}
+
+.teacher-welcome{background:linear-gradient(120deg,#fff 15%,#e8f8f2 100%);border:1px solid #e1ecec;border-radius:28px;padding:32px;margin-bottom:32px;box-shadow:0 12px 30px #24416b0b}
+.teacher-eyebrow{display:inline-block;background:#e5f8f2;color:#267b65;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.86rem}
+.teacher-welcome h1{margin:18px 0 10px}.teacher-welcome p{color:#526780;font-size:1.08rem;margin:0}
+.teacher-actions{margin-bottom:36px}.teacher-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.teacher-action{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-decoration:none;background:#fff;border:1px solid #e1e8f1;border-radius:22px;padding:24px;color:#213e75;box-shadow:0 10px 24px #24416b0b}
+.teacher-action>span{font-size:30px}.teacher-action strong{font-size:1.12rem}.teacher-action small{color:#526780;font-size:.9rem}
+.teacher-action:hover,.teacher-action:focus-visible,.class-card:focus-visible{border-color:#3674c6;outline:2px solid #3674c6;outline-offset:2px}
+.teacher-classes .class-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.teacher-class-icon{font-size:27px}.teacher-logout{margin-top:30px}
+@media(max-width:620px){.teacher-welcome{padding:24px 20px}.teacher-action{padding:20px}}
 </style>
 </head>
 <body><main class="shell">
@@ -71,10 +81,24 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 {% elif page == 'request_result' %}
 <section class="school-start"><div class="invite-card"><div class="invite-icon" aria-hidden="true">✉️</div><h1>{{ 'Проверете имейла си' if bg else 'Vérifiez votre boîte mail' }}</h1><p>{{ 'Ако адресът е регистриран и изпращането е разрешено, ще получите линк за вход.' if bg else "Si cette adresse est enregistrée et autorisée, un lien de connexion vous sera envoyé." }}</p><a href="{{ url_for('school_teacher_portal.teacher_start', lang='bg' if bg else 'fr') }}">{{ 'Назад' if bg else 'Retour' }}</a></div></section>
 {% elif page == 'home' %}
-<p><a class="btn btn-secondary" href="{{ url_for('school_teacher_portal.teacher_calendar', lang='bg' if bg else 'fr') }}">📅 {{ 'Календар на уроците' if bg else 'Calendrier des cours' }}</a></p>
-<h1>{{ 'Моите класове' if bg else 'Mes classes' }}</h1><p class="lead">{{ 'Добре дошли' if bg else 'Bienvenue' }}, {{ teacher.display_name }}. {{ 'Тук виждате само класовете, за които имате разрешение.' if bg else 'Vous voyez uniquement les classes auxquelles vous avez accès.' }}</p>
-{% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id, lang='bg' if bg else 'fr') }}"><strong>{{ c.name }}</strong><span class="muted">{{ 'Виж уроците и домашните работи' if bg else 'Voir les cours et les devoirs' }} →</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">{{ 'Все още нямате разрешени класове. Свържете се с училището.' if bg else 'Aucune classe ne vous a encore été attribuée. Contactez votre école.' }}</p></div>{% endif %}
-<form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}" style="margin-top:26px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-secondary" type="submit">{{ 'Изход' if bg else 'Déconnexion' }}</button></form>
+<section class="teacher-welcome" aria-labelledby="teacher-welcome-title">
+  <span class="teacher-eyebrow">{{ 'Вашето учителско пространство' if bg else 'Votre espace enseignant' }}</span>
+  <h1 id="teacher-welcome-title">{{ 'Здравейте' if bg else 'Bonjour' }}, {{ teacher.display_name }}! 👋</h1>
+  <p>{{ 'Всичко важно за вашите класове на едно място.' if bg else 'Tout ce qui compte pour vos classes, au même endroit.' }}</p>
+</section>
+<section class="teacher-actions" aria-labelledby="teacher-actions-title">
+  <h2 id="teacher-actions-title">{{ 'Бързи действия' if bg else 'Accès rapide' }}</h2>
+  <div class="teacher-action-grid">
+    <a class="teacher-action" href="{{ url_for('school_teacher_portal.teacher_calendar', lang='bg' if bg else 'fr') }}"><span aria-hidden="true">📅</span><strong>{{ 'Училищен календар' if bg else 'Calendrier scolaire' }}</strong><small>{{ 'Уроци, събития и важни дати' if bg else 'Cours, événements et dates importantes' }}</small></a>
+    {% if classes %}<a class="teacher-action" href="#teacher-classes"><span aria-hidden="true">📚</span><strong>{{ 'Моите класове' if bg else 'Mes classes' }}</strong><small>{{ 'Уроци и домашни работи' if bg else 'Cours et devoirs' }}</small></a>{% endif %}
+  </div>
+</section>
+<section id="teacher-classes" class="teacher-classes" aria-labelledby="teacher-classes-title">
+  <h2 id="teacher-classes-title">{{ 'Моите класове' if bg else 'Mes classes' }}</h2>
+  <p class="lead">{{ 'Виждате само класовете, за които имате разрешение.' if bg else 'Vous voyez uniquement les classes auxquelles vous avez accès.' }}</p>
+  {% if classes %}<div class="card-grid">{% for c in classes %}<a class="class-card" href="{{ url_for('school_teacher_portal.teacher_class', class_id=c.id, lang='bg' if bg else 'fr') }}"><span class="teacher-class-icon" aria-hidden="true">📖</span><strong>{{ c.name }}</strong><span class="muted">{{ 'Отвори уроците и домашните работи →' if bg else 'Voir les cours et les devoirs →' }}</span></a>{% endfor %}</div>{% else %}<div class="card"><p class="empty">{{ 'Все още нямате предоставен достъп до класове. Свържете се с училището.' if bg else "Aucune classe ne vous a encore été attribuée. Contactez votre école." }}</p></div>{% endif %}
+</section>
+<form method="post" action="{{ url_for('school_teacher_portal.teacher_logout') }}" class="teacher-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-secondary" type="submit">{{ 'Изход' if bg else 'Déconnexion' }}</button></form>
 {% elif page == 'calendar' %}
 <p><a href="{{ url_for('school_teacher_portal.teacher_home', lang='bg' if bg else 'fr') }}">← {{ 'Моите класове' if bg else 'Mes classes' }}</a></p>
 <h1>📅 {{ 'Календар на уроците' if bg else 'Calendrier des cours' }}</h1>
