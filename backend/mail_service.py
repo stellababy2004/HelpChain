@@ -76,6 +76,7 @@ _EMAIL_CONTEXT_BLOCKED_KEYS = frozenset(
 
 _EMAIL_CONTEXT_ALLOWLISTS = {
     "emails/school_teacher_magic_link.html": frozenset({"teacher_name", "teacher_link"}),
+    "emails/parent_school_notice.html": frozenset({"school_name", "locale", "portal_url", "kind"}),
     "emails/parent_magic_link_bg.html": frozenset({"parent_link", "locale"}),
     "emails/parent_magic_link_fr.html": frozenset({"parent_link", "locale"}),
     "emails/admin_access_reset.html": frozenset({"magic_link_url", "ttl_minutes"}),
