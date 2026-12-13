@@ -49,9 +49,26 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #4488
 <main id="home"><p><a class="navitem" href="{{ url_for('parent_portal.parent_lessons') }}">📚 {{ 'Какво пропуснах — уроци и домашни' if bg else 'Cours et devoirs' }}</a></p><h2>{{ 'Добре дошли!' if bg else 'Bienvenue !' }}</h2><p class="intro">{{ 'Тук ще откриете последните съобщения и предстоящи събития от училището.' if bg else "Retrouvez ici les informations de l’établissement." }}</p>
 <div class="stats"><div class="stat"><span class="number">{{ unread }}</span>{{ 'Непрочетени съобщения' if bg else 'Messages non lus' }}</div><div class="stat"><span class="number">{{ (events|length) + (teacher_events|length) }}</span>{{ 'Събития' if bg else 'Événements' }}</div><div class="stat good"><span class="number">✓</span>{{ 'Защитен достъп' if bg else 'Accès sécurisé' }}</div></div>
 <section class="section" id="messages"><div class="section-title"><h3>✉ &nbsp;{{ 'Последни съобщения' if bg else 'Messages récents' }}</h3></div>
-{% for a,recipient in messages %}<article class="panel"><div class="meta">{{ a.published_at.strftime('%d.%m.%Y') if a.published_at else '' }}</div><h4>{{ a.title }}</h4><p>{{ a.body }}</p>{% if recipient.acknowledged_at %}<span class="pill">✓ {{ 'Прочетено' if bg else 'Lu' }}</span>{% else %}<form method="post" action="{{ url_for('parent_portal.ack',announcement_id=a.id) }}"><input type="hidden" name=csrf_token value="{{ csrf_token() }}"><button class="primary">{{ 'Потвърждавам, че прочетох' if bg else 'Confirmer la lecture' }}</button></form>{% endif %}</article>{% else %}<article class="panel">{{ 'Няма съобщения.' if bg else 'Aucun message.' }}</article>{% endfor %}</section>
+{% for a,recipient in messages %}<article class="panel"><div class="meta">{{ a.published_at.strftime('%d.%m.%Y') if a.published_at else '' }}</div><h4>{{ a.title }}</h4><p class="announcement-body">{{ a.body }}</p>{% if recipient.acknowledged_at %}<span class="pill">✓ {{ 'Прочетено' if bg else 'Lu' }}</span>{% else %}<form method="post" action="{{ url_for('parent_portal.ack',announcement_id=a.id) }}"><input type="hidden" name=csrf_token value="{{ csrf_token() }}"><button class="primary">{{ 'Потвърждавам, че прочетох' if bg else 'Confirmer la lecture' }}</button></form>{% endif %}</article>{% else %}<article class="panel">{{ 'Няма съобщения.' if bg else 'Aucun message.' }}</article>{% endfor %}</section>
 <section class="section" id="events"><div class="section-title"><h3>▦ &nbsp;{{ 'Предстоящи събития' if bg else 'Événements à venir' }}</h3></div>
 {% for e,recipient in event_items %}<article class="panel"><h4>{{ e.title }}</h4><div class="date">▦ {{ admin_event_local_time(e) if e.starts_at else '' }}</div><p>{{ e.description or '' }}</p>{% if recipient.response %}<div class="actions"><span class="pill">✓ {{ ('Ще присъствам' if recipient.response=='yes' else 'Няма да присъствам') if bg else ('Je participerai' if recipient.response=='yes' else 'Je ne participerai pas') }}</span></div>{% endif %}<form method="post" class="actions" action="{{ url_for('parent_portal.rsvp',event_id=e.id) }}"><input type="hidden" name=csrf_token value="{{ csrf_token() }}"><button class="{{ 'primary' if recipient.response=='yes' else '' }}" name="response" value="yes">{{ 'Да' if bg else 'Oui' }}</button><button class="{{ 'primary' if recipient.response=='no' else '' }}" name="response" value="no">{{ 'Не' if bg else 'Non' }}</button></form></article>{% else %}{% if not teacher_events %}<article class="panel">{{ 'Няма събития.' if bg else 'Aucun événement.' }}</article>{% endif %}{% endfor %}
 {% for e in teacher_events %}<article class="panel"><h4>{{ e.title }}</h4><div class="date">{{ teacher_event_local_time(e) }}</div></article>{% endfor %}</section>
 <form method="post" action="{{ url_for('parent_portal.parent_logout') }}"><input type="hidden" name=csrf_token value="{{ csrf_token() }}"><button>{{ 'Изход' if bg else 'Déconnexion' }}</button></form></main></div>
-<footer class="footer">{{ _('HelpChain copyright notice') }} {{ 'Платформа за оперативна координация' if bg else 'Plateforme de coordination opérationnelle' }}</footer></body></html>
+<footer class="footer">{{ _('HelpChain copyright notice') }} {{ 'Платформа за оперативна координация' if bg else 'Plateforme de coordination opérationnelle' }}</footer><script>
+document.querySelectorAll(".announcement-body").forEach(function (element) {
+  const value = element.textContent;
+  const fragments = value.split(/(\*\*[^*\r\n]+\*\*)/g);
+  if (fragments.length === 1) return;
+  const safeNodes = document.createDocumentFragment();
+  fragments.forEach(function (fragment) {
+    if (fragment.startsWith("**") && fragment.endsWith("**") && fragment.length > 4) {
+      const strong = document.createElement("strong");
+      strong.textContent = fragment.slice(2, -2);
+      safeNodes.appendChild(strong);
+    } else {
+      safeNodes.appendChild(document.createTextNode(fragment));
+    }
+  });
+  element.replaceChildren(safeNodes);
+});
+</script></body></html>
