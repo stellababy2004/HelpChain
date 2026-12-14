@@ -1,6 +1,7 @@
 """Local browser gallery flow with synthetic images and real CSRF."""
 
 import io
+import os
 import threading
 from PIL import Image
 from playwright.sync_api import sync_playwright, expect
@@ -40,6 +41,9 @@ def test_gallery_browser(app, session, monkeypatch):
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}"
     try:
+        # Keep the Linux Edge Unix socket path below the OS limit.
+        if os.name == "posix":
+            monkeypatch.setenv("TMPDIR", "/tmp")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel="msedge", headless=True)
             try:
