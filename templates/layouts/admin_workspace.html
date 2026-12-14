@@ -8,6 +8,9 @@
 {% block extra_css %}
   {{ super() }}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin-ui.css') }}">
+  {% if request.host.split(':')[0]|lower in ('ecole.helpchain.live', 'helpchain-ecole-staging.onrender.com') %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/ecole-admin-compact.css') }}">
+  {% endif %}
   {% block admin_workspace_css %}{% endblock %}
 {% endblock %}
 
@@ -48,11 +51,13 @@
       <div class="hc-admin-shellbar__inner">
         <div class="hc-admin-shellbar__brand{% if current_user.is_authenticated and current_user.structure_id and current_user.structure %} hc-admin-shellbar__brand--organization{% endif %}">
           <span class="hc-admin-shellbar__brandlock">
+            {% if not school_ui %}
             <img
               class="hc-admin-shellbar__logo"
               src="{{ url_for('static', filename='img/hc-logo-mark.svg') }}"
               alt="HelpChain"
             >
+            {% endif %}
             <span class="hc-admin-shellbar__eyebrow">HelpChain</span>
           </span>
           {% if current_user.is_authenticated and current_user.structure_id and current_user.structure %}

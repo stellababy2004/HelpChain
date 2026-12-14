@@ -45,6 +45,8 @@ def test_school_home_has_school_navigation(client, session, host):
     html = response.get_data(as_text=True)
     assert "Tableau de bord scolaire" in html
     assert "Classes et leçons" in html
+    assert "ecole-admin-compact.css" in html
+    assert 'class="hc-admin-shellbar__logo"' not in html
     assert (
         "Orientations partenaires"
         not in html.split('<nav class="hc-admin-shellnav">', 1)[1].split("</nav>", 1)[0]
