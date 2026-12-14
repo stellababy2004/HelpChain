@@ -1689,10 +1689,11 @@ def parent_gallery_album_photo(contact, photo_id):
     if not parent_can_view(album, contact):
         abort(404)
     try:
-        target = photo_url(contact.structure_id, album.id, photo.object_key)
+        response = redirect(
+            photo_url(contact.structure_id, album.id, photo.object_key), code=303
+        )
     except Exception:
-        abort(503)
-    response = redirect(target, code=303)
+        return abort(503)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response
@@ -1935,10 +1936,9 @@ def admin_gallery_preview(photo_id):
     if not admin_can_manage(album, sid):
         abort(404)
     try:
-        target = photo_url(sid, album.id, photo.object_key)
+        response = redirect(photo_url(sid, album.id, photo.object_key), code=303)
     except Exception:
-        abort(503)
-    response = redirect(target, code=303)
+        return abort(503)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response

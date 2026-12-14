@@ -1130,10 +1130,9 @@ def teacher_gallery_preview(teacher, photo_id):
     if not teacher_can_manage(album, teacher):
         abort(404)
     try:
-        target = photo_url(sid, album.id, photo.object_key)
+        response = redirect(photo_url(sid, album.id, photo.object_key), code=303)
     except Exception:
-        abort(503)
-    response = redirect(target, code=303)
+        return abort(503)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response

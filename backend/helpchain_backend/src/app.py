@@ -264,6 +264,7 @@ def add_security_headers(app: Flask):
                 ):
                     img_src.append("https://" + endpoint.hostname)
             except ValueError:
+                # Invalid storage configuration must not expand the CSP allowlist.
                 pass
         frame_src = ["'self'"]
         # Allow restrained map assets for admin territorial risk map.
