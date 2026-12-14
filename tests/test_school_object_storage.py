@@ -148,9 +148,19 @@ def test_inline_image_signed_url_contract(monkeypatch):
             assert Params["ResponseContentDisposition"] == "inline"
             assert ExpiresIn == 120
             return "https://example.test/image"
-    monkeypatch.setattr(storage, "_storage_client", lambda: (FakeClient(), "private-school"))
-    key = storage.private_object_key(structure_id=7, lesson_id=4, content_type="image/png")
-    assert storage.signed_download_url(structure_id=7, lesson_id=4, key=key, inline=True) == "https://example.test/image"
-    pdf = storage.private_object_key(structure_id=7, lesson_id=4, content_type="application/pdf")
+
+    monkeypatch.setattr(
+        storage, "_storage_client", lambda: (FakeClient(), "private-school")
+    )
+    key = storage.private_object_key(
+        structure_id=7, lesson_id=4, content_type="image/png"
+    )
+    assert (
+        storage.signed_download_url(structure_id=7, lesson_id=4, key=key, inline=True)
+        == "https://example.test/image"
+    )
+    pdf = storage.private_object_key(
+        structure_id=7, lesson_id=4, content_type="application/pdf"
+    )
     with pytest.raises(ValueError):
         storage.signed_download_url(structure_id=7, lesson_id=4, key=pdf, inline=True)

@@ -1399,7 +1399,10 @@ def parent_download_lesson_file(contact, file_id):
         .first_or_404()
     )
     inline = request.args.get("view") == "gallery"
-    if inline and (item.content_type not in {"image/png", "image/jpeg"} or not item.label.startswith("[gallery] ")):
+    if inline and (
+        item.content_type not in {"image/png", "image/jpeg"}
+        or not item.label.startswith("[gallery] ")
+    ):
         abort(404)
     try:
         response = redirect(

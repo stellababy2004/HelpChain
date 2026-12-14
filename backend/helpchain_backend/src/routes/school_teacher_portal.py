@@ -696,6 +696,7 @@ def teacher_upload_lesson_file(teacher, class_id, lesson_id):
         abort(400)
     if gallery:
         from ..services.school_object_storage import detect_type
+
         if request.form.get("gallery_permission") != "1" or len(label) > 190:
             abort(400)
         try:
