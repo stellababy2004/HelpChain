@@ -3,7 +3,7 @@
 {% block admin_body_class %} hc-admin-requests-page hc-ops-workspace-page hc-admin-home-page{% endblock %}
 
 {% block admin_content %}
-{% if request.host.split(':')[0]|lower == 'ecole.helpchain.live' %}
+{% if request.host.split(':')[0]|lower in ('ecole.helpchain.live', 'helpchain-ecole-staging.onrender.com') %}
   {% include 'admin/school_home.html' %}
 {% else %}
 {% set security_failed = security_summary.failed_logins_24h if security_summary.available else 0 %}

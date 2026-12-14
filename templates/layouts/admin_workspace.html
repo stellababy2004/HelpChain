@@ -17,7 +17,7 @@
       <div class="demo-badge">DEMO MODE - {{ (config.DEMO_SCENARIO or 'pilot_ccas')|replace('_', ' ')|title }}</div>
     {% endif %}
     {% set current_path = request.path or '' %}
-    {% set school_ui = request.host.split(':')[0]|lower == 'ecole.helpchain.live' %}
+    {% set school_ui = request.host.split(':')[0]|lower in ('ecole.helpchain.live', 'helpchain-ecole-staging.onrender.com') %}
     {% set is_ops_context = current_path.startswith('/ops') %}
     {% set cases_href = url_for('ops.ops_cases_list') if is_ops_context else url_for('admin.admin_cases_list') %}
     {% set notifications_href = url_for('ops.ops_notifications_list') if is_ops_context else url_for('admin.admin_notifications_list') %}
