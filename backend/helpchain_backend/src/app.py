@@ -238,6 +238,34 @@ def add_security_headers(app: Flask):
         font_src = ["'self'"]
         connect_src = ["'self'"]
         img_src = ["'self'", "data:"]
+        # Private school gallery previews redirect to the configured storage origin.
+        # Limit the exception to gallery pages and one trusted HTTPS origin.
+        if request.endpoint in {
+            "parent_portal.parent_gallery",
+            "school_teacher_portal.teacher_gallery",
+            "parent_communications.admin_gallery",
+        }:
+            from urllib.parse import urlsplit
+
+            try:
+                endpoint = urlsplit(
+                    os.environ.get("SCHOOL_OBJECT_ENDPOINT", "").strip()
+                )
+                if (
+                    endpoint.scheme == "https"
+                    and endpoint.hostname
+                    and not endpoint.username
+                    and not endpoint.password
+                    and endpoint.port in (None, 443)
+                    and all(
+                        c.isascii() and (c.isalnum() or c in ".-")
+                        for c in endpoint.hostname
+                    )
+                ):
+                    img_src.append("https://" + endpoint.hostname)
+            except ValueError:
+                # Invalid storage configuration must not expand the CSP allowlist.
+                pass
         frame_src = ["'self'"]
         # Allow restrained map assets for admin territorial risk map.
         map_tile_origin = "https://*.tile.openstreetmap.org"
