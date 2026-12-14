@@ -1632,3 +1632,341 @@ def _validate_lesson_annotation_payload(incoming_request):
                 ):
                     abort(400)
     return data
+
+
+@parent_bp.get("/gallery")
+@_parent_required
+def parent_gallery(contact):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import parent_can_view
+
+    albums = (
+        SchoolGalleryAlbum.query.filter_by(structure_id=contact.structure_id)
+        .filter(SchoolGalleryAlbum.published_at.isnot(None))
+        .order_by(SchoolGalleryAlbum.id.desc())
+        .all()
+    )
+    albums = [album for album in albums if parent_can_view(album, contact)]
+    photos = (
+        SchoolGalleryPhoto.query.filter(
+            SchoolGalleryPhoto.structure_id == contact.structure_id,
+            SchoolGalleryPhoto.album_id.in_([album.id for album in albums]),
+            SchoolGalleryPhoto.deletion_requested_at.is_(None),
+            SchoolGalleryPhoto.upload_pending.is_(False),
+        )
+        .order_by(SchoolGalleryPhoto.id)
+        .all()
+        if albums
+        else []
+    )
+    grouped = {}
+    for photo in photos:
+        grouped.setdefault(photo.album_id, []).append(photo)
+    return render_template(
+        "school_gallery_parent.html",
+        albums=albums,
+        photos=grouped,
+        bg=_parent_locale(contact.preferred_locale) == "bg",
+    )
+
+
+@parent_bp.get("/gallery/photos/<int:photo_id>")
+@_parent_required
+def parent_gallery_album_photo(contact, photo_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import parent_can_view
+    from ..services.school_gallery_storage import photo_url
+
+    photo = SchoolGalleryPhoto.query.filter_by(
+        id=photo_id,
+        structure_id=contact.structure_id,
+        deletion_requested_at=None,
+        upload_pending=False,
+    ).first_or_404()
+    album = SchoolGalleryAlbum.query.filter_by(
+        id=photo.album_id, structure_id=contact.structure_id
+    ).first_or_404()
+    if not parent_can_view(album, contact):
+        abort(404)
+    try:
+        target = photo_url(contact.structure_id, album.id, photo.object_key)
+    except Exception:
+        abort(503)
+    response = redirect(target, code=303)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@parent_admin_bp.get("/gallery")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def admin_gallery():
+    from ..models.school_gallery import SchoolGalleryAlbum
+    from ..services.school_gallery_access import admin_can_manage
+
+    sid = _admin_structure_id()
+    classes = (
+        SchoolClass.query.filter_by(structure_id=sid).order_by(SchoolClass.name).all()
+    )
+
+    albums = (
+        SchoolGalleryAlbum.query.filter_by(structure_id=sid)
+        .order_by(SchoolGalleryAlbum.id.desc())
+        .all()
+    )
+
+    from ..models.school_gallery import SchoolGalleryPhoto
+
+    albums = [a for a in albums if admin_can_manage(a, sid)]
+    photos = {}
+    for photo in (
+        SchoolGalleryPhoto.query.filter(
+            SchoolGalleryPhoto.structure_id == sid,
+            SchoolGalleryPhoto.album_id.in_([a.id for a in albums]),
+        )
+        .order_by(SchoolGalleryPhoto.id)
+        .all()
+    ):
+        photos.setdefault(photo.album_id, []).append(photo)
+    return render_template(
+        "school_gallery_admin.html",
+        classes=classes,
+        albums=albums,
+        photos=photos,
+        bg=_parent_locale() == "bg",
+    )
+
+
+@parent_admin_bp.post("/gallery/albums")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def admin_gallery_create():
+    from ..models.school_gallery import SchoolGalleryAlbum
+
+    sid = _admin_structure_id()
+    title = (request.form.get("title") or "").strip()
+    raw_class = request.form.get("class_id", "")
+
+    if not title or len(title) > 200:
+        abort(400)
+
+    class_id = None
+
+    if raw_class != "all":
+        class_id = request.form.get("class_id", type=int)
+        if not class_id:
+            abort(400)
+
+        SchoolClass.query.filter_by(
+            id=class_id,
+            structure_id=sid,
+        ).first_or_404()
+
+    album = SchoolGalleryAlbum(
+        structure_id=sid,
+        class_id=class_id,
+        created_by_admin_id=current_user.id,
+        title=title,
+    )
+
+    db.session.add(album)
+    db.session.commit()
+
+    return redirect(
+        url_for("parent_communications.admin_gallery"),
+        code=303,
+    )
+
+
+@parent_admin_bp.post("/gallery/albums/<int:album_id>/photos")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("20 per hour")
+def admin_gallery_upload(album_id):
+    sid = _admin_structure_id()
+    from ..services.school_object_storage import MAX_FILE_BYTES
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import admin_can_manage
+
+    album = (
+        SchoolGalleryAlbum.query.filter_by(
+            id=album_id,
+            structure_id=sid,
+        )
+        .with_for_update()
+        .first_or_404()
+    )
+
+    if not admin_can_manage(album, sid):
+        abort(404)
+
+    if album.published_at is not None:
+        abort(409)
+
+    if request.form.get("permission_confirmed") != "yes":
+        abort(400)
+
+    image = request.files.get("photo")
+    label = (request.form.get("label") or "").strip()
+
+    if image is None or not label or len(label) > 200:
+        abort(400)
+
+    if (
+        SchoolGalleryPhoto.query.filter_by(
+            structure_id=sid,
+            album_id=album.id,
+        ).count()
+        >= 30
+    ):
+        abort(409)
+
+    data = image.stream.read(MAX_FILE_BYTES + 1)
+
+    from ..services.school_gallery_upload import save_gallery_photo
+
+    try:
+        save_gallery_photo(sid, album.id, label, data)
+    except ValueError:
+        db.session.rollback()
+        abort(400)
+    except Exception:
+        db.session.rollback()
+        abort(503)
+
+    return redirect(
+        url_for(
+            "parent_communications.admin_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@parent_admin_bp.post("/gallery/albums/<int:album_id>/publish")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("20 per hour")
+def admin_gallery_publish(album_id):
+    sid = _admin_structure_id()
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import admin_can_manage
+
+    album = (
+        SchoolGalleryAlbum.query.filter_by(
+            id=album_id,
+            structure_id=sid,
+        )
+        .with_for_update()
+        .first_or_404()
+    )
+
+    if not admin_can_manage(album, sid):
+        abort(404)
+
+    if not SchoolGalleryPhoto.query.filter_by(
+        structure_id=sid,
+        album_id=album.id,
+        deletion_requested_at=None,
+        upload_pending=False,
+    ).first():
+        abort(400)
+
+    if album.published_at is None:
+        album.published_at = datetime.now(UTC)
+        db.session.commit()
+
+    return redirect(
+        url_for(
+            "parent_communications.admin_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@parent_admin_bp.post("/gallery/photos/<int:photo_id>/delete")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("30 per hour")
+def admin_gallery_delete(photo_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import admin_can_manage
+    from ..services.school_gallery_deletion import remove_photo
+
+    sid = _admin_structure_id()
+    photo = SchoolGalleryPhoto.query.filter_by(
+        id=photo_id, structure_id=sid
+    ).first_or_404()
+    album = (
+        SchoolGalleryAlbum.query.filter_by(id=photo.album_id, structure_id=sid)
+        .with_for_update()
+        .first_or_404()
+    )
+    if not admin_can_manage(album, sid):
+        abort(404)
+    try:
+        remove_photo(photo)
+    except Exception:
+        db.session.rollback()
+        abort(503)
+    return redirect(
+        url_for(
+            "parent_communications.admin_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@parent_admin_bp.get("/gallery/photos/<int:photo_id>")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def admin_gallery_preview(photo_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import admin_can_manage
+    from ..services.school_gallery_storage import photo_url
+
+    sid = _admin_structure_id()
+    photo = SchoolGalleryPhoto.query.filter_by(
+        id=photo_id, structure_id=sid, deletion_requested_at=None, upload_pending=False
+    ).first_or_404()
+    album = SchoolGalleryAlbum.query.filter_by(
+        id=photo.album_id, structure_id=sid
+    ).first_or_404()
+    if not admin_can_manage(album, sid):
+        abort(404)
+    try:
+        target = photo_url(sid, album.id, photo.object_key)
+    except Exception:
+        abort(503)
+    response = redirect(target, code=303)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@parent_admin_bp.post("/gallery/albums/<int:album_id>/delete")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("10 per hour")
+def admin_gallery_delete_album(album_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import admin_can_manage
+
+    sid = _admin_structure_id()
+    album = (
+        SchoolGalleryAlbum.query.filter_by(id=album_id, structure_id=sid)
+        .with_for_update()
+        .first_or_404()
+    )
+    if not admin_can_manage(album, sid):
+        abort(404)
+    if SchoolGalleryPhoto.query.filter_by(structure_id=sid, album_id=album.id).first():
+        abort(409)
+    db.session.delete(album)
+    db.session.commit()
+    return redirect(
+        url_for(
+            "parent_communications.admin_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )

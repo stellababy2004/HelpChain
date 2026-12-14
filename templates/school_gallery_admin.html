@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{ 'bg' if bg else 'fr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ 'Галерия' if bg else 'Galerie' }}</title>
+<style>
+body{font-family:system-ui;background:#f7f5ef;color:#243b36;margin:0}
+main{max-width:1000px;margin:auto;padding:24px}
+header,section{background:white;border-radius:20px;padding:24px;margin:16px 0}
+header{background:#dcefe4}
+input,select,button{box-sizing:border-box;padding:12px;border:1px solid #ccd9d1;border-radius:10px;font:inherit;max-width:100%}
+label{display:block;margin:12px 0 6px}
+button{background:#24684c;color:white;cursor:pointer;margin-top:16px}
+a{color:#24684c}
+</style>
+</head>
+<body>
+<main>
+<a href="{{ url_for('parent_communications.school_lessons_index', lang='bg' if bg else 'fr') }}">
+{{ 'Назад' if bg else 'Retour' }}
+</a>
+<header>
+<h1>{{ 'Училищна галерия' if bg else 'Galerie scolaire' }}</h1>
+<p>{{ 'Нашите общи спомени' if bg else 'Nos souvenirs ensemble' }}</p>
+</header>
+<section>
+<h2>{{ 'Нов албум' if bg else 'Nouvel album' }}</h2>
+{% if true %}
+<form method="post" action="{{ url_for('parent_communications.admin_gallery_create', lang='bg' if bg else 'fr') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="title">{{ 'Заглавие' if bg else 'Titre' }}</label>
+<input id="title" name="title" maxlength="200" required>
+<label for="class_id">{{ 'Клас' if bg else 'Classe' }}</label>
+<select id="class_id" name="class_id" required>
+<option value="all">{{ "Цялото училище" if bg else "Toutes les classes" }}</option>
+{% for school_class in classes %}
+<option value="{{ school_class.id }}">{{ school_class.name }}</option>
+{% endfor %}
+</select>
+<button type="submit">{{ 'Създай албум' if bg else 'Créer un album' }}</button>
+</form>
+{% else %}
+<p>{{ 'Няма разрешени класове.' if bg else 'Aucune classe autorisée.' }}</p>
+{% endif %}
+</section>
+{% for album in albums %}
+<section>
+<h2>{{ album.title }}</h2>
+{% if not photos.get(album.id) %}
+<form method="post" action="{{ url_for('parent_communications.admin_gallery_delete_album', album_id=album.id, lang='bg' if bg else 'fr') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button type="submit">{{ 'Изтрий празния албум' if bg else 'Supprimer cet album vide' }}</button>
+</form>
+{% endif %}
+{% for photo in photos.get(album.id, []) %}
+{% if not photo.deletion_requested_at and not photo.upload_pending %}
+<img src="{{ url_for('parent_communications.admin_gallery_preview', photo_id=photo.id) }}" alt="{{ photo.label }}" loading="lazy" referrerpolicy="no-referrer" style="max-width:220px;width:100%;height:auto;border-radius:12px">
+{% endif %}
+<p>{{ photo.label }}{% if photo.deletion_requested_at %} — {{ 'Очаква изтриване' if bg else 'Suppression en attente' }}{% endif %}</p>
+<form method="post" action="{{ url_for('parent_communications.admin_gallery_delete', photo_id=photo.id, lang='bg' if bg else 'fr') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button type="submit">{{ 'Изтрий снимката' if bg else 'Supprimer la photo' }}</button>
+</form>
+{% endfor %}
+{% if not album.published_at %}
+<form method="post" enctype="multipart/form-data"
+action="{{ url_for('parent_communications.admin_gallery_upload', album_id=album.id, lang='bg' if bg else 'fr') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<label>{{ 'Описание на снимката' if bg else 'Description de la photo' }}</label>
+<input name="label" maxlength="200" required>
+
+<label>{{ 'Избери снимка' if bg else 'Choisir une photo' }}</label>
+<input type="file" name="photo" accept="image/png,image/jpeg" required>
+
+<label>
+<input type="checkbox" name="permission_confirmed" value="yes" required>
+{{ 'Потвърждавам, че имам необходимото разрешение за публикуване.' if bg else 'Je confirme disposer des autorisations nécessaires à la publication.' }}
+</label>
+
+<button type="submit">{{ 'Качи снимка' if bg else 'Ajouter la photo' }}</button>
+</form>
+
+<form method="post"
+action="{{ url_for('parent_communications.admin_gallery_publish', album_id=album.id, lang='bg' if bg else 'fr') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button type="submit">{{ 'Публикувай албума' if bg else 'Publier l’album' }}</button>
+</form>
+{% endif %}
+<p>{{ ('Публикуван' if bg else 'Publié') if album.published_at else ('Чернова' if bg else 'Brouillon') }}</p>
+</section>
+{% else %}
+<section>{{ 'Все още няма албуми.' if bg else 'Aucun album pour le moment.' }}</section>
+{% endfor %}
+</main>
+</body>
+</html>

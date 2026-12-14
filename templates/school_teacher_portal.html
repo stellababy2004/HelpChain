@@ -89,7 +89,8 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 <section class="teacher-actions" aria-labelledby="teacher-actions-title">
   <h2 id="teacher-actions-title">{{ 'Бързи действия' if bg else 'Accès rapide' }}</h2>
   <div class="teacher-action-grid">
-    <a class="teacher-action" href="{{ url_for('school_teacher_portal.teacher_calendar', lang='bg' if bg else 'fr') }}"><span aria-hidden="true">📅</span><strong>{{ 'Училищен календар' if bg else 'Calendrier scolaire' }}</strong><small>{{ 'Уроци, събития и важни дати' if bg else 'Cours, événements et dates importantes' }}</small></a>
+    <a class="teacher-action" href="{{ url_for('school_teacher_portal.teacher_gallery', lang='bg' if bg else 'fr') }}"><span aria-hidden="true">&#128247;</span><strong>{{ 'Галерия' if bg else 'Galerie' }}</strong><small>{{ 'Албуми' if bg else 'Albums photos' }}</small></a>
+<a class="teacher-action" href="{{ url_for('school_teacher_portal.teacher_calendar', lang='bg' if bg else 'fr') }}"><span aria-hidden="true">📅</span><strong>{{ 'Училищен календар' if bg else 'Calendrier scolaire' }}</strong><small>{{ 'Уроци, събития и важни дати' if bg else 'Cours, événements et dates importantes' }}</small></a>
     {% if classes %}<a class="teacher-action" href="#teacher-classes"><span aria-hidden="true">📚</span><strong>{{ 'Моите класове' if bg else 'Mes classes' }}</strong><small>{{ 'Уроци и домашни работи' if bg else 'Cours et devoirs' }}</small></a>{% endif %}
   </div>
 </section>

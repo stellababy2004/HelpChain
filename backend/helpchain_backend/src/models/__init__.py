@@ -154,3 +154,4 @@ from .school_lesson_annotation import (
     SchoolTeacherLessonAnnotation,  # noqa: F401
 )
 from .school_private_file import SchoolPrivateLessonFile  # noqa: F401
+from .school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto  # noqa: F401

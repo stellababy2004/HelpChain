@@ -884,3 +884,283 @@ def teacher_lesson_annotations(teacher, class_id, file_id):
     response = jsonify({"saved": True})
     response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+@teacher_bp.get("/gallery")
+@teacher_required
+def teacher_gallery(teacher):
+    from ..models.school_gallery import SchoolGalleryAlbum
+    from ..services.school_gallery_access import teacher_can_manage
+
+    grants = SchoolTeacherClassGrant.query.filter_by(
+        structure_id=teacher.structure_id,
+        teacher_id=teacher.id,
+    ).all()
+    ids = [
+        grant.class_id
+        for grant in grants
+        if teacher_can_access_class(
+            structure_id=teacher.structure_id,
+            teacher_id=teacher.id,
+            class_id=grant.class_id,
+        )
+    ]
+    classes = (
+        SchoolClass.query.filter(
+            SchoolClass.structure_id == teacher.structure_id,
+            SchoolClass.id.in_(ids),
+        )
+        .order_by(SchoolClass.name)
+        .all()
+    )
+
+    albums = (
+        SchoolGalleryAlbum.query.filter_by(
+            structure_id=teacher.structure_id,
+            created_by_teacher_id=teacher.id,
+        )
+        .order_by(SchoolGalleryAlbum.id.desc())
+        .all()
+    )
+
+    from ..models.school_gallery import SchoolGalleryPhoto
+
+    albums = [a for a in albums if teacher_can_manage(a, teacher)]
+    photos = {}
+    for photo in (
+        SchoolGalleryPhoto.query.filter(
+            SchoolGalleryPhoto.structure_id == teacher.structure_id,
+            SchoolGalleryPhoto.album_id.in_([a.id for a in albums]),
+        )
+        .order_by(SchoolGalleryPhoto.id)
+        .all()
+    ):
+        photos.setdefault(photo.album_id, []).append(photo)
+    return render_template(
+        "school_gallery_teacher.html",
+        classes=classes,
+        albums=albums,
+        photos=photos,
+        bg=request.args.get("lang") != "fr",
+    )
+
+
+@teacher_bp.post("/gallery/albums")
+@teacher_required
+@limiter.limit("20 per hour")
+def teacher_gallery_create(teacher):
+    class_id = request.form.get("class_id", type=int)
+    title = (request.form.get("title") or "").strip()
+
+    if not title or len(title) > 200:
+        abort(400)
+
+    if not teacher_can_access_class(
+        structure_id=teacher.structure_id,
+        teacher_id=teacher.id,
+        class_id=class_id,
+    ):
+        abort(404)
+
+    from ..models.school_gallery import SchoolGalleryAlbum
+
+    album = SchoolGalleryAlbum(
+        structure_id=teacher.structure_id,
+        class_id=class_id,
+        created_by_teacher_id=teacher.id,
+        title=title,
+    )
+    db.session.add(album)
+    db.session.commit()
+
+    return redirect(
+        url_for(
+            "school_teacher_portal.teacher_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@teacher_bp.post("/gallery/albums/<int:album_id>/photos")
+@teacher_required
+@limiter.limit("20 per hour")
+def teacher_gallery_upload(teacher, album_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import teacher_can_manage
+
+    album = (
+        SchoolGalleryAlbum.query.filter_by(
+            id=album_id,
+            structure_id=teacher.structure_id,
+        )
+        .with_for_update()
+        .first_or_404()
+    )
+
+    if not teacher_can_manage(album, teacher):
+        abort(404)
+
+    if album.published_at is not None:
+        abort(409)
+
+    if request.form.get("permission_confirmed") != "yes":
+        abort(400)
+
+    image = request.files.get("photo")
+    label = (request.form.get("label") or "").strip()
+
+    if image is None or not label or len(label) > 200:
+        abort(400)
+
+    if (
+        SchoolGalleryPhoto.query.filter_by(
+            structure_id=teacher.structure_id,
+            album_id=album.id,
+        ).count()
+        >= 30
+    ):
+        abort(409)
+
+    data = image.stream.read(MAX_FILE_BYTES + 1)
+
+    from ..services.school_gallery_upload import save_gallery_photo
+
+    try:
+        save_gallery_photo(teacher.structure_id, album.id, label, data)
+    except ValueError:
+        db.session.rollback()
+        abort(400)
+    except Exception:
+        db.session.rollback()
+        abort(503)
+
+    return redirect(
+        url_for(
+            "school_teacher_portal.teacher_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@teacher_bp.post("/gallery/albums/<int:album_id>/publish")
+@teacher_required
+@limiter.limit("20 per hour")
+def teacher_gallery_publish(teacher, album_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import teacher_can_manage
+
+    album = (
+        SchoolGalleryAlbum.query.filter_by(
+            id=album_id,
+            structure_id=teacher.structure_id,
+        )
+        .with_for_update()
+        .first_or_404()
+    )
+
+    if not teacher_can_manage(album, teacher):
+        abort(404)
+
+    if not SchoolGalleryPhoto.query.filter_by(
+        structure_id=teacher.structure_id,
+        album_id=album.id,
+        deletion_requested_at=None,
+        upload_pending=False,
+    ).first():
+        abort(400)
+
+    if album.published_at is None:
+        album.published_at = datetime.now(UTC)
+        db.session.commit()
+
+    return redirect(
+        url_for(
+            "school_teacher_portal.teacher_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@teacher_bp.post("/gallery/photos/<int:photo_id>/delete")
+@teacher_required
+@limiter.limit("30 per hour")
+def teacher_gallery_delete(teacher, photo_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import teacher_can_manage
+    from ..services.school_gallery_deletion import remove_photo
+
+    sid = teacher.structure_id
+    photo = SchoolGalleryPhoto.query.filter_by(
+        id=photo_id, structure_id=sid
+    ).first_or_404()
+    album = (
+        SchoolGalleryAlbum.query.filter_by(id=photo.album_id, structure_id=sid)
+        .with_for_update()
+        .first_or_404()
+    )
+    if not teacher_can_manage(album, teacher):
+        abort(404)
+    try:
+        remove_photo(photo)
+    except Exception:
+        db.session.rollback()
+        abort(503)
+    return redirect(
+        url_for(
+            "school_teacher_portal.teacher_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
+
+
+@teacher_bp.get("/gallery/photos/<int:photo_id>")
+@teacher_required
+def teacher_gallery_preview(teacher, photo_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import teacher_can_manage
+    from ..services.school_gallery_storage import photo_url
+
+    sid = teacher.structure_id
+    photo = SchoolGalleryPhoto.query.filter_by(
+        id=photo_id, structure_id=sid, deletion_requested_at=None, upload_pending=False
+    ).first_or_404()
+    album = SchoolGalleryAlbum.query.filter_by(
+        id=photo.album_id, structure_id=sid
+    ).first_or_404()
+    if not teacher_can_manage(album, teacher):
+        abort(404)
+    try:
+        target = photo_url(sid, album.id, photo.object_key)
+    except Exception:
+        abort(503)
+    response = redirect(target, code=303)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@teacher_bp.post("/gallery/albums/<int:album_id>/delete")
+@teacher_required
+@limiter.limit("10 per hour")
+def teacher_gallery_delete_album(teacher, album_id):
+    from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
+    from ..services.school_gallery_access import teacher_can_manage
+
+    sid = teacher.structure_id
+    album = (
+        SchoolGalleryAlbum.query.filter_by(id=album_id, structure_id=sid)
+        .with_for_update()
+        .first_or_404()
+    )
+    if not teacher_can_manage(album, teacher):
+        abort(404)
+    if SchoolGalleryPhoto.query.filter_by(structure_id=sid, album_id=album.id).first():
+        abort(409)
+    db.session.delete(album)
+    db.session.commit()
+    return redirect(
+        url_for(
+            "school_teacher_portal.teacher_gallery", lang=request.args.get("lang", "bg")
+        ),
+        code=303,
+    )
