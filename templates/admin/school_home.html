@@ -1,31 +1,49 @@
+{% set school_lang = 'bg' if get_locale()|string == 'bg' else 'fr' %}
 <div class="hc-admin-wrap hc-admin-wrap--wide" style="max-width:1180px;margin:0 auto;padding:24px 12px 48px">
-  <header style="margin-bottom:26px">
+  <form method="post" action="{{ url_for('main.set_language') }}" style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    {% for code in ('bg', 'fr') %}
+    <button class="btn btn-outline-dark" name="lang" value="{{ code }}" lang="{{ code }}" aria-pressed="{{ 'true' if school_lang == code else 'false' }}">{{ code|upper }}</button>
+    {% endfor %}
+  </form>
+  <header style="margin-bottom:24px;padding:clamp(16px,4vw,36px);border-radius:24px;background:linear-gradient(110deg,#fff3d4,#e2f5ef);color:#243b46">
     <p class="hc-muted" style="margin-bottom:8px">{{ _('Portail scolaire · HelpChain') }}</p>
     <h1 class="hc-admin-title">{{ _('Tableau de bord scolaire') }}</h1>
     <p class="hc-muted">{{ _('Communication avec les parents, événements scolaires et ressources pédagogiques au même endroit.') }}</p>
   </header>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
-    <section class="hc-card" style="padding:24px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px">
+    <section class="hc-card" style="padding:24px;background:#e1f1ef;color:#243b46;border-radius:20px"><span aria-hidden="true" style="display:block;font-size:2rem;margin-bottom:12px">&#128101;</span>
       <h2 style="font-size:1.2rem">{{ _('Parents et annonces') }}</h2>
       <p class="hc-muted">{{ _('Invitations des parents, annonces et événements scolaires.') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('parent_communications.admin_index', lang='bg') }}">{{ _('Ouvrir la communication') }}</a>
+      <a class="btn btn-outline-dark" href="{{ url_for('parent_communications.admin_index', lang=school_lang) }}">{{ _('Ouvrir la communication') }}</a>
     </section>
-    <section class="hc-card" style="padding:24px">
+    <section class="hc-card" style="padding:24px;background:#eee6f8;color:#243b46;border-radius:20px"><span aria-hidden="true" style="display:block;font-size:2rem;margin-bottom:12px">&#128218;</span>
       <h2 style="font-size:1.2rem">{{ _('Classes et leçons') }}</h2>
       <p class="hc-muted">{{ _('Préparez les leçons et devoirs pour les élèves absents.') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('parent_communications.school_lessons_index', lang='bg') }}">{{ _('Ouvrir les leçons') }}</a>
-      <a class="btn btn-outline-primary" href="{{ url_for('parent_communications.admin_gallery', lang='bg') }}">{{ _('Galerie') }}</a>
+      <a class="btn btn-outline-dark" href="{{ url_for('parent_communications.school_lessons_index', lang=school_lang) }}">{{ _('Ouvrir les leçons') }}</a>
     </section>
-    <section class="hc-card" style="padding:24px">
+    <section class="hc-card" style="padding:24px;background:#fae7ef;color:#243b46;border-radius:20px"><span aria-hidden="true" style="display:block;font-size:2rem;margin-bottom:12px">&#128444;&#65039;</span>
+      <h2 style="font-size:1.2rem">{{ 'Галерия' if school_lang == 'bg' else 'Galerie' }}</h2>
+      <p class="hc-muted">{{ 'Училищни албуми и публикувани снимки.' if school_lang == 'bg' else 'Albums scolaires et photos publiées.' }}</p>
+      <a class="btn btn-outline-dark" href="{{ url_for('parent_communications.admin_gallery', lang=school_lang) }}">{{ 'Отвори галерията' if school_lang == 'bg' else 'Ouvrir la galerie' }}</a>
+    </section>
+    <section class="hc-card" style="padding:24px;background:#fae7e5;color:#243b46;border-radius:20px"><span aria-hidden="true" style="display:block;font-size:2rem;margin-bottom:12px">&#128197;</span>
       <h2 style="font-size:1.2rem">{{ _('Calendrier scolaire') }}</h2>
       <p class="hc-muted">{{ _('Consultez les dates scolaires et les événements à venir.') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('admin.admin_calendar') }}">{{ _('Ouvrir le calendrier') }}</a>
+      <a class="btn btn-outline-dark" href="{{ url_for('admin.admin_calendar') }}">{{ _('Ouvrir le calendrier') }}</a>
     </section>
-    <section class="hc-card" style="padding:24px">
+    <section class="hc-card" style="padding:24px;background:#e5effb;color:#243b46;border-radius:20px"><span aria-hidden="true" style="display:block;font-size:2rem;margin-bottom:12px">&#127979;</span>
       <h2 style="font-size:1.2rem">{{ _('Équipe scolaire') }}</h2>
       <p class="hc-muted">{{ _('Accédez à la gestion de l\'équipe scolaire.') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('admin.admin_team') }}">{{ _('Ouvrir l\'équipe') }}</a>
+      <a class="btn btn-outline-dark" href="{{ url_for('admin.admin_team') }}">{{ _('Ouvrir l\'équipe') }}</a>
     </section>
+    {% for label_bg, label_fr, anchor, color in [('&#1059;&#1095;&#1080;&#1090;&#1077;&#1083;&#1080;', 'Enseignants', 'school-teachers', '#e2f1e7'), ('&#1050;&#1083;&#1072;&#1089;&#1086;&#1074;&#1077;', 'Classes', 'school-classes', '#f4ead8'), ('&#1056;&#1086;&#1076;&#1080;&#1090;&#1077;&#1083;&#1080; / &#1082;&#1083;&#1072;&#1089;&#1086;&#1074;&#1077;', 'Parents par classe', 'school-memberships', '#e1f1ef')] %}
+    <section class="hc-card" style="padding:24px;background:{{ color }};color:#243b46;border-radius:20px">
+      <h2 style="font-size:1.2rem">{{ label_bg|safe if school_lang == 'bg' else label_fr }}</h2>
+      <a class="btn btn-outline-dark" href="{{ url_for('parent_communications.school_lessons_index', lang=school_lang, _anchor=anchor) }}">{{ label_bg|safe if school_lang == 'bg' else label_fr }}</a>
+    </section>
+    {% endfor %}
   </div>
   <p class="hc-muted" style="margin-top:22px">{{ _('Version pilote — utilisez uniquement des données de test jusqu\'à la fin des vérifications de sécurité et de confidentialité.') }}</p>
 </div>
