@@ -70,4 +70,7 @@ def test_website_analytics_revision_is_the_single_head():
     school_file_deletion = scripts.get_revision("20261211_1200")
     assert school_file_deletion is not None
     assert school_file_deletion.down_revision == teacher_annotations.revision
-    assert heads == [school_file_deletion.revision]
+    school_gallery = scripts.get_revision("20261214_1200")
+    assert school_gallery is not None
+    assert school_gallery.down_revision == school_file_deletion.revision
+    assert heads == [school_gallery.revision]
