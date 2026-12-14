@@ -1,0 +1,105 @@
+/* School-host-only header. The generic admin shell is intentionally unchanged. */
+body.hc-page-admin .hc-admin-shellbar {
+  position: relative;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  filter: none;
+}
+body.hc-page-admin .hc-admin-shellbar__inner {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  grid-template-areas: none !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 10px 16px !important;
+  gap: 12px 22px !important;
+  border-radius: 16px;
+}
+body.hc-page-admin .hc-admin-shellbar__brand {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: row;
+  align-items: center;
+  inline-size: auto !important;
+  width: auto !important;
+  max-width: min(100%, 340px) !important;
+  gap: 12px !important;
+  padding: 0 !important;
+}
+body.hc-page-admin .hc-admin-shellbar__brandlock {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+}
+body.hc-page-admin .hc-admin-shellbar__eyebrow {
+  font-size: .75rem !important;
+  letter-spacing: .04em !important;
+  line-height: 1.2 !important;
+}
+body.hc-page-admin .hc-admin-shellbar__title--organization {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  max-width: 250px !important;
+  min-width: 0;
+  font-size: .78rem !important;
+  line-height: 1.2 !important;
+}
+body.hc-page-admin .hc-admin-shellbar__organization-logo {
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+body.hc-page-admin .hc-admin-shellbar__organization-name {
+  font-size: .78rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+body.hc-page-admin .hc-admin-shellbar__navzone {
+  display: flex !important;
+  flex: 1 1 400px;
+  min-width: 0;
+  align-items: center;
+  gap: 0;
+}
+body.hc-page-admin .hc-admin-shellbar__navrow {
+  min-width: 0;
+  width: 100%;
+}
+body.hc-page-admin .hc-admin-shellbar__account {
+  display: flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+}
+body.hc-page-admin .hc-admin-shellbar__account-link {
+  min-height: 0;
+}
+body.hc-page-admin .hc-admin-wrap {
+  padding-top: 10px !important;
+}
+@media (max-width: 800px) {
+  body.hc-page-admin .hc-admin-shellbar__inner {
+    gap: 10px !important;
+    padding: 10px 12px !important;
+  }
+  body.hc-page-admin .hc-admin-shellbar__brand {
+    max-width: 100% !important;
+  }
+  body.hc-page-admin .hc-admin-shellbar__navzone {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  body.hc-page-admin .hc-admin-shellbar__account {
+    margin-left: auto !important;
+  }
+}
