@@ -691,6 +691,20 @@ def teacher_upload_lesson_file(teacher, class_id, lesson_id):
     data = uploaded.stream.read(MAX_FILE_BYTES + 1)
     if not data or len(data) > MAX_FILE_BYTES:
         abort(413)
+    gallery = request.form.get("gallery") == "1"
+    if label.startswith("[gallery] "):
+        abort(400)
+    if gallery:
+        from ..services.school_object_storage import detect_type
+
+        if request.form.get("gallery_permission") != "1" or len(label) > 190:
+            abort(400)
+        try:
+            if detect_type(data) not in {"image/png", "image/jpeg"}:
+                abort(400)
+        except ValueError:
+            abort(400)
+        label = "[gallery] " + label
     try:
         key, mime = upload_private(
             structure_id=teacher.structure_id, lesson_id=lesson.id, data=data

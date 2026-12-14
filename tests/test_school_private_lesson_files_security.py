@@ -215,3 +215,160 @@ def test_r2_failure_leaves_no_metadata_record(app, client, session, monkeypatch)
     )
     assert response.status_code == 503
     assert SchoolPrivateLessonFile.query.filter_by(lesson_id=lesson.id).count() == 0
+
+
+def test_gallery_upload_and_visibility(app, client, session, monkeypatch):
+    (
+        one,
+        _,
+        teacher,
+        other_teacher,
+        parent,
+        outsider,
+        klass,
+        other_class,
+        lesson,
+        draft,
+    ) = _seed(session)
+    monkeypatch.setattr(
+        "backend.helpchain_backend.src.routes.school_teacher_portal.upload_private",
+        lambda **kw: (
+            storage.private_object_key(
+                structure_id=kw["structure_id"],
+                lesson_id=kw["lesson_id"],
+                content_type="image/png",
+            ),
+            "image/png",
+        ),
+    )
+    monkeypatch.setattr(
+        storage,
+        "signed_download_url",
+        lambda **kw: "https://r2.example.invalid/"
+        + ("inline" if kw.get("inline") else "signed"),
+    )
+
+    def upload(
+        target, label, permission="1", gallery="1", data=b"\x89PNG\r\n\x1a\nsynthetic"
+    ):
+        return client.post(
+            f"/teachers/classes/{klass.id}/lessons/{target.id}/files",
+            data={
+                "label": label,
+                "gallery": gallery,
+                "gallery_permission": permission,
+                "file": (BytesIO(data), "photo.png"),
+            },
+        )
+
+    _teacher_session(client, teacher)
+    assert upload(lesson, "No permission", permission="").status_code == 400
+    assert upload(lesson, "Wrong type", data=b"%PDF-1.7").status_code == 400
+    assert upload(lesson, "[gallery] Forged", gallery="0").status_code == 400
+    assert upload(lesson, "Visible gallery photo").status_code == 303
+    assert upload(lesson, "Ordinary attachment", gallery="0").status_code == 303
+    assert upload(draft, "Hidden draft photo").status_code == 303
+    item = SchoolPrivateLessonFile.query.filter_by(
+        label="[gallery] Visible gallery photo"
+    ).one()
+    _teacher_session(client, other_teacher)
+    assert upload(lesson, "Unauthorized").status_code == 404
+    _parent_session(client, parent)
+    response = client.get("/parents/lessons?view=gallery")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Visible gallery photo" in html
+    assert "Ordinary attachment" not in html
+    assert "Hidden draft photo" not in html
+    assert client.get(f"/parents/lessons/files/{item.id}").status_code == 303
+    inline = client.get(f"/parents/lessons/files/{item.id}?view=gallery")
+    assert inline.status_code == 303
+    assert inline.location == "https://r2.example.invalid/inline"
+    ordinary = SchoolPrivateLessonFile.query.filter_by(
+        label="Ordinary attachment"
+    ).one()
+    assert (
+        client.get(f"/parents/lessons/files/{ordinary.id}?view=gallery").status_code
+        == 404
+    )
+    session.delete(
+        SchoolClassParentMembership.query.filter_by(
+            class_id=klass.id, parent_contact_id=parent.id
+        ).one()
+    )
+    session.add(
+        SchoolClassParentMembership(
+            structure_id=one.id, class_id=other_class.id, parent_contact_id=parent.id
+        )
+    )
+    session.commit()
+    assert "Visible gallery photo" not in client.get(
+        "/parents/lessons?view=gallery"
+    ).get_data(as_text=True)
+    assert client.get(f"/parents/lessons/files/{item.id}").status_code == 404
+    assert (
+        client.get(f"/parents/lessons/files/{item.id}?view=gallery").status_code == 404
+    )
+    _parent_session(client, outsider)
+    assert "Visible gallery photo" not in client.get(
+        "/parents/lessons?view=gallery"
+    ).get_data(as_text=True)
+    assert client.get(f"/parents/lessons/files/{item.id}").status_code == 404
+    assert (
+        client.get(f"/parents/lessons/files/{item.id}?view=gallery").status_code == 404
+    )
+
+
+def test_creative_view_only_authorized_published_pdfs(app, client, session):
+    one, _, teacher, _, parent, outsider, klass, other_class, lesson, draft = _seed(
+        session
+    )
+    for target, label, mime in [
+        (lesson, "Creative worksheet", "application/pdf"),
+        (draft, "Hidden worksheet", "application/pdf"),
+        (lesson, "Ordinary image", "image/png"),
+    ]:
+        session.add(
+            SchoolPrivateLessonFile(
+                structure_id=one.id,
+                lesson_id=target.id,
+                uploaded_by_teacher_id=teacher.id,
+                label=label,
+                object_key=storage.private_object_key(
+                    structure_id=one.id, lesson_id=target.id, content_type=mime
+                ),
+                content_type=mime,
+                size_bytes=20,
+            )
+        )
+    session.commit()
+    item = SchoolPrivateLessonFile.query.filter_by(label="Creative worksheet").one()
+    _parent_session(client, parent)
+    response = client.get("/parents/lessons?view=creative")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Creative worksheet" in html
+    assert f"/parents/lessons/files/{item.id}/read" in html
+    assert "Hidden worksheet" not in html
+    assert "Ordinary image" not in html
+    assert client.get(f"/parents/lessons/files/{item.id}/read").status_code == 200
+    session.delete(
+        SchoolClassParentMembership.query.filter_by(
+            class_id=klass.id, parent_contact_id=parent.id
+        ).one()
+    )
+    session.add(
+        SchoolClassParentMembership(
+            structure_id=one.id, class_id=other_class.id, parent_contact_id=parent.id
+        )
+    )
+    session.commit()
+    assert "Creative worksheet" not in client.get(
+        "/parents/lessons?view=creative"
+    ).get_data(as_text=True)
+    assert client.get(f"/parents/lessons/files/{item.id}/read").status_code == 404
+    _parent_session(client, outsider)
+    assert "Creative worksheet" not in client.get(
+        "/parents/lessons?view=creative"
+    ).get_data(as_text=True)
+    assert client.get(f"/parents/lessons/files/{item.id}/read").status_code == 404

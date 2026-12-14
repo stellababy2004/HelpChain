@@ -29,7 +29,8 @@
     .empty{background:#fff;border:1px solid #d8e2ee;border-radius:20px;padding:28px;color:#526881}
     @media(max-width:600px){.shell{padding-top:16px}.top{margin-bottom:24px}.lesson{border-radius:16px}.homework{padding:14px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-  </style>
+  .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.gallery-card{overflow:hidden;background:white;border:1px solid #d8e2ee;border-radius:20px;box-shadow:0 6px 22px #153a620a}.gallery-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e4f3e9}.gallery-caption{padding:14px}.gallery-caption h2{font-size:1rem;margin:0 0 5px;overflow-wrap:anywhere}.gallery-caption p{font-size:.85rem;color:#526881;margin:0}.gallery-hero{padding:24px;border-radius:22px;background:#dff3e8;margin-bottom:24px}.gallery-grid .empty{grid-column:1/-1}@media(max-width:600px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-caption{padding:10px}.gallery-hero{padding:16px}}
+.gallery-lightbox{display:none}.gallery-lightbox:target{display:flex;position:fixed;inset:0;z-index:1000;background:#142d49ed;align-items:center;justify-content:center;padding:32px}.gallery-lightbox img{max-width:95vw;max-height:85vh;object-fit:contain}.gallery-close{position:absolute;top:12px;right:24px;color:white;font-size:40px;text-decoration:none}.gallery-image{cursor:zoom-in}.creative-hero{padding:24px;border-radius:22px;background:#e8e2fa}.creative-art{aspect-ratio:4/3;display:grid;place-items:center;background:#fff0c8}.creative-art-2{background:#dff3e8}.creative-art-0{background:#e8e2fa}.creative-art svg{width:85%;height:85%}.creative-button{display:block;text-align:center;background:#326bc9;color:white;border-radius:12px;padding:12px 8px;margin-top:12px;text-decoration:none;font-weight:700}</style>
 </head>
 <body>
   <main class="shell">
@@ -38,13 +39,37 @@
       {% if teacher_preview|default(false) %}<a class="back" href="{{ url_for('school_teacher_portal.teacher_class', class_id=preview_class.id, lang='bg' if bg else 'fr') }}">← {{ 'Обратно към класа' if bg else 'Retour à la classe' }}</a>{% else %}<a class="back" href="{{ url_for('parent_portal.parent_home') }}">← {{ 'Родителски портал' if bg else 'Portail parents' }}</a>{% endif %}
     </nav>
     {% if teacher_preview|default(false) %}<aside role="status" style="padding:14px 18px;margin-bottom:20px;border:2px solid #2966c1;border-radius:12px;background:#edf4fd;font-weight:700">{{ '👁 Преглед като родител — само публикуваните уроци от клас ' if bg else '👁 Aperçu parent — cours publiés uniquement pour la classe ' }}{{ preview_class.name }}. {{ 'Това не е родителски акаунт.' if bg else "Ce n’est pas un compte parent." }}</aside>{% endif %}
-    <header class="intro">
-      <div class="eyebrow">{{ 'Учебни материали' if bg else 'Ressources pédagogiques' }}</div>
-      <h1>{{ 'Какво пропуснах 📚' if bg else 'Cours et devoirs 📚' }}</h1>
-      <p>{{ 'Уроци и домашни работи за вашия клас.' if bg else 'Cours et devoirs de votre classe.' }}</p>
+    <header class="intro{% if request.args.get('view') == 'gallery' %} gallery-hero{% elif request.args.get('view') == 'creative' %} creative-hero{% endif %}">
+      <div class="eyebrow">{% if request.args.get('view') == 'gallery' %}{{ 'Нашите спомени' if bg else 'Nos souvenirs' }}{% elif request.args.get('view') == 'creative' %}{{ 'Малки творци' if bg else 'Petits artistes' }}{% else %}{{ 'Учебни материали' if bg else 'Ressources pédagogiques' }}{% endif %}</div>
+      <h1>{% if request.args.get('view') == 'gallery' and not teacher_preview|default(false) %}{{ 'Галерия' if bg else 'Galerie' }}{% elif request.args.get('view') == 'creative' and not teacher_preview|default(false) %}{{ 'Творчество' if bg else 'Créativité' }}{% elif request.args.get('view') == 'homework' and not teacher_preview|default(false) %}{{ 'Домашни' if bg else 'Devoirs' }}{% else %}{{ 'Какво пропуснах 📚' if bg else 'Cours et devoirs 📚' }}{% endif %}</h1>
+      <p>{% if request.args.get('view') == 'gallery' %}{{ 'Снимки и красиви моменти от училищния живот' if bg else 'Photos et beaux moments de la vie scolaire' }}{% elif request.args.get('view') == 'creative' %}{{ 'Рисувай, оцветявай и развивай въображението си!' if bg else 'Dessine, colorie et laisse parler ton imagination !' }}{% else %}{{ 'Уроци и домашни работи за вашия клас.' if bg else 'Cours et devoirs de votre classe.' }}{% endif %}</p>
     </header>
-    <section class="lesson-list" aria-label="{{ 'Публикувани уроци' if bg else 'Cours publiés' }}">
+    {% if request.args.get('view') == 'gallery' and not teacher_preview|default(false) %}
+    <section class="gallery-grid" aria-label="Gallery">
+      {% set ns = namespace(count=0) %}
       {% for lesson in lessons %}
+        {% for item in files_by_lesson.get(lesson.id, []) if item.content_type in ('image/png','image/jpeg') and item.label.startswith('[gallery] ') %}
+          {% set ns.count = ns.count + 1 %}
+          <article class="gallery-card"><a href="#photo-{{ item.id }}" aria-label="{{ item.label[10:] }}"><img class="gallery-image" src="{{ url_for('parent_portal.parent_download_lesson_file', file_id=item.id, view='gallery') }}" alt="{{ item.label[10:] }}" loading="lazy" referrerpolicy="no-referrer"></a><div class="gallery-caption"><h2>{{ item.label[10:] }}</h2><p>{{ lesson.title }}</p></div><div class="gallery-lightbox" id="photo-{{ item.id }}"><a class="gallery-close" href="#" aria-label="{{ 'Затвори' if bg else 'Fermer' }}">×</a><img src="{{ url_for('parent_portal.parent_download_lesson_file', file_id=item.id, view='gallery') }}" alt="{{ item.label[10:] }}" loading="lazy" referrerpolicy="no-referrer"></div></article>
+        {% endfor %}
+      {% endfor %}
+      {% if not ns.count %}<div class="empty" role="status">{{ 'Все още няма публикувани снимки.' if bg else 'Aucune photo publiée pour le moment.' }}</div>{% endif %}
+    </section>
+    {% elif request.args.get('view') == 'creative' and not teacher_preview|default(false) %}
+    <section class="gallery-grid" aria-label="{{ 'Творчество' if bg else 'Créativité' }}">
+      {% set ns = namespace(count=0) %}
+      {% for lesson in lessons %}
+        {% for item in files_by_lesson.get(lesson.id, []) if item.content_type == 'application/pdf' %}
+          {% set ns.count = ns.count + 1 %}
+          <article class="gallery-card"><a href="{{ url_for('parent_portal.parent_read_lesson_pdf', file_id=item.id) }}"><div class="creative-art creative-art-{{ ns.count % 3 }}"><svg viewBox="0 0 240 160" aria-hidden="true">{% if ns.count % 3 == 1 %}<g fill="none" stroke-width="12" stroke-linecap="round"><path d="M40 118a80 80 0 0 1 160 0" stroke="#e99a9b"/><path d="M56 118a64 64 0 0 1 128 0" stroke="#f3c45b"/><path d="M72 118a48 48 0 0 1 96 0" stroke="#65b99b"/><path d="M88 118a32 32 0 0 1 64 0" stroke="#8d80c9"/></g><g fill="white"><ellipse cx="43" cy="122" rx="28" ry="15"/><ellipse cx="197" cy="122" rx="28" ry="15"/></g>{% elif ns.count % 3 == 2 %}<circle cx="185" cy="35" r="20" fill="#f3c45b"/><path d="M35 140L95 65L160 140" fill="#83c8ad"/><rect x="88" y="77" width="85" height="65" rx="5" fill="#f39d98"/><path d="M75 80L130 30L186 80Z" fill="#8176bd"/><rect x="120" y="105" width="23" height="37" rx="3" fill="white"/>{% else %}<ellipse cx="110" cy="80" rx="68" ry="52" fill="#fff" stroke="#8176bd" stroke-width="3"/><circle cx="75" cy="55" r="12" fill="#e99a9b"/><circle cx="110" cy="42" r="12" fill="#f3c45b"/><circle cx="145" cy="58" r="12" fill="#65b99b"/><path d="M105 125L175 30" stroke="#326bc9" stroke-width="12" stroke-linecap="round"/>{% endif %}</svg></div></a><div class="gallery-caption"><h2>{{ item.label }}</h2><p>{{ lesson.title }}</p><a class="creative-button" href="{{ url_for('parent_portal.parent_read_lesson_pdf', file_id=item.id) }}">{{ 'Започни да твориш' if bg else 'Commence à créer' }}</a></div></article>
+        {% endfor %}
+      {% endfor %}
+      {% if not ns.count %}<div class="empty" role="status">{{ 'Все още няма материали за рисуване.' if bg else 'Aucun support de dessin pour le moment.' }}</div>{% endif %}
+    </section>
+    {% else %}
+    <section class="lesson-list" aria-label="{{ 'Публикувани уроци' if bg else 'Cours publiés' }}">
+      {% set homework_view = request.args.get('view') == 'homework' and not teacher_preview|default(false) %}
+      {% for lesson in lessons if not homework_view or lesson.homework %}
       <article class="lesson">
         <div class="meta"><time datetime="{{ lesson.lesson_date.isoformat() }}">{{ lesson.lesson_date.strftime('%d.%m.%Y') }}</time><span class="subject">{{ lesson.subject }}</span></div>
         <h2>{{ lesson.title }}</h2>
@@ -52,7 +77,7 @@
         {% if lesson.homework %}<section class="homework"><h3>{{ 'Домашна работа' if bg else 'Devoirs' }}</h3><p>{{ lesson.homework }}</p></section>{% endif %}
         {% if files_by_lesson.get(lesson.id) %}
         <section class="lesson-body"><h3>{{ 'Прикачени файлове' if bg else 'Fichiers joints' }}</h3>
-        <ul>{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=preview_class.id, file_id=item.id) if teacher_preview|default(false) else url_for('parent_portal.parent_download_lesson_file', file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a>{% if item.content_type == 'application/pdf' and not teacher_preview|default(false) %} <a href="{{ url_for('parent_portal.parent_read_lesson_pdf', file_id=item.id) }}">{{ 'Отвори и рисувай' if bg else 'Ouvrir et dessiner' }}</a>{% endif %}</li>{% endfor %}</ul></section>
+        <ul>{% for item in files_by_lesson[lesson.id] %}<li><a href="{{ url_for('school_teacher_portal.teacher_download_lesson_file', class_id=preview_class.id, file_id=item.id) if teacher_preview|default(false) else url_for('parent_portal.parent_download_lesson_file', file_id=item.id) }}" rel="noreferrer">{{ item.label }}</a>{% if item.content_type == 'application/pdf' and not teacher_preview|default(false) %} <a class="creative-button" href="{{ url_for('parent_portal.parent_read_lesson_pdf', file_id=item.id) }}">{{ 'Започни да твориш' if bg else 'Commence à créer' }}</a>{% endif %}</li>{% endfor %}</ul></section>
         {% endif %}
         {% if resources_by_lesson.get(lesson.id) %}
         <section class="lesson-body"><h3>{{ 'Материали към урока' if bg else 'Documents du cours' }}</h3>
@@ -63,6 +88,7 @@
       <div class="empty" role="status">{{ 'Все още няма публикувани уроци за вашия клас.' if bg else 'Aucun cours publié pour votre classe.' }}</div>
       {% endfor %}
     </section>
+    {% endif %}
   </main>
 </body>
 </html>

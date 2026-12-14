@@ -82,14 +82,16 @@ def upload_private(*, structure_id: int, lesson_id: int, data: bytes) -> tuple[s
 
 
 def signed_download_url(*, structure_id: int, lesson_id: int, key: str,
-                        expires_seconds: int = MAX_DOWNLOAD_TTL_SECONDS) -> str:
+                        expires_seconds: int = MAX_DOWNLOAD_TTL_SECONDS, inline: bool = False) -> str:
     if not 1 <= expires_seconds <= MAX_DOWNLOAD_TTL_SECONDS:
         raise ValueError("Invalid object expiry")
     validate_private_object_key(structure_id=structure_id, lesson_id=lesson_id, key=key)
+    if inline and not key.endswith((".png", ".jpg")):
+        raise ValueError("Inline display requires an image")
     client, bucket = _storage_client()
     return client.generate_presigned_url(
         "get_object", Params={"Bucket": bucket, "Key": key,
-                              "ResponseContentDisposition": "attachment"},
+                              "ResponseContentDisposition": "inline" if inline else "attachment"},
         ExpiresIn=expires_seconds,
     )
 

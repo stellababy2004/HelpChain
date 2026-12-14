@@ -139,3 +139,28 @@ def test_mocked_presigned_url_expires_after_the_120_second_maximum(monkeypatch):
     )
     with pytest.raises(PermissionError, match="expired"):
         client.fetch(url, client.issued_at + timedelta(seconds=121))
+
+
+def test_inline_image_signed_url_contract(monkeypatch):
+    class FakeClient:
+        def generate_presigned_url(self, operation, Params, ExpiresIn):
+            assert operation == "get_object"
+            assert Params["ResponseContentDisposition"] == "inline"
+            assert ExpiresIn == 120
+            return "https://example.test/image"
+
+    monkeypatch.setattr(
+        storage, "_storage_client", lambda: (FakeClient(), "private-school")
+    )
+    key = storage.private_object_key(
+        structure_id=7, lesson_id=4, content_type="image/png"
+    )
+    assert (
+        storage.signed_download_url(structure_id=7, lesson_id=4, key=key, inline=True)
+        == "https://example.test/image"
+    )
+    pdf = storage.private_object_key(
+        structure_id=7, lesson_id=4, content_type="application/pdf"
+    )
+    with pytest.raises(ValueError):
+        storage.signed_download_url(structure_id=7, lesson_id=4, key=pdf, inline=True)
