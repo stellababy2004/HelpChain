@@ -1,5 +1,5 @@
 {% set school_lang = 'bg' if get_locale()|string == 'bg' else 'fr' %}
-<div class="hc-admin-wrap hc-admin-wrap--wide" style="max-width:1180px;margin:0 auto;padding:24px 12px 48px">
+<div class="hc-admin-wrap hc-admin-wrap--wide hc-ecole-dashboard" style="max-width:1180px;margin:0 auto;padding:24px 12px 48px">
   <form method="post" action="{{ url_for('main.set_language') }}" style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ request.path }}">
