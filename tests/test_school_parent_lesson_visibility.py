@@ -28,7 +28,8 @@ def test_parent_only_sees_published_lessons_from_own_classes(client, session):
         (foreign, other_school, "Other school private lesson", now),
     ]:
         session.add(SchoolLesson(structure_id=structure.id, class_id=cls.id, created_by_admin_id=admin.id,
-                                 subject="Test", title=title, lesson_date=date(2026, 12, 3), published_at=published))
+                                 subject="Test", title=title, homework="Homework for " + title, lesson_date=date(2026, 12, 3), published_at=published))
+    session.add(SchoolLesson(structure_id=school.id, class_id=own.id, created_by_admin_id=admin.id, subject="Test", title="Lesson without homework", lesson_date=date(2026, 12, 3), published_at=now))
     session.commit()
     assert client.get("/parents/lessons").status_code in (302, 303)
     with client.session_transaction() as state:
@@ -42,7 +43,17 @@ def test_parent_only_sees_published_lessons_from_own_classes(client, session):
     assert "Hidden draft lesson" not in html
     assert "Other class private lesson" not in html
     assert "Other school private lesson" not in html
+    homework = client.get("/parents/lessons?view=homework")
+    assert homework.status_code == 200
+    homework_html = homework.get_data(as_text=True)
+    assert "Homework for Visible published lesson" in homework_html
+    assert "Lesson without homework" not in homework_html
+    assert "Hidden draft lesson" not in homework_html
+    assert "Other class private lesson" not in homework_html
+    assert "Other school private lesson" not in homework_html
     with client.session_transaction() as state:
         state["parent_contact_id"] = unassigned.id
     html = client.get("/parents/lessons").get_data(as_text=True)
     assert "Visible published lesson" not in html
+
+    assert 'Homework for Visible published lesson' not in client.get('/parents/lessons?view=homework').get_data(as_text=True)

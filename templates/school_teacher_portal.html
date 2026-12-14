@@ -176,6 +176,14 @@ body{min-height:100vh;background:radial-gradient(circle at 8% 15%,#fff0bd 0,tran
 <div class="form-grid"><div class="field"><label>{{ 'Име на файла' if bg else 'Nom du fichier' }}<input name="label" maxlength="200" required placeholder="{{ 'Например: Упражнения за урока' if bg else 'Exemple : exercices du cours' }}"></label></div><div class="field"><label>{{ 'PDF или изображение (до 10 MB)' if bg else 'PDF ou image (10 Mo max.)' }}<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label></div></div>
 <button class="btn btn-secondary" type="submit">{{ 'Качи файл' if bg else 'Téléverser le fichier' }}</button>
 </form>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('school_teacher_portal.teacher_upload_lesson_file', class_id=school_class.id, lesson_id=lesson.id) }}" style="margin-top:14px">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="gallery" value="1">
+<label>{{ 'Описание на снимката' if bg else 'Description de la photo' }}<input name="label" maxlength="190" required></label>
+<label>{{ 'Снимка за галерията' if bg else 'Photo pour la galerie' }}<input type="file" name="file" accept="image/png,image/jpeg" required></label>
+<label><input type="checkbox" name="gallery_permission" value="1" required>{{ 'Имам право да споделя снимката с родителите от този клас.' if bg else 'Je suis autorisé à partager cette photo avec les parents de cette classe.' }}</label>
+<button class="btn btn-secondary" type="submit">{{ 'Добави в галерията' if bg else 'Ajouter à la galerie' }}</button>
+</form>
 <form method="post" action="{{ url_for('school_teacher_portal.teacher_add_resource', class_id=school_class.id, lesson_id=lesson.id) }}" style="margin-top:14px">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div class="form-grid"><div class="field"><label>{{ 'Име на материала' if bg else 'Nom de la ressource' }}<input name="label" maxlength="200" required placeholder="Например: Упражнения"></label></div><div class="field"><label>{{ 'HTTPS линк към материала' if bg else 'Lien HTTPS vers la ressource' }}<input name="resource_url" type="url" maxlength="2048" required placeholder="https://..."></label></div></div>
