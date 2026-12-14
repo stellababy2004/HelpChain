@@ -1,7 +1,37 @@
 <!doctype html>
 <html lang="{{ 'bg' if bg else 'fr' }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>{{ 'Галерия' if bg else 'Galerie' }}</title>
-<style>body{font-family:system-ui;background:#f7f5ef;color:#243b36;margin:0}main{max-width:1000px;margin:auto;padding:24px}header,section{background:white;border-radius:20px;padding:24px;margin:16px 0}header{background:#dcefe4}.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}figure{margin:0}img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}a{color:#24684c}figcaption{overflow-wrap:anywhere}</style></head>
+<style>
+  body { font-family: system-ui; background: #f7f5ef; color: #243b36; margin: 0; }
+  main { max-width: 1000px; margin: auto; padding: clamp(12px, 4vw, 24px); }
+  header, section { background: white; border-radius: 20px; padding: clamp(12px, 4vw, 24px); margin: 16px 0; }
+  header { background: #dcefe4; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 16px; }
+  figure { margin: 0; min-width: 0; }
+  .photo-link { display: block; border-radius: 12px; background: #f2f6f4; }
+  .photo-link:focus-visible { outline: 3px solid #24684c; outline-offset: 3px; }
+  .photo-link img { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 22rem; object-fit: contain; border-radius: inherit; }
+  a { color: #24684c; }
+  figcaption { margin-top: 8px; overflow-wrap: anywhere; }
+</style></head>
 <body><main><a href="{{ url_for('parent_portal.parent_home') }}">{{ 'Назад' if bg else 'Retour' }}</a><header><h1>{{ 'Нашите спомени' if bg else 'Nos souvenirs' }}</h1><p>{{ 'Училищни албуми' if bg else 'Albums de l’école' }}</p></header>
-{% for album in albums %}<section><h2>{{ album.title }}</h2><div class="photos">{% for photo in photos.get(album.id, []) %}<figure><a href="{{ url_for('parent_portal.parent_gallery_album_photo', photo_id=photo.id) }}"><img loading="lazy" src="{{ url_for('parent_portal.parent_gallery_album_photo', photo_id=photo.id) }}" alt="{{ photo.label }}"></a><figcaption>{{ photo.label }}</figcaption></figure>{% endfor %}</div></section>{% else %}<section>{{ 'Все още няма публикувани албуми.' if bg else 'Aucun album publié pour le moment.' }}</section>{% endfor %}
+{% for album in albums %}
+<section>
+  <h2>{{ album.title }}</h2>
+  <div class="photos">
+    {% for photo in photos.get(album.id, []) %}
+    {% set photo_url = url_for('parent_portal.parent_gallery_album_photo', photo_id=photo.id) %}
+    <figure>
+      <a class="photo-link" href="{{ photo_url }}"
+         aria-label="{{ 'Отвори цялата снимка' if bg else 'Ouvrir la photo entière' }} : {{ photo.label }}">
+        <img loading="lazy" src="{{ photo_url }}" alt="{{ photo.label }}">
+      </a>
+      <figcaption>{{ photo.label }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section>{{ 'Все още няма публикувани албуми.' if bg else 'Aucun album publié pour le moment.' }}</section>
+{% endfor %}
 </main></body></html>
