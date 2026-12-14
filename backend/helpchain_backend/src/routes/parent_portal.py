@@ -1785,9 +1785,9 @@ def admin_gallery_create():
 @limiter.limit("20 per hour")
 def admin_gallery_upload(album_id):
     sid = _admin_structure_id()
-    from ..services.school_object_storage import MAX_FILE_BYTES
     from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
     from ..services.school_gallery_access import admin_can_manage
+    from ..services.school_object_storage import MAX_FILE_BYTES
 
     album = (
         SchoolGalleryAlbum.query.filter_by(

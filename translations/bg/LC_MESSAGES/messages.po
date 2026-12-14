@@ -21017,3 +21017,7 @@ msgstr "Отвори и рисувай"
 
 msgid "school.reader.kb"
 msgstr "KB"
+
+
+msgid "Galerie"
+msgstr "Галерия"

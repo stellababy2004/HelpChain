@@ -21556,3 +21556,7 @@ msgstr "Ouvrir et dessiner"
 
 msgid "school.reader.kb"
 msgstr "Ko"
+
+
+msgid "Galerie"
+msgstr "Galerie"

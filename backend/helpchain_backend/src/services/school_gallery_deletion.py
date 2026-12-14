@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from backend.extensions import db
+
 from .school_gallery_storage import delete_photo_object
 
 

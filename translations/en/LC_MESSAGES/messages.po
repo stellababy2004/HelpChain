@@ -20796,3 +20796,7 @@ msgstr "Open and draw"
 
 msgid "school.reader.kb"
 msgstr "KB"
+
+
+msgid "Galerie"
+msgstr "Gallery"

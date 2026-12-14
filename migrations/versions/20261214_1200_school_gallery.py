@@ -1,4 +1,4 @@
-"""Independent private school gallery."""
+"""Independent private school gallery; downgrade removes gallery metadata only."""
 
 import sqlalchemy as sa
 from alembic import op

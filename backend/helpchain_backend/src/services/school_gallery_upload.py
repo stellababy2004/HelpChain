@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from backend.extensions import db
+
 from ..models.school_gallery import SchoolGalleryAlbum, SchoolGalleryPhoto
 from .school_gallery_storage import prepare_photo, store_prepared_photo
 
