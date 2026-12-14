@@ -3,8 +3,9 @@
   <form method="post" action="{{ url_for('main.set_language') }}" style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ request.path }}">
-    <button class="btn btn-outline-dark" name="lang" value="bg" lang="bg" aria-pressed="{{ 'true' if school_lang == 'bg' else 'false' }}">BG</button>
-    <button class="btn btn-outline-dark" name="lang" value="fr" lang="fr" aria-pressed="{{ 'true' if school_lang == 'fr' else 'false' }}">FR</button>
+    {% for code in ('bg', 'fr') %}
+    <button class="btn btn-outline-dark" name="lang" value="{{ code }}" lang="{{ code }}" aria-pressed="{{ 'true' if school_lang == code else 'false' }}">{{ code|upper }}</button>
+    {% endfor %}
   </form>
   <header style="margin-bottom:24px;padding:clamp(16px,4vw,36px);border-radius:24px;background:linear-gradient(110deg,#fff3d4,#e2f5ef);color:#243b46">
     <p class="hc-muted" style="margin-bottom:8px">{{ _('Portail scolaire · HelpChain') }}</p>
