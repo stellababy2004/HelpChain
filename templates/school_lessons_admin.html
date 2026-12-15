@@ -35,7 +35,33 @@ article small{display:inline-flex;border-radius:999px;background:#e8f7ed;color:#
 article p{margin:8px 0}
 @media(max-width:850px){main{grid-template-columns:minmax(0,1fr);padding:22px 14px 50px;gap:14px}section:nth-of-type(5){grid-column:auto}section{border-radius:20px;padding:20px}main>h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-</style></head><body><main><p><a href="{{ url_for('parent_communications.admin_index') }}">← {{ 'Комуникация с родители' if bg else 'Communication parents' }}</a></p><h1>{{ 'Уроци и домашни работи' if bg else 'Cours et devoirs' }}</h1><p>{{ 'Уроците се запазват като чернови, докато не натиснете „Публикувай“.' if bg else 'Les cours restent des brouillons jusqu’à publication.' }}</p><section id="school-classes"><h2>{{ 'Добавяне на клас' if bg else 'Ajouter une classe' }}</h2><form method="post" action="{{ url_for('parent_communications.school_class_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>{{ 'Име на класа' if bg else 'Nom de la classe' }}</label><input name="name" maxlength="120" required placeholder="Например: 1. клас"><button>{{ 'Създай клас' if bg else 'Créer la classe' }}</button></form></section><section id="school-teachers"><h2>{{ 'Учителски профили' if bg else 'Profils enseignants' }}</h2>
+</style></head><body><main><p><a href="{{ url_for('parent_communications.admin_index') }}">← {{ 'Комуникация с родители' if bg else 'Communication parents' }}</a></p><h1>{{ 'Уроци и домашни работи' if bg else 'Cours et devoirs' }}</h1><p>{{ 'Уроците се запазват като чернови, докато не натиснете „Публикувай“.' if bg else 'Les cours restent des brouillons jusqu’à publication.' }}</p><section id="school-classes"><h2>{{ 'Добавяне на клас' if bg else 'Ajouter une classe' }}</h2><form method="post" action="{{ url_for('parent_communications.school_class_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>{{ 'Име на класа' if bg else 'Nom de la classe' }}</label><input name="name" maxlength="120" required placeholder="Например: 1. клас"><button>{{ 'Създай клас' if bg else 'Créer la classe' }}</button></form>
+<h3>{{ 'Управление на класовете' if bg else 'Gestion des classes' }}</h3>
+<ul>
+{% for c in classes %}
+<li>
+  <strong>{{ c.name }}</strong>
+  <form method="post" action="{{ url_for('parent_communications.school_class_rename', class_id=c.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="rename-class-{{ c.id }}">{{ 'Име на класа' if bg else 'Nom de la classe' }}</label>
+    <input id="rename-class-{{ c.id }}" name="name" value="{{ c.name }}" maxlength="120" required>
+    <button>{{ 'Преименувай' if bg else 'Renommer' }}</button>
+  </form>
+  {% if c.id in occupied_class_ids %}
+  <p><small>{{ 'Класът съдържа свързани записи и не може да бъде изтрит.' if bg else 'Cette classe contient des éléments associés et ne peut pas être supprimée.' }}</small></p>
+  {% else %}
+  <form method="post" action="{{ url_for('parent_communications.school_class_delete', class_id=c.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label><input type="checkbox" name="confirm_delete" value="yes" required style="width:auto;min-height:0;display:inline;margin:0 6px 0 0">{{ 'Потвърждавам изтриването' if bg else 'Je confirme la suppression' }}</label>
+    <button class="hc-btn-secondary">{{ 'Изтрий празния клас' if bg else 'Supprimer la classe vide' }}</button>
+  </form>
+  {% endif %}
+</li>
+{% else %}
+<li>{{ 'Все още няма класове.' if bg else 'Aucune classe pour le moment.' }}</li>
+{% endfor %}
+</ul>
+</section><section id="school-teachers"><h2>{{ 'Учителски профили' if bg else 'Profils enseignants' }}</h2>
 <p>{{ 'Профилите са неактивни, докато не завършим защитения учителски вход.' if bg else 'Les profils restent inactifs jusqu’à la mise en place de la connexion sécurisée.' }}</p>
 <form method="post" action="{{ url_for('parent_communications.school_teacher_create') }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
