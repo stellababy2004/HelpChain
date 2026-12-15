@@ -6299,6 +6299,7 @@ def enforce_admin_session_version(*, require_version: bool = False):
         if int(session_version) == expected_version:
             return None
     except (TypeError, ValueError):
+        # Invalid session versions must fail closed via logout below.
         pass
     logout_user()
     session.clear()
