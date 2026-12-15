@@ -23,6 +23,7 @@ from flask import (
 )
 from flask_login import current_user
 from sqlalchemy import and_, or_, update
+from sqlalchemy.exc import IntegrityError
 
 from backend.extensions import db, limiter
 from backend.models import OrganizationLogo, Structure
@@ -956,6 +957,7 @@ def school_lessons_index():
     return render_template(
         "school_lessons_admin.html",
         classes=classes,
+        occupied_class_ids={c.id for c in classes if _class_has_dependencies(c.id)},
         lessons=lessons,
         protected_lesson_ids=protected_lesson_ids,
         pending_cleanup_count=pending_cleanup_count,
@@ -1170,6 +1172,82 @@ def school_class_create():
     db.session.add(SchoolClass(structure_id=sid, name=name))
     db.session.commit()
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
+
+
+def _class_has_dependencies(class_id):
+    from ..models.school_gallery import SchoolGalleryAlbum
+
+    return any(
+        model.query.filter_by(class_id=class_id).first() is not None
+        for model in (
+            SchoolLesson,
+            SchoolClassParentMembership,
+            SchoolTeacherClassGrant,
+            SchoolTeacherClassEvent,
+            SchoolEventClass,
+            SchoolGalleryAlbum,
+        )
+    )
+
+
+@parent_admin_bp.post("/lessons/classes/<int:class_id>/rename")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_class_rename(class_id):
+    sid = _admin_structure_id()
+    school_class = (
+        SchoolClass.query.filter_by(id=class_id, structure_id=sid)
+        .with_for_update()
+        .first_or_404()
+    )
+    name = (request.form.get("name") or "").strip()
+    if not name or len(name) > 120 or any(ord(c) < 32 for c in name):
+        abort(400)
+    if SchoolClass.query.filter(
+        SchoolClass.structure_id == sid,
+        SchoolClass.name == name,
+        SchoolClass.id != class_id,
+    ).first():
+        abort(409)
+    school_class.name = name
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        abort(409)
+    return redirect(
+        url_for("parent_communications.school_lessons_index", _anchor="school-classes"),
+        code=303,
+    )
+
+
+@parent_admin_bp.post("/lessons/classes/<int:class_id>/delete")
+@admin_required
+@admin_role_required("admin", "superadmin")
+def school_class_delete(class_id):
+    sid = _admin_structure_id()
+    school_class = (
+        SchoolClass.query.filter_by(id=class_id, structure_id=sid)
+        .with_for_update()
+        .first_or_404()
+    )
+    if request.form.get("confirm_delete") != "yes":
+        abort(400)
+    if _class_has_dependencies(school_class.id):
+        abort(409)
+    db.session.delete(school_class)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        abort(409)
+    log_security_event(
+        "school_class_deleted", actor_type="admin", meta={"structure_id": sid}
+    )
+    return redirect(
+        url_for("parent_communications.school_lessons_index", _anchor="school-classes"),
+        code=303,
+    )
 
 
 @parent_admin_bp.post("/lessons/create")
