@@ -13,6 +13,7 @@ def _login(client, admin):
         state["is_authenticated"] = True
         state["is_admin"] = True
         state["admin_logged_in"] = True
+        state["admin_auth_version"] = admin.auth_version
 
 
 def test_lessons_are_admin_only(client):

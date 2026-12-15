@@ -48,6 +48,7 @@ def test_admin_create_scoped_events(client, session, app, monkeypatch):
         state["admin_id"] = admin.id
         state["role"] = "admin"
         state["admin_logged_in"] = True
+        state["admin_auth_version"] = admin.auth_version
         state["is_authenticated"] = True
         state["is_admin"] = True
         state[app.config.get("MFA_SESSION_KEY", "mfa_ok")] = True

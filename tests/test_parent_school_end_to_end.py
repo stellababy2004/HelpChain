@@ -21,6 +21,7 @@ def test_school_publishes_parent_reads_and_acknowledges(app, client, session):
     school_admin = app.test_client()
     with school_admin.session_transaction() as state:
         state.update({'_user_id': str(admin.id), 'user_id': admin.id, 'role': 'admin', 'is_authenticated': True, 'is_admin': True, 'admin_logged_in': True, 'admin_id': admin.id, 'mfa_required': True, app.config.get('MFA_SESSION_KEY', 'mfa_ok'): True, 'mfa_ok_until': (utc_now() + timedelta(minutes=30)).isoformat(), 'admin_mfa_last_verified': 4102444800, 'admin_mfa_user_id': admin.id})
+        state['admin_auth_version'] = admin.auth_version
     app.config['WTF_CSRF_ENABLED'] = True
     page = school_admin.get('/admin/parent-communications/?lang=bg')
     assert page.status_code == 200

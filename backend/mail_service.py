@@ -732,7 +732,19 @@ def send_notification_email(
                 with open("sent_emails.txt", "a", encoding="utf-8") as f:
                     f.write(f"\n--- {utc_now().isoformat()} ---\n")
                     f.write("[Email recipient and subject redacted]\n\n")
-                    if magic_url or purpose in {"admin_team_invitation", "parent_access"}:
+                    if (
+                        magic_url
+                        or purpose in {
+                            "admin_team_invitation",
+                            "parent_access",
+                            "school_teacher_access",
+                        }
+                        or template in {
+                            "emails/parent_magic_link_bg.html",
+                            "emails/parent_magic_link_fr.html",
+                            "emails/school_teacher_magic_link.html",
+                        }
+                    ):
                         f.write("[Sensitive email body redacted]")
                     else:
                         if text_content:

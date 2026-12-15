@@ -17,6 +17,7 @@ def _login(client, admin):
                 "_user_id": str(admin.id),
                 "admin_user_id": admin.id,
                 "admin_logged_in": True,
+                "admin_auth_version": admin.auth_version,
                 "is_authenticated": True,
                 "is_admin": True,
                 "role": "admin",
