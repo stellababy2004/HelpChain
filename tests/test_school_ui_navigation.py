@@ -14,6 +14,7 @@ def _login(client, admin, host):
         state["is_authenticated"] = True
         state["is_admin"] = True
         state["admin_logged_in"] = True
+        state["admin_auth_version"] = admin.auth_version
         state["mfa_required"] = True
         state["mfa_ok_until"] = "4102444800"
         state["admin_mfa_last_verified"] = 4102444800

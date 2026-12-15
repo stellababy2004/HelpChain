@@ -47,10 +47,11 @@ from ..models.school_teacher_event import SchoolTeacherClassEvent
 from ..security_logging import log_security_event
 from ..services.school_teacher_auth import issue_teacher_token
 from .admin import (
-    _current_structure_id,
-    _is_global_admin,
+    _admin_role_value,
     admin_required,
     admin_role_required,
+    enforce_admin_mfa,
+    enforce_admin_session_version,
 )
 
 parent_bp = Blueprint("parent_portal", __name__, url_prefix="/parents")
@@ -99,13 +100,29 @@ def _parent_required(view):
 
 
 def _admin_structure_id() -> int:
-    # Resolve scope from the verified admin actor, never ambient tenant fallback.
-    from ..admin_actor import resolve_current_admin_actor
+    # The role decorators authorize the browser session, so only that same
+    # administrator can supply the school scope.
+    from ..admin_actor import resolve_session_admin_actor
 
-    actor = resolve_current_admin_actor()
-    if not actor.is_authenticated or actor.is_platform_global or not actor.structure_id:
+    actor = resolve_session_admin_actor()
+    if (
+        not actor.is_authenticated
+        or actor.admin_id != current_user.id
+        or actor.role not in {"admin", "superadmin"}
+        or not actor.structure_id
+    ):
         abort(404)
     return int(actor.structure_id)
+
+
+@parent_admin_bp.before_request
+def _enforce_school_admin_session():
+    if _admin_role_value() not in {"admin", "superadmin"}:
+        return None
+    response = enforce_admin_session_version(require_version=True)
+    if response is not None:
+        return response
+    return enforce_admin_mfa()
 
 
 def _issue_token(contact: ParentContact) -> str:

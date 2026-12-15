@@ -24,6 +24,7 @@ def _login(client, admin):
         state["is_authenticated"] = True
         state["is_admin"] = True
         state["admin_logged_in"] = True
+        state["admin_auth_version"] = admin.auth_version
 
 
 def test_admin_delete_unfiled_lesson_and_reject_cross_tenant(client, session, app):

@@ -184,8 +184,12 @@ def resolve_current_admin_actor() -> AdminActor:
     if cached is not None:
         return cached
 
-    auth = ""
     auth = request.headers.get("Authorization", "")
-    actor = resolve_bearer_admin_actor() if auth.startswith("Bearer ") else resolve_session_admin_actor()
+    # School administration authorizes the browser session. Keep that identity
+    # for shared callers such as the adaptive template context as well.
+    if request.blueprint != "parent_communications" and auth.startswith("Bearer "):
+        actor = resolve_bearer_admin_actor()
+    else:
+        actor = resolve_session_admin_actor()
     g._current_admin_actor = actor
     return actor

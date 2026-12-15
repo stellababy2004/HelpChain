@@ -6104,6 +6104,7 @@ def _finalize_admin_session(
         abort(403)
     _mfa_ok_set()
     session["admin_user_id"] = int(user.id)
+    session.setdefault("admin_auth_version", int(getattr(user, "auth_version", 1) or 1))
     session["admin_logged_in"] = True
     session.pop("pending_admin_user_id", None)
     session.pop("admin_password_verified", None)
@@ -6287,6 +6288,28 @@ def enforce_admin_mfa():
     return redirect(url_for("admin.admin_mfa_verify", next=nxt))
 
 
+def enforce_admin_session_version(*, require_version: bool = False):
+    if not session.get("admin_logged_in") or not current_user.is_authenticated:
+        return None
+    expected_version = int(getattr(current_user, "auth_version", 1) or 1)
+    session_version = session.get("admin_auth_version")
+    if session_version is None and not require_version:
+        return None
+    try:
+        if int(session_version) == expected_version:
+            return None
+    except (TypeError, ValueError):
+        # Invalid session versions must fail closed via logout below.
+        pass
+    logout_user()
+    session.clear()
+    flash(
+        "Votre session administrateur a été renouvelée. Veuillez vous reconnecter.",
+        "warning",
+    )
+    return redirect(url_for("admin.admin_login_legacy"), code=303)
+
+
 @admin_bp.before_request
 def enforce_admin_onboarding():
     allowed = {
@@ -6307,17 +6330,9 @@ def enforce_admin_onboarding():
         return None
     if not session.get("admin_logged_in"):
         return None
-    if current_user.is_authenticated:
-        expected_version = int(getattr(current_user, "auth_version", 1) or 1)
-        session_version = session.get("admin_auth_version")
-        if session_version is not None and int(session_version) != expected_version:
-            logout_user()
-            session.clear()
-            flash(
-                "Votre session administrateur a été renouvelée. Veuillez vous reconnecter.",
-                "warning",
-            )
-            return redirect(url_for("admin.admin_login_legacy"), code=303)
+    response = enforce_admin_session_version()
+    if response is not None:
+        return response
     if not _admin_onboarding_required():
         return None
     return redirect(url_for("admin.admin_onboarding"), code=303)
