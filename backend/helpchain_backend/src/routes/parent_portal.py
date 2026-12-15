@@ -702,6 +702,54 @@ def create_contact():
     return redirect(url_for("parent_communications.admin_index"), code=303)
 
 
+@parent_admin_bp.post("/contacts/<int:contact_id>/invite")
+@admin_required
+@admin_role_required("admin", "superadmin")
+@limiter.limit("20 per hour")
+def invite_contact(contact_id):
+    sid = _admin_structure_id()
+    contact = ParentContact.query.filter_by(
+        id=contact_id, structure_id=sid, is_active=True, deleted_at=None
+    ).first_or_404()
+    bg = _parent_locale() == "bg"
+    last = (
+        ParentAccessToken.query.filter_by(
+            parent_contact_id=contact.id, structure_id=sid
+        )
+        .order_by(ParentAccessToken.id.desc())
+        .first()
+    )
+    if last and _as_utc(last.created_at) > utc_now() - timedelta(minutes=15):
+        flash(
+            (
+                "Изчакайте 15 минути между поканите."
+                if bg
+                else "Patientez 15 minutes entre deux invitations."
+            ),
+            "warning",
+        )
+    else:
+        delivered = _queue_invitation(contact)
+        log_security_event(
+            "parent_contact_invited", actor_type="admin", meta={"structure_id": sid}
+        )
+        if delivered:
+            flash(
+                "Имейлът е приет за изпращане." if bg else "E-mail accepté pour envoi.",
+                "success",
+            )
+        else:
+            flash(
+                (
+                    "Изпращането не е потвърдено. Проверете настройките и доставката."
+                    if bg
+                    else "Envoi non confirmé. Vérifiez la configuration et la livraison."
+                ),
+                "warning",
+            )
+    return redirect(url_for("parent_communications.admin_index"), code=303)
+
+
 @parent_admin_bp.post("/contacts/<int:contact_id>/delete")
 @admin_required
 @admin_role_required("admin", "superadmin")
