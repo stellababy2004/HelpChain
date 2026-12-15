@@ -46,6 +46,7 @@ def test_school_home_has_school_navigation(client, session, host):
     assert "Tableau de bord scolaire" in html
     assert "Classes et leçons" in html
     assert "ecole-admin-compact.css" in html
+    assert "hc-ecole-dashboard" in html
     assert 'class="hc-admin-shellbar__logo"' not in html
     assert (
         "Orientations partenaires"

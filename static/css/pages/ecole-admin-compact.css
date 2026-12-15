@@ -103,3 +103,106 @@ body.hc-page-admin .hc-admin-wrap {
     margin-left: auto !important;
   }
 }
+
+/* School dashboard colors must win over the generic admin !important surfaces. */
+body.hc-page-admin .hc-ecole-dashboard {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 8px 12px 24px !important;
+  gap: 12px !important;
+}
+body.hc-page-admin .hc-ecole-dashboard > form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0 0 8px !important;
+}
+body.hc-page-admin .hc-ecole-dashboard > header {
+  background: linear-gradient(110deg, #fff3d4, #e2f5ef) !important;
+  padding: 16px 22px !important;
+  margin: 0 0 12px !important;
+  min-height: 0 !important;
+  border-radius: 18px !important;
+}
+body.hc-page-admin .hc-ecole-dashboard > header p {
+  margin: 4px 0 !important;
+}
+body.hc-page-admin .hc-ecole-dashboard > div {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+  gap: 14px !important;
+}
+body.hc-page-admin .hc-ecole-dashboard .hc-card {
+  background: var(--ecole-card-bg, #e1f1ef) !important;
+  padding: 18px !important;
+  border-radius: 18px !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(2) { --ecole-card-bg: #eee6f8; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(3) { --ecole-card-bg: #fae7ef; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(4) { --ecole-card-bg: #fae7e5; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(5) { --ecole-card-bg: #e5effb; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(6) { --ecole-card-bg: #e2f1e7; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(7) { --ecole-card-bg: #f4ead8; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card:nth-child(8) { --ecole-card-bg: #e1f1ef; }
+body.hc-page-admin .hc-ecole-dashboard .hc-card > span {
+  display: block;
+  font-size: 1.65rem;
+  margin: 0 0 4px !important;
+}
+body.hc-page-admin .hc-ecole-dashboard .hc-card h2 {
+  font-size: 1.05rem !important;
+  margin: 0 !important;
+}
+body.hc-page-admin .hc-ecole-dashboard .hc-card p {
+  margin: 0 0 6px !important;
+  color: #40545a !important;
+}
+body.hc-page-admin .hc-ecole-dashboard .hc-card .btn,
+body.hc-page-admin .hc-ecole-dashboard > form .btn,
+body.hc-page-admin .hc-admin-shellbar .hc-admin-shellbar__account-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px !important;
+  border: 1px solid #9ab8ad !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #24574a !important;
+  padding: 7px 12px !important;
+  font: inherit;
+  font-size: .82rem !important;
+  font-weight: 650 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+body.hc-page-admin .hc-ecole-dashboard .hc-card .btn {
+  margin-top: auto;
+}
+body.hc-page-admin .hc-ecole-dashboard > form .btn[aria-pressed="true"] {
+  background: #24574a !important;
+  color: #fff !important;
+}
+body.hc-page-admin .hc-admin-shellbar .hc-admin-shellbar__account-link:hover,
+body.hc-page-admin .hc-ecole-dashboard .btn:hover {
+  background: #edf6f1 !important;
+  color: #184738 !important;
+}
+body.hc-page-admin .hc-admin-shellbar .hc-admin-shellbar__organization-name {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: pretty;
+}
+body.hc-page-admin .hc-admin-shellbar .hc-admin-shellbar__account {
+  min-width: 0 !important;
+  align-self: center !important;
+  flex-wrap: wrap;
+}
+body.hc-page-admin .hc-admin-shellbar .hc-admin-shellbar__logout-form {
+  margin: 0 !important;
+}
