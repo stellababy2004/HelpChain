@@ -131,11 +131,18 @@ def test_magic_link_expiry_and_replay(client, session):
     expired = ParentAccessToken(parent_contact_id=p1.id, structure_id=one.id, token_hash=hashlib.sha256(raw.encode()).hexdigest(), expires_at=utc_now() - timedelta(seconds=1))
     session.add(expired); session.commit()
     assert client.get(f"/parents/access/{raw}").status_code == 400
+    session.refresh(p1)
+    assert p1.last_login_at is None
     raw2 = "synthetic-token-two"
     token = ParentAccessToken(parent_contact_id=p1.id, structure_id=one.id, token_hash=hashlib.sha256(raw2.encode()).hexdigest(), expires_at=utc_now() + timedelta(hours=1))
     session.add(token); session.commit()
     assert client.get(f"/parents/access/{raw2}").status_code == 303
+    session.refresh(p1)
+    first_login = p1.last_login_at
+    assert first_login is not None
     assert client.get(f"/parents/access/{raw2}").status_code == 400
+    session.refresh(p1)
+    assert p1.last_login_at == first_login
 
 
 @pytest.mark.parametrize("delivered", [True, False])
@@ -234,6 +241,9 @@ def test_parent_access_worker_persists_only_hash_on_accepted_delivery(session, a
     raw = urlparse(captured["context"]["parent_link"]).path.rsplit("/", 1)[-1]
     assert job.status == "done"
     assert token.token_hash == hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    session.refresh(parent)
+    assert parent.last_invitation_sent_at is not None
+    assert parent.last_login_at is None
     assert raw not in job.payload_json
     assert "parent_link" not in job.payload_json
     assert token.expires_at.replace(tzinfo=UTC) > utc_now()
@@ -271,6 +281,8 @@ def test_parent_access_confirmed_failure_invalidates_only_its_token(session, app
     assert job.last_error == "delivery_not_accepted"
     assert token.used_at is not None
     assert other_token.used_at is None
+    session.refresh(parent)
+    assert parent.last_invitation_sent_at is None
 
 
 def test_parent_access_ambiguous_retry_retains_previous_valid_link(session, app, monkeypatch):
@@ -290,10 +302,14 @@ def test_parent_access_ambiguous_retry_retains_previous_valid_link(session, app,
         assert notification_jobs.deliver_notification_job(job) is False
         session.refresh(job)
         assert job.status == "pending"
+        session.refresh(parent)
+        assert parent.last_invitation_sent_at is None
         # Retry must acquire a fresh lease, not merely flip the status.
         assert notification_jobs._claim_notification_job(job) is True
         assert notification_jobs.deliver_notification_job(job) is True
 
+    session.refresh(parent)
+    assert parent.last_invitation_sent_at is not None
     assert ParentAccessToken.query.filter_by(parent_contact_id=parent.id, used_at=None).count() == 2
 
 

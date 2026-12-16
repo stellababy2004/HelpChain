@@ -464,6 +464,24 @@ def deliver_notification_job(job: NotificationJob) -> bool:
                 token_id = None
 
             if outcome == DELIVERY_ACCEPTED:
+                token = ParentAccessToken.query.filter_by(
+                    id=token_id, structure_id=job.structure_id
+                ).first()
+                if token is not None:
+                    now = utc_now()
+                    ParentContact.query.filter_by(
+                        id=token.parent_contact_id,
+                        structure_id=job.structure_id,
+                        is_active=True,
+                        deleted_at=None,
+                    ).filter(
+                        or_(
+                            ParentContact.last_invitation_sent_at.is_(None),
+                            ParentContact.last_invitation_sent_at < now,
+                        )
+                    ).update(
+                        {"last_invitation_sent_at": now}, synchronize_session=False
+                    )
                 _mark_job_done(job)
                 logger.info("[NOTIFY] job=%s parent access accepted", job.id)
                 return True

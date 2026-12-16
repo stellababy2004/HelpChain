@@ -24,6 +24,8 @@ class ParentContact(db.Model):
     is_active = db.Column(
         db.Boolean, nullable=False, default=True, server_default=db.true()
     )
+    last_login_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    last_invitation_sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
     deleted_at = db.Column(db.DateTime(timezone=True), nullable=True, index=True)
     retention_until = db.Column(db.DateTime(timezone=True), nullable=True, index=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now)
