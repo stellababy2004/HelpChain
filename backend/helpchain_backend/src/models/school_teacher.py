@@ -10,6 +10,8 @@ class SchoolTeacher(db.Model):
     email = db.Column(db.String(254), nullable=False)
     display_name = db.Column(db.String(160), nullable=False)
     is_active = db.Column(db.Boolean, nullable=False, default=False)
+    last_login_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    last_invitation_sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
     __table_args__ = (db.UniqueConstraint("structure_id", "email", name="uq_school_teacher_email"),)
 
 

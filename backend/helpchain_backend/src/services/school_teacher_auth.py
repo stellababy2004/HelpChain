@@ -62,5 +62,7 @@ def consume_teacher_token(raw: str) -> SchoolTeacher | None:
     if not claimed:
         db.session.rollback()
         return None
+    # A revoked token also has used_at; only successful consumption counts.
+    teacher.last_login_at = now
     db.session.commit()
     return teacher

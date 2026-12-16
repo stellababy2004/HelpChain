@@ -21,8 +21,14 @@ def test_teacher_tokens_are_one_use_and_inactive_denied(session):
     row = SchoolTeacherAccessToken.query.one()
     assert token != row.token_hash
     assert consume_teacher_token("invalid") is None
+    assert teacher.last_login_at is None
     assert consume_teacher_token(token).id == teacher.id
+    session.refresh(teacher)
+    first_login = teacher.last_login_at
+    assert first_login is not None
     assert consume_teacher_token(token) is None
+    session.refresh(teacher)
+    assert teacher.last_login_at == first_login
     token2 = issue_teacher_token(structure_id=a.id, teacher_id=teacher.id)
     row2 = SchoolTeacherAccessToken.query.filter_by(token_hash=__import__("hashlib").sha256(token2.encode()).hexdigest()).one()
     row2.expires_at = utc_now() - timedelta(seconds=1)
@@ -32,3 +38,6 @@ def test_teacher_tokens_are_one_use_and_inactive_denied(session):
     teacher.is_active = False
     session.commit()
     assert consume_teacher_token(token3) is None
+    session.refresh(teacher)
+    assert teacher.last_login_at == first_login
+    assert teacher.last_invitation_sent_at is None
