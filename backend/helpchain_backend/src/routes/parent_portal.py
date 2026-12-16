@@ -1034,6 +1034,11 @@ def school_lessons_index():
         bg=bg,
         linked_parents=linked_parents,
         teachers=teachers,
+        teacher_activity_utc=lambda value: (
+            _as_utc(value).astimezone(UTC).strftime("%d.%m.%Y %H:%M UTC")
+            if value is not None
+            else None
+        ),
         linked_teachers=linked_teachers,
     )
 
@@ -1168,8 +1173,17 @@ def school_teacher_invite(teacher_id):
         ).update({"used_at": utc_now()}, synchronize_session=False)
         db.session.commit()
         abort(503)
+    if sent == "accepted":
+        teacher.last_invitation_sent_at = utc_now()
+        db.session.commit()
     log_security_event(
-        "school_teacher_invitation_sent", actor_type="admin", meta={"structure_id": sid}
+        (
+            "school_teacher_invitation_sent"
+            if sent == "accepted"
+            else "school_teacher_invitation_ambiguous"
+        ),
+        actor_type="admin",
+        meta={"structure_id": sid},
     )
     return redirect(url_for("parent_communications.school_lessons_index"), code=303)
 
