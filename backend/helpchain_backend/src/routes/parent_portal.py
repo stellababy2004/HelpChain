@@ -383,6 +383,7 @@ def parent_consume(token: str):
     if not contact:
         db.session.rollback()
         abort(403)
+    contact.last_login_at = now
     db.session.commit()
     session.pop("admin_logged_in", None)
     session.pop("volunteer_id", None)
@@ -1000,7 +1001,7 @@ def school_lessons_index():
         .all()
     )
     memberships = SchoolClassParentMembership.query.filter_by(structure_id=sid).all()
-    parent_emails = {p.id: p.email for p in parents}
+    parent_emails = {p.id: p for p in parents}
     class_names = {c.id: c.name for c in classes}
     linked_parents = [
         (m.id, class_names[m.class_id], parent_emails[m.parent_contact_id])
