@@ -21172,3 +21172,32 @@ msgstr "%(count)s invitation préparée, non envoyée"
 
 msgid "%(count)s invitations préparées, non envoyées"
 msgstr "%(count)s invitations préparées, non envoyées"
+
+msgid "Une plateforme. Plusieurs métiers."
+msgstr "Une plateforme. Plusieurs métiers."
+
+msgid ""
+"Un socle de coordination conçu pour évoluer selon les besoins de votre "
+"organisation."
+msgstr ""
+"Un socle de coordination conçu pour évoluer selon les besoins de votre "
+"organisation."
+
+msgid "Coordination sociale et suivi des situations entre structures."
+msgstr "Coordination sociale et suivi des situations entre structures."
+
+msgid ""
+"Communication entre établissements scolaires, enseignants et parents. Module"
+" pilote."
+msgstr ""
+"Communication entre établissements scolaires, enseignants et parents. Module"
+" pilote."
+
+msgid "Autres métiers : adaptations à étudier selon vos besoins."
+msgstr "Autres métiers : adaptations à étudier selon vos besoins."
+
+msgid "HelpChain Social"
+msgstr "HelpChain Social"
+
+msgid "HelpChain École"
+msgstr "HelpChain École"
