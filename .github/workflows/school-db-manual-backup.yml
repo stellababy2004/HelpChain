@@ -2,6 +2,9 @@ name: School DB Manual Backup to S3
 
 on:
   workflow_dispatch:
+  # Stagger the two database dumps to avoid concurrent quota pressure.
+  schedule:
+    - cron: "5 2 * * *"
 
 permissions:
   contents: read

@@ -2,7 +2,9 @@ name: DB Backup to S3 (Neon Postgres)
 
 on:
   workflow_dispatch:
-  # Temporarily disabled during Neon quota recovery; manual runs remain available.
+  # Enable only after Neon quota and S3 retention review; merge is the activation.
+  schedule:
+    - cron: "5 1 * * *"
 
 permissions:
   contents: read
@@ -180,45 +182,6 @@ jobs:
           echo "Uploaded checksum to s3://${S3_BUCKET}/${S3_KEY_SHA256}"
           echo "Uploaded manifest to s3://${S3_BUCKET}/${S3_KEY_MANIFEST}"
 
-      - name: Retention fallback (keep last 30 daily backups)
-        shell: bash
-        env:
-          S3_BUCKET: ${{ secrets.S3_BUCKET }}
-        run: |
-          set -euo pipefail
-
-          # Keep newest 30 *.sql.gz objects under postgres/ as a fallback.
-          # Primary policy should be an S3 lifecycle rule with 30-day expiry.
-          mapfile -t all_keys < <(aws s3api list-objects-v2 \
-            --bucket "${S3_BUCKET}" \
-            --prefix "postgres/helpchain_prod_" \
-            --query 'reverse(sort_by(Contents,&LastModified))[*].Key' \
-            --output text)
-
-          keys=()
-          for k in "${all_keys[@]}"; do
-            if [[ "${k}" == *.sql.gz ]]; then
-              keys+=("${k}")
-            fi
-          done
-
-          keep=30
-          count=${#keys[@]}
-          echo "Found ${count} backups"
-
-          if (( count <= keep )); then
-            echo "Nothing to delete (<= ${keep})"
-            exit 0
-          fi
-
-          echo "Deleting old backups (keeping newest ${keep})..."
-          for (( i=keep; i<count; i++ )); do
-            k="${keys[$i]}"
-            echo "Deleting: ${k}"
-            aws s3api delete-object --bucket "${S3_BUCKET}" --key "${k}" >/dev/null
-            aws s3api delete-object --bucket "${S3_BUCKET}" --key "${k}.sha256" >/dev/null || true
-            aws s3api delete-object --bucket "${S3_BUCKET}" --key "${k}.manifest.json" >/dev/null || true
-          done
-
+      # Retention is intentionally separate; this workflow never deletes backups.
       - name: Done
         run: echo "Backup completed successfully."

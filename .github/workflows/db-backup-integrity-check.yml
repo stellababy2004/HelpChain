@@ -41,7 +41,7 @@ jobs:
             --prefix "postgres/helpchain_prod_" \
             --query 'reverse(sort_by(Contents,&LastModified))[*].Key' \
             --output text); do
-            if [[ "${key}" == *.sql.gz ]]; then
+            if [[ "${key}" =~ ^postgres/helpchain_prod_[0-9]{8}T[0-9]{6}Z\.sql\.gz$ ]]; then
               latest_key="${key}"
               break
             fi
@@ -85,8 +85,54 @@ jobs:
             --manifest "${manifest_file}" \
             --expected-repository "${GITHUB_REPOSITORY}"
 
+          python scripts/validate_backup_freshness.py --profile main \
+            --backup "${backup_file}" --checksum "${checksum_file}" \
+            --manifest "${manifest_file}"
+
       - name: Final status
         shell: bash
         run: |
           echo "backup integrity status: OK"
 
+  school-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Verify latest school backup set
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${S3_BUCKET:-}"
+          latest_key=""
+          for key in $(aws s3api list-objects-v2 \
+            --bucket "${S3_BUCKET}" --prefix "school/postgres/helpchain_school_" \
+            --query 'reverse(sort_by(Contents,&LastModified))[*].Key' --output text); do
+            if [[ "${key}" =~ ^school/postgres/helpchain_school_[0-9]{8}T[0-9]{6}Z_[0-9]+\.dump$ ]]; then
+              latest_key="${key}"
+              break
+            fi
+          done
+          if [[ -z "${latest_key}" ]]; then
+            echo "::error::Missing school backup"
+            exit 1
+          fi
+          mkdir -p school_backup_set
+          backup_file="school_backup_set/$(basename "${latest_key}")"
+          for suffix in "" ".sha256" ".manifest.json"; do
+            aws s3 cp "s3://${S3_BUCKET}/${latest_key}${suffix}" "${backup_file}${suffix}" --only-show-errors
+          done
+          python scripts/validate_backup_freshness.py --profile school \
+            --backup "${backup_file}" --checksum "${backup_file}.sha256" \
+            --manifest "${backup_file}.manifest.json"
