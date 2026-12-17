@@ -6,7 +6,7 @@ import argparse
 import hashlib
 import json
 import re
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 MAX_AGE = timedelta(hours=36)
