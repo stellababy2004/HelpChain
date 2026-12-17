@@ -463,3 +463,82 @@ def test_onboarding_prepares_role_scoped_invitations_without_sending_email(clien
         ("readonly-member@test.local", "readonly"),
     ]
     assert sent == []
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_prepared_invitation_summary_reports_actual_count(client, session, partial):
+    from backend.models import AdminUserInvitation
+
+    structure = _make_structure(session, slug="prepared-summary")
+    admin = _make_admin(
+        session,
+        username="prepared_summary",
+        email="prepared-summary@test.local",
+        structure_id=structure.id,
+        onboarding_step="invite_team",
+    )
+    _login_admin(client, admin)
+    response = client.post(
+        "/admin/onboarding/step",
+        data={
+            "step": "invite_team",
+            "invite_action": "send",
+            "invite_email_1": "first-member@test.local",
+            "invite_role_1": "ops",
+            "invite_email_2": "first-member@test.local" if partial else "second-member@test.local",
+            "invite_role_2": "readonly",
+        },
+    )
+    assert response.status_code == 303
+    session.refresh(admin)
+    assert admin.onboarding_step == "first_win"
+    count = 1 if partial else 2
+    assert AdminUserInvitation.query.filter_by(structure_id=structure.id).count() == count
+    invite_data = json.loads(admin.onboarding_data_json)["team_invites"]
+    assert invite_data["prepared_count"] == count
+    assert invite_data["sent"] is False
+    admin.onboarding_step = "complete"
+    session.commit()
+    html = client.get("/admin/onboarding").get_data(as_text=True)
+    expected = "1 invitation préparée, non envoyée" if partial else "2 invitations préparées, non envoyées"
+    assert expected in html
+    assert ("Certaines invitations n'ont pas pu être préparées." in html) == partial
+
+
+@pytest.mark.parametrize("destination,expected_path", [
+    ("requests", "/admin/requests"),
+    ("https://example.invalid/", "/ops/workspace"),
+    ("", "/ops/workspace"),
+])
+def test_onboarding_completion_uses_authorized_fixed_destinations(
+    client, session, destination, expected_path
+):
+    structure = _make_structure(session, slug="authorized-completion")
+    admin = _make_admin(
+        session,
+        username="authorized_completion",
+        email="authorized-completion@test.local",
+        structure_id=structure.id,
+        onboarding_step="complete",
+    )
+    admin.onboarding_data_json = json.dumps({
+        "team_invites": {"prepared": True, "emails": ["legacy@test.local"], "sent": False},
+        "first_request": {"created": False, "action": "create", "fallback_url": "/admin/requests/new"},
+    })
+    session.commit()
+    _login_admin(client, admin)
+    html = client.get("/admin/onboarding").get_data(as_text=True)
+    assert "1 invitation préparée, non envoyée" in html
+    assert "Aucune demande n'a été créée." in html
+    assert 'href="/admin/requests/new"' not in html
+    response = client.post(
+        "/admin/onboarding/complete",
+        data={"destination": destination},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["Location"] == expected_path
+    assert client.get(expected_path).status_code == 200
+    assert client.get("/admin/requests/new").status_code == 403
+    session.refresh(admin)
+    assert admin.onboarding_completed_at is not None

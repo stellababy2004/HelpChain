@@ -2726,7 +2726,7 @@ def _default_admin_workspace_url(user: AdminUser | None = None) -> str:
     if role == "superadmin":
         return url_for("admin.admin_home")
     if structure_id is not None and role == "admin":
-        return url_for("admin.admin_ops")
+        return url_for("ops.ops_workspace")
     if role == "admin":
         return url_for("admin.admin_home")
     if role == "ops":
@@ -7024,7 +7024,6 @@ def admin_onboarding():
         onboarding_team_sizes=ONBOARDING_TEAM_SIZE_OPTIONS,
         onboarding_main_needs=ONBOARDING_MAIN_NEED_OPTIONS,
         onboarding_plan_url=_admin_onboarding_plan_url(),
-        onboarding_request_new_url=url_for("admin.admin_request_new"),
         onboarding_password_done=not bool(
             getattr(current_user, "must_change_password", False)
         ),
@@ -7126,6 +7125,7 @@ def admin_onboarding_step():
             invitations.append({"email": raw_email, "role": role})
 
         invitation_errors: list[str] = []
+        prepared_count = 0
         if invite_action == "send" and invitations and structure is not None:
             for item in invitations[:3]:
                 try:
@@ -7135,6 +7135,7 @@ def admin_onboarding_step():
                         email=item["email"],
                         role=item["role"],
                     )
+                    prepared_count += 1
                 except (
                     InvitationEmailAlreadyUsed,
                     InvitationAlreadyPending,
@@ -7152,6 +7153,7 @@ def admin_onboarding_step():
             "emails": emails[:3],
             "roles": {item["email"]: item["role"] for item in invitations[:3]},
             "sent": False,
+            "prepared_count": prepared_count,
             "prepared": invite_action == "send"
             and bool(emails)
             and not invitation_errors,
@@ -7193,7 +7195,7 @@ def admin_onboarding_step():
             "title": request_title,
             "city": request_city,
             "priority": request_priority,
-            "fallback_url": url_for("admin.admin_request_new"),
+            "fallback_url": url_for("admin.admin_requests"),
             "action": first_win_action,
         }
         _admin_onboarding_save_data(current_user, payload)
@@ -7215,6 +7217,8 @@ def admin_onboarding_complete():
     _admin_onboarding_set_step(current_user, "complete")
     current_user.onboarding_completed_at = utc_now()
     db.session.commit()
+    if request.form.get("destination") == "requests":
+        return redirect(url_for("admin.admin_requests"), code=303)
     return redirect(_default_admin_workspace_url(), code=303)
 
 
