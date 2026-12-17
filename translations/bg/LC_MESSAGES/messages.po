@@ -20665,6 +20665,64 @@ msgstr "Препоръчани действия"
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Проследявайте пътя от прегледите до изпратените формуляри."
 
+msgid ""
+"Préparez jusqu'à 3 invitations pour votre équipe. Aucun e-mail ne sera "
+"envoyé automatiquement."
+msgstr ""
+"Подгответе до 3 покани за екипа си. Няма да се изпращат автоматично имейли."
+
+msgid "Préparer les invitations"
+msgstr "Подгответе поканите"
+
+msgid "Préparer une première situation"
+msgstr "Подгответе първи случай"
+
+msgid ""
+"Enregistrez les informations d'une première situation test. Aucune demande "
+"ne sera créée automatiquement."
+msgstr ""
+"Запазете информацията за първи тестов случай. Няма да се създава автоматично"
+" заявка."
+
+msgid "Préparer la première situation"
+msgstr "Подгответе първия случай"
+
+msgid "Première situation"
+msgstr "Първи случай"
+
+msgid "Informations préparées. Aucune demande n'a été créée."
+msgstr "Информацията е подготвена. Не е създадена заявка."
+
+msgid "Aucune situation test créée."
+msgstr "Няма създаден тестов случай."
+
+msgid "Invitations :"
+msgstr "Покани:"
+
+msgid "envoyees"
+msgstr "изпратени"
+
+msgid "ignorees"
+msgstr "пропуснати"
+
+msgid "préparation incomplète, aucune confirmation d'envoi"
+msgstr "непълна подготовка, няма потвърждение за изпращане"
+
+msgid "aucune invitation"
+msgstr "няма покани"
+
+msgid "Certaines invitations n'ont pas pu être préparées."
+msgstr "Някои покани не можаха да бъдат подготвени."
+
+msgid "Terminer et consulter les demandes"
+msgstr "Завършване и преглед на заявките"
+
+msgid "%(count)s invitation préparée, non envoyée"
+msgstr "%(count)s подготвена покана, неизпратена"
+
+msgid "%(count)s invitations préparées, non envoyées"
+msgstr "%(count)s подготвени покани, неизпратени"
+
 msgid "Une plateforme. Plusieurs métiers."
 msgstr "Една платформа. Различни професии."
 

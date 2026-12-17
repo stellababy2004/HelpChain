@@ -20444,6 +20444,65 @@ msgstr "Recommended actions"
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Track journeys from page views to submitted forms to identify friction points."
 
+msgid ""
+"Préparez jusqu'à 3 invitations pour votre équipe. Aucun e-mail ne sera "
+"envoyé automatiquement."
+msgstr ""
+"Prepare up to 3 invitations for your team. No email will be sent "
+"automatically."
+
+msgid "Préparer les invitations"
+msgstr "Prepare invitations"
+
+msgid "Préparer une première situation"
+msgstr "Prepare a first case"
+
+msgid ""
+"Enregistrez les informations d'une première situation test. Aucune demande "
+"ne sera créée automatiquement."
+msgstr ""
+"Save the details of a first test case. No request will be created "
+"automatically."
+
+msgid "Préparer la première situation"
+msgstr "Prepare the first case"
+
+msgid "Première situation"
+msgstr "First case"
+
+msgid "Informations préparées. Aucune demande n'a été créée."
+msgstr "Information prepared. No request was created."
+
+msgid "Aucune situation test créée."
+msgstr "No test case created."
+
+msgid "Invitations :"
+msgstr "Invitations:"
+
+msgid "envoyees"
+msgstr "sent"
+
+msgid "ignorees"
+msgstr "skipped"
+
+msgid "préparation incomplète, aucune confirmation d'envoi"
+msgstr "preparation incomplete, no sending confirmation"
+
+msgid "aucune invitation"
+msgstr "no invitations"
+
+msgid "Certaines invitations n'ont pas pu être préparées."
+msgstr "Some invitations could not be prepared."
+
+msgid "Terminer et consulter les demandes"
+msgstr "Finish and view requests"
+
+msgid "%(count)s invitation préparée, non envoyée"
+msgstr "%(count)s invitation prepared, not sent"
+
+msgid "%(count)s invitations préparées, non envoyées"
+msgstr "%(count)s invitations prepared, not sent"
+
 msgid "Une plateforme. Plusieurs métiers."
 msgstr "One platform. Multiple professions."
 
