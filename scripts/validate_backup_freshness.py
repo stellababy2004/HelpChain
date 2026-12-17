@@ -6,7 +6,7 @@ import argparse
 import hashlib
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 MAX_AGE = timedelta(hours=36)
@@ -33,7 +33,7 @@ def verify(
     match = re.fullmatch(PATTERNS[profile], backup.name)
     if not match:
         raise ValueError("incorrect backup filename for profile")
-    started = datetime.strptime(match[1], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+    started = datetime.strptime(match[1], "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     if started > now + CLOCK_SKEW or now - started > MAX_AGE:
         raise ValueError("backup timestamp is stale or in the future")
 
@@ -91,7 +91,7 @@ def main() -> int:
             args.backup,
             args.checksum,
             args.manifest,
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
         )
     except (OSError, ValueError, KeyError, TypeError):
         print(f"::error::{args.profile} backup freshness/integrity FAILED")
