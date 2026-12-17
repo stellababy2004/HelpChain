@@ -20664,3 +20664,30 @@ msgstr "Препоръчани действия"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Проследявайте пътя от прегледите до изпратените формуляри."
+
+msgid "Une plateforme. Plusieurs métiers."
+msgstr "Една платформа. Различни професии."
+
+msgid ""
+"Un socle de coordination conçu pour évoluer selon les besoins de votre "
+"organisation."
+msgstr ""
+"Платформа за координация, създадена да се развива според нуждите на вашата "
+"организация."
+
+msgid "Coordination sociale et suivi des situations entre structures."
+msgstr "Социална координация и проследяване на случаи между организации."
+
+msgid ""
+"Communication entre établissements scolaires, enseignants et parents. Module"
+" pilote."
+msgstr "Комуникация между училища, учители и родители. Пилотен модул."
+
+msgid "Autres métiers : adaptations à étudier selon vos besoins."
+msgstr "Други професии: възможности за адаптация според вашите нужди."
+
+msgid "HelpChain Social"
+msgstr "HelpChain Social module"
+
+msgid "HelpChain École"
+msgstr "HelpChain Училище"

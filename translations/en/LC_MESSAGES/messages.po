@@ -20443,3 +20443,30 @@ msgstr "Recommended actions"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Track journeys from page views to submitted forms to identify friction points."
+
+msgid "Une plateforme. Plusieurs métiers."
+msgstr "One platform. Multiple professions."
+
+msgid ""
+"Un socle de coordination conçu pour évoluer selon les besoins de votre "
+"organisation."
+msgstr ""
+"A coordination platform designed to evolve with your organisation’s needs."
+
+msgid "Coordination sociale et suivi des situations entre structures."
+msgstr "Social coordination and case tracking across organisations."
+
+msgid ""
+"Communication entre établissements scolaires, enseignants et parents. Module"
+" pilote."
+msgstr "Communication between schools, teachers and parents. Pilot module."
+
+msgid "Autres métiers : adaptations à étudier selon vos besoins."
+msgstr ""
+"Other professions: adaptations to be assessed according to your needs."
+
+msgid "HelpChain Social"
+msgstr "HelpChain Social module"
+
+msgid "HelpChain École"
+msgstr "HelpChain School"
