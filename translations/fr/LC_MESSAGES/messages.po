@@ -21113,3 +21113,62 @@ msgstr "Actions recommandées"
 
 msgid "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
 msgstr "Suivez les parcours mesurés, des pages vues aux formulaires envoyés, pour identifier les points de friction."
+
+msgid ""
+"Préparez jusqu'à 3 invitations pour votre équipe. Aucun e-mail ne sera "
+"envoyé automatiquement."
+msgstr ""
+"Préparez jusqu'à 3 invitations pour votre équipe. Aucun e-mail ne sera "
+"envoyé automatiquement."
+
+msgid "Préparer les invitations"
+msgstr "Préparer les invitations"
+
+msgid "Préparer une première situation"
+msgstr "Préparer une première situation"
+
+msgid ""
+"Enregistrez les informations d'une première situation test. Aucune demande "
+"ne sera créée automatiquement."
+msgstr ""
+"Enregistrez les informations d'une première situation test. Aucune demande "
+"ne sera créée automatiquement."
+
+msgid "Préparer la première situation"
+msgstr "Préparer la première situation"
+
+msgid "Première situation"
+msgstr "Première situation"
+
+msgid "Informations préparées. Aucune demande n'a été créée."
+msgstr "Informations préparées. Aucune demande n'a été créée."
+
+msgid "Aucune situation test créée."
+msgstr "Aucune situation test créée."
+
+msgid "Invitations :"
+msgstr "Invitations :"
+
+msgid "envoyees"
+msgstr "envoyees"
+
+msgid "ignorees"
+msgstr "ignorees"
+
+msgid "préparation incomplète, aucune confirmation d'envoi"
+msgstr "préparation incomplète, aucune confirmation d'envoi"
+
+msgid "aucune invitation"
+msgstr "aucune invitation"
+
+msgid "Certaines invitations n'ont pas pu être préparées."
+msgstr "Certaines invitations n'ont pas pu être préparées."
+
+msgid "Terminer et consulter les demandes"
+msgstr "Terminer et consulter les demandes"
+
+msgid "%(count)s invitation préparée, non envoyée"
+msgstr "%(count)s invitation préparée, non envoyée"
+
+msgid "%(count)s invitations préparées, non envoyées"
+msgstr "%(count)s invitations préparées, non envoyées"

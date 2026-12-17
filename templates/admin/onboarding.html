@@ -146,7 +146,7 @@
           <div class="hc-onboarding-panel">
             <p class="hc-onboarding-stepLabel">Étape 4 sur 5</p>
             <h2 class="hc-onboarding-panelTitle">Inviter votre équipe</h2>
-            <p class="hc-onboarding-panelText">Préparez jusqu'à 3 invitations pour votre équipe. Aucun e-mail ne sera envoyé automatiquement.</p>
+            <p class="hc-onboarding-panelText">{{ _("Préparez jusqu'à 3 invitations pour votre équipe. Aucun e-mail ne sera envoyé automatiquement.") }}</p>
             <div class="row g-3">
               {% for idx in range(1, 4) %}
                 <div class="col-12">
@@ -164,7 +164,7 @@
             </div>
           </div>
           <div class="hc-onboarding-actions">
-            <button type="submit" class="btn btn-primary hc-onboarding-primary" name="invite_action" value="send">Préparer les invitations</button>
+            <button type="submit" class="btn btn-primary hc-onboarding-primary" name="invite_action" value="send">{{ _("Préparer les invitations") }}</button>
             <button type="submit" class="btn btn-outline-secondary" name="invite_action" value="skip">Passer cette étape</button>
           </div>
         </form>
@@ -174,8 +174,8 @@
           <input type="hidden" name="step" value="first_win">
           <div class="hc-onboarding-panel">
             <p class="hc-onboarding-stepLabel">Étape 5 sur 5</p>
-            <h2 class="hc-onboarding-panelTitle">Préparer une première situation</h2>
-            <p class="hc-onboarding-panelText">Enregistrez les informations d'une première situation test. Aucune demande ne sera créée automatiquement.</p>
+            <h2 class="hc-onboarding-panelTitle">{{ _("Préparer une première situation") }}</h2>
+            <p class="hc-onboarding-panelText">{{ _("Enregistrez les informations d'une première situation test. Aucune demande ne sera créée automatiquement.") }}</p>
             <div class="row g-3">
               <div class="col-12">
                 <label class="form-label" for="request_title">Titre</label>
@@ -197,7 +197,7 @@
             </div>
           </div>
           <div class="hc-onboarding-actions">
-            <button type="submit" class="btn btn-primary hc-onboarding-primary" name="first_win_action" value="create">Préparer la première situation</button>
+            <button type="submit" class="btn btn-primary hc-onboarding-primary" name="first_win_action" value="create">{{ _("Préparer la première situation") }}</button>
             <button type="submit" class="btn btn-outline-secondary" name="first_win_action" value="skip">Passer cette étape</button>
           </div>
         </form>
@@ -221,33 +221,33 @@
               <p>{{ structure_data.get('name') or onboarding_structure.name if onboarding_structure else 'Structure active' }}{% if structure_data.get('city') %} · {{ structure_data.get('city') }}{% endif %}</p>
             </article>
             <article class="hc-onboarding-summaryCard">
-              <h2>Première situation</h2>
+              <h2>{{ _("Première situation") }}</h2>
               <p>
                 {% if first_request.get('created') and first_request.get('id') %}
                   Situation test créée et prête à être traitée.
                 {% elif first_request.get('action') == 'create' %}
-                  Informations préparées. Aucune demande n'a été créée.
+                  {{ _("Informations préparées. Aucune demande n'a été créée.") }}
                 {% else %}
-                  Aucune situation test créée.
+                  {{ _("Aucune situation test créée.") }}
                 {% endif %}
               </p>
             </article>
           </div>
           {% set prepared_count = invite_data.get('prepared_count', (invite_data.get('emails') or [])|length if invite_data.get('prepared') else 0) %}
-          <p class="small text-muted">Invitations :
-            {% if invite_data.get('sent') %}envoyees
-            {% elif invite_data.get('skipped') %}ignorees
-            {% elif prepared_count > 0 %}{{ prepared_count }} invitation{% if prepared_count > 1 %}s{% endif %} préparée{% if prepared_count > 1 %}s{% endif %}, non envoyée{% if prepared_count > 1 %}s{% endif %}
-            {% elif invite_data.get('errors') %}préparation incomplète, aucune confirmation d'envoi
-            {% else %}aucune invitation
-            {% endif %}.{% if invite_data.get('errors') %} Certaines invitations n'ont pas pu être préparées.{% endif %}</p>
+          <p class="small text-muted">{{ _("Invitations :") }}
+            {% if invite_data.get('sent') %}{{ _("envoyees") }}
+            {% elif invite_data.get('skipped') %}{{ _("ignorees") }}
+            {% elif prepared_count > 0 %}{% if prepared_count == 1 %}{{ _("%(count)s invitation préparée, non envoyée", count=prepared_count) }}{% else %}{{ _("%(count)s invitations préparées, non envoyées", count=prepared_count) }}{% endif %}
+            {% elif invite_data.get('errors') %}{{ _("préparation incomplète, aucune confirmation d'envoi") }}
+            {% else %}{{ _("aucune invitation") }}
+            {% endif %}.{% if invite_data.get('errors') %} {{ _("Certaines invitations n'ont pas pu être préparées.") }}{% endif %}</p>
           <a class="btn btn-outline-secondary hc-onboarding-ghostLink" href="{{ url_for('admin.admin_onboarding', edit='structure_setup') }}">Modifier la structure</a>
         </div>
         <div class="hc-onboarding-actions">
           <form method="post" action="{{ url_for('admin.admin_onboarding_complete') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-primary hc-onboarding-primary">Accéder au tableau de bord</button>
-            <button type="submit" class="btn btn-outline-secondary" name="destination" value="requests">Terminer et consulter les demandes</button>
+            <button type="submit" class="btn btn-outline-secondary" name="destination" value="requests">{{ _("Terminer et consulter les demandes") }}</button>
           </form>
           <a class="btn btn-outline-secondary" href="{{ onboarding_plan_url }}">Planifier un accompagnement</a>
         </div>
