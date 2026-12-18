@@ -10,7 +10,6 @@ from .extensions import db
 from .jwt_utils import decode_token
 from .models import AdminUser, canonical_role
 
-
 ADMIN_ACTOR_ROLES = {"ops", "admin", "superadmin"}
 
 
@@ -79,11 +78,44 @@ def _normalize_int(raw_value: object) -> int | None:
         return None
 
 
-def _load_admin_user(admin_id: object) -> AdminUser | None:
+def load_admin_user(admin_id: object) -> AdminUser | None:
     normalized_id = _normalize_int(admin_id)
     if normalized_id is None:
         return None
     return db.session.get(AdminUser, normalized_id)
+
+
+def admin_organization_is_suspended(admin_user: AdminUser | None) -> bool:
+    if admin_user is None or admin_user.structure_id is None:
+        return False
+    structure = admin_user.structure
+    return structure is not None and structure.status == "suspended"
+
+
+def _session_admin_user() -> AdminUser | None:
+    admin_user = load_admin_user(
+        session.get("admin_user_id")
+        or session.get("admin_id")
+        or session.get("user_id")
+    )
+    if admin_user is None and isinstance(current_user, AdminUser):
+        return current_user
+    return admin_user
+
+
+def admin_session_organization_is_suspended() -> bool:
+    # Flask-Login is also used during interactive MFA, before admin_logged_in.
+    if isinstance(current_user, AdminUser) and admin_organization_is_suspended(
+        current_user
+    ):
+        return True
+    if session.get("admin_logged_in"):
+        return admin_organization_is_suspended(_session_admin_user())
+    if session.get("pending_email_2fa"):
+        return admin_organization_is_suspended(
+            load_admin_user(session.get("pending_admin_user_id"))
+        )
+    return False
 
 
 def _build_actor(admin_user: AdminUser | None, *, auth_source: str) -> AdminActor:
@@ -122,16 +154,12 @@ def resolve_session_admin_actor() -> AdminActor:
         g._session_admin_actor = actor
         return actor
 
-    admin_user = _load_admin_user(
-        session.get("admin_user_id")
-        or session.get("admin_id")
-        or session.get("user_id")
-        or getattr(current_user, "id", None)
+    admin_user = _session_admin_user()
+    actor = (
+        _anonymous_actor("session")
+        if admin_organization_is_suspended(admin_user)
+        else _build_actor(admin_user, auth_source="session")
     )
-    if admin_user is None and isinstance(current_user, AdminUser):
-        admin_user = current_user
-
-    actor = _build_actor(admin_user, auth_source="session")
     g._session_admin_actor = actor
     return actor
 
@@ -161,7 +189,10 @@ def resolve_bearer_admin_actor() -> AdminActor:
         g.api_claims = claims
 
     g.api_user_id = claims.get("sub")
-    actor = _build_actor(_load_admin_user(claims.get("sub")), auth_source="bearer")
+    admin_user = load_admin_user(claims.get("sub"))
+    if admin_organization_is_suspended(admin_user):
+        raise BearerActorResolutionError("Invalid token", 401)
+    actor = _build_actor(admin_user, auth_source="bearer")
     if actor.is_authenticated and _bearer_actor_requires_mfa(actor):
         raise BearerActorResolutionError("MFA required", 401)
     g._bearer_admin_actor = actor
@@ -186,6 +217,10 @@ def resolve_current_admin_actor() -> AdminActor:
 
     auth = ""
     auth = request.headers.get("Authorization", "")
-    actor = resolve_bearer_admin_actor() if auth.startswith("Bearer ") else resolve_session_admin_actor()
+    actor = (
+        resolve_bearer_admin_actor()
+        if auth.startswith("Bearer ")
+        else resolve_session_admin_actor()
+    )
     g._current_admin_actor = actor
     return actor

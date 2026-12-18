@@ -2640,3 +2640,45 @@ def test_ops_readonly_cannot_access_structure_routes(client, session, role):
     _login_admin(client, admin)
     resp = client.get("/admin/structures", follow_redirects=False)
     assert resp.status_code == 403
+
+def test_workspace_roundtrip_preserves_configured_keys(client, session):
+    import json
+    from html import unescape
+
+    st = _make_structure(session, name="Roundtrip", slug="workspace-roundtrip")
+    values = {
+        "capabilities": ["social_support", "case_coordination"],
+        "languages": ["fr", "bg"],
+        "priority_domains": ["housing"],
+        "accepted_case_types": ["family_support"],
+        "required_documents": ["ID"],
+        "supported_populations": ["families"],
+    }
+    for key, value in values.items():
+        setattr(st, key + "_json", json.dumps(value))
+    session.commit()
+    admin = _make_admin(
+        session,
+        username="roundtrip_admin",
+        email="roundtrip@test.local",
+        role="superadmin",
+    )
+    _login_admin(client, admin)
+    response = client.get(f"/admin/structures/{st.id}")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    data = {"status": "active", "organization_type": "ccas"}
+    for key, value in values.items():
+        match = re.search(
+            r'<textarea[^>]*name="' + key + r'"[^>]*>(.*?)</textarea>', body, re.S
+        )
+        assert match is not None, key
+        data[key] = unescape(match.group(1))
+        assert data[key].splitlines() == value
+    assert (
+        client.post(f"/admin/structures/{st.id}/workspace", data=data).status_code
+        == 303
+    )
+    session.refresh(st)
+    for key, value in values.items():
+        assert json.loads(getattr(st, key + "_json")) == value

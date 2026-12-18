@@ -21201,3 +21201,18 @@ msgstr "HelpChain Social"
 
 msgid "HelpChain École"
 msgstr "HelpChain École"
+
+msgid "Langues"
+msgstr "Langues"
+
+msgid "Domaines prioritaires"
+msgstr "Domaines prioritaires"
+
+msgid "Types de dossiers acceptés"
+msgstr "Types de dossiers acceptés"
+
+msgid "Documents requis"
+msgstr "Documents requis"
+
+msgid "Publics accompagnés"
+msgstr "Publics accompagnés"
