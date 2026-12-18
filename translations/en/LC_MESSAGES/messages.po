@@ -11917,7 +11917,7 @@ msgstr "Denied"
 
 #: volunteer_dashboard.html:359
 msgid "Nouvelle demande"
-msgstr ""
+msgstr "New request"
 
 #: volunteer_dashboard.html:370
 msgid "Affectée à vous. Prochaine étape : ouvrir les détails."
@@ -20544,3 +20544,10 @@ msgstr "Required documents"
 
 msgid "Publics accompagnés"
 msgstr "Supported populations"
+
+msgid "+ Nouvelle demande"
+msgstr "+ New request"
+
+
+msgid "Enregistrer une nouvelle demande"
+msgstr "Register a new request"
