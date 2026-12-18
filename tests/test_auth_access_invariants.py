@@ -6,9 +6,11 @@ from uuid import uuid4
 import pyotp
 import pytest
 
-from backend.helpchain_backend.src.admin_actor import AdminActor, resolve_session_admin_actor
+from backend.helpchain_backend.src.admin_actor import (
+    AdminActor,
+    resolve_session_admin_actor,
+)
 from backend.models import AdminUser, Request, Structure, User, utc_now
-
 
 TEST_ADMIN_PASSWORD = "TestPassword1"
 
@@ -216,7 +218,9 @@ def test_admin_login_with_mfa_enabled_continues_through_verify_flow(client, sess
         follow_redirects=False,
     )
     assert verify_response.status_code in (302, 303)
-    assert "/admin/mfa/verify" not in (verify_response.headers.get("Location", "") or "")
+    assert "/admin/mfa/verify" not in (
+        verify_response.headers.get("Location", "") or ""
+    )
 
 
 def test_structure_level_admin_is_scoped_in_admin_requests(client, session):
@@ -346,7 +350,7 @@ def test_ops_actor_resolves_as_scoped_non_global_session_actor(app, session):
 
 
 def test_session_actor_distinguishes_platform_global_and_structure_attached_superadmin(
-    session
+    session,
 ):
     structure = _make_structure(
         session,
@@ -382,3 +386,54 @@ def test_session_actor_distinguishes_platform_global_and_structure_attached_supe
     assert global_actor.structure_id is None
     assert global_actor.is_platform_global is True
     assert global_actor.tenant_scope_id is None
+
+
+def test_suspended_organization_revokes_admin_session_and_login(client, session):
+    structure = _make_structure(
+        session, structure_id=98761, name="Suspension Test", slug="suspension-test"
+    )
+    structure.status = "active"
+    admin = _make_admin(
+        session,
+        username="suspension_test_admin",
+        email="suspension_test@test.local",
+        role="admin",
+        structure_id=structure.id,
+    )
+    _set_mfa_ready_session(client, session, admin)
+    structure.status = "suspended"
+    session.commit()
+    response = client.get("/admin/roles", follow_redirects=False)
+    assert response.status_code in (302, 303)
+    assert "/admin/login" in response.headers.get("Location", "")
+    with client.session_transaction() as state:
+        assert not state.get("admin_logged_in")
+    _post_admin_login(client, username=admin.username)
+    with client.session_transaction() as state:
+        assert not state.get("admin_logged_in")
+        assert not state.get("pending_admin_user_id")
+
+
+def test_suspended_organization_rejects_bearer_actor(client, session):
+    from flask import g
+    from backend.helpchain_backend.src.admin_actor import (
+        BearerActorResolutionError,
+        resolve_bearer_admin_actor,
+    )
+
+    structure = _make_structure(
+        session, structure_id=98762, name="Bearer Test", slug="bearer-suspension-test"
+    )
+    admin = _make_admin(
+        session,
+        username="bearer_suspension",
+        email="bearer_suspension@test.local",
+        role="ops",
+        structure_id=structure.id,
+    )
+    structure.status = "suspended"
+    session.commit()
+    with client.application.test_request_context():
+        g.api_claims = {"sub": str(admin.id)}
+        with pytest.raises(BearerActorResolutionError):
+            resolve_bearer_admin_actor()

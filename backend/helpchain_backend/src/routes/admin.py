@@ -55,7 +55,11 @@ from backend.audit import log_activity
 from backend.extensions import db, limiter, mail
 from backend.system_sanity import run_system_checks
 
-from ..admin_actor import resolve_current_admin_actor
+from ..admin_actor import (
+    admin_organization_is_suspended,
+    admin_session_organization_is_suspended,
+    resolve_current_admin_actor,
+)
 from ..admin_policies import can_access_professional_leads, can_view_global_analytics
 from ..config import Config
 from ..models import (
@@ -2704,7 +2708,12 @@ def _find_admin_user(login_identifier: str) -> AdminUser | None:
 
 
 def _verify_admin_password(user: AdminUser | None, password: str) -> bool:
-    if not user or not user.is_active or not getattr(user, "password_hash", None):
+    if (
+        not user
+        or not user.is_active
+        or admin_organization_is_suspended(user)
+        or not getattr(user, "password_hash", None)
+    ):
         return False
     try:
         return bool(user.check_password(password))
@@ -3919,6 +3928,11 @@ def require_admin_session():
     - No public access to admin pages (redirect to login).
     - "Admin" navbar link is also keyed off the same session flag.
     """
+    if admin_session_organization_is_suspended():
+        logout_user()
+        session.clear()
+        return redirect(url_for("admin.admin_login_legacy"), code=303)
+
     allowed = {
         "admin.admin_login",
         "admin.ops_login",
