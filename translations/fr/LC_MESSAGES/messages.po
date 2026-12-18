@@ -11153,7 +11153,7 @@ msgstr "Refusé(e)"
 
 #: volunteer_dashboard.html:359
 msgid "Nouvelle demande"
-msgstr ""
+msgstr "Nouvelle demande"
 
 #: volunteer_dashboard.html:370
 msgid "Affectée à vous. Prochaine étape : ouvrir les détails."
@@ -21216,3 +21216,10 @@ msgstr "Documents requis"
 
 msgid "Publics accompagnés"
 msgstr "Publics accompagnés"
+
+msgid "+ Nouvelle demande"
+msgstr "+ Nouvelle demande"
+
+
+msgid "Enregistrer une nouvelle demande"
+msgstr "Enregistrer une nouvelle demande"

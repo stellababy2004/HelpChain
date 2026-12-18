@@ -117,7 +117,9 @@ def test_superadmin_not_trapped_in_client_onboarding(client, session):
     assert "/admin/onboarding" not in (response.headers.get("Location") or "")
 
 
-def test_global_superadmin_with_temporary_password_is_sent_to_change_password(client, session):
+def test_global_superadmin_with_temporary_password_is_sent_to_change_password(
+    client, session
+):
     admin = _make_admin(
         session,
         username="global_superadmin_change",
@@ -135,7 +137,9 @@ def test_global_superadmin_with_temporary_password_is_sent_to_change_password(cl
     assert response.headers["Location"].endswith("/admin/change-password")
 
 
-def test_expired_temporary_password_cannot_open_change_password_directly(client, session):
+def test_expired_temporary_password_cannot_open_change_password_directly(
+    client, session
+):
     from backend.models import utc_now
 
     admin = _make_admin(
@@ -160,7 +164,9 @@ def test_expired_temporary_password_cannot_open_change_password_directly(client,
     assert admin.temporary_password_expires_at is not None
 
 
-def test_global_superadmin_password_change_clears_temporary_access_flags(client, session):
+def test_global_superadmin_password_change_clears_temporary_access_flags(
+    client, session
+):
     from backend.models import utc_now
 
     admin = _make_admin(
@@ -195,7 +201,9 @@ def test_global_superadmin_password_change_clears_temporary_access_flags(client,
 
 
 def test_password_change_step_validates_confirmation_mismatch(client, session):
-    structure = _make_structure(session, name="Structure Password", slug="structure-password")
+    structure = _make_structure(
+        session, name="Structure Password", slug="structure-password"
+    )
     admin = _make_admin(
         session,
         username="client_password",
@@ -224,7 +232,9 @@ def test_password_change_step_validates_confirmation_mismatch(client, session):
 
 
 def test_onboarding_complete_sets_completed_at(client, session):
-    structure = _make_structure(session, name="Structure Finish", slug="structure-finish")
+    structure = _make_structure(
+        session, name="Structure Finish", slug="structure-finish"
+    )
     admin = _make_admin(
         session,
         username="client_finish",
@@ -235,7 +245,9 @@ def test_onboarding_complete_sets_completed_at(client, session):
     )
     _login_admin(client, admin)
 
-    response = client.post("/admin/onboarding/complete", data={}, follow_redirects=False)
+    response = client.post(
+        "/admin/onboarding/complete", data={}, follow_redirects=False
+    )
 
     session.refresh(admin)
     assert response.status_code == 302 or response.status_code == 303
@@ -243,9 +255,13 @@ def test_onboarding_complete_sets_completed_at(client, session):
 
 
 @pytest.mark.parametrize("role", ["readonly", "ops"])
-@pytest.mark.parametrize("endpoint", ["/admin/onboarding/step", "/admin/onboarding/complete"])
+@pytest.mark.parametrize(
+    "endpoint", ["/admin/onboarding/step", "/admin/onboarding/complete"]
+)
 def test_limited_roles_cannot_mutate_onboarding(client, session, role, endpoint):
-    structure = _make_structure(session, name=f"Onboarding Guard {role}", slug=f"onboarding-guard-{role}")
+    structure = _make_structure(
+        session, name=f"Onboarding Guard {role}", slug=f"onboarding-guard-{role}"
+    )
     admin = _make_admin(
         session,
         username=f"onboarding_guard_{role}",
@@ -276,14 +292,20 @@ def test_global_superadmin_keeps_onboarding_mutation_access(client, session):
     )
     _login_admin(client, admin)
 
-    response = client.post("/admin/onboarding/complete", data={}, follow_redirects=False)
+    response = client.post(
+        "/admin/onboarding/complete", data={}, follow_redirects=False
+    )
 
     assert response.status_code in (302, 303)
     assert "/admin/onboarding" not in (response.headers.get("Location") or "")
 
 
-def test_onboarding_completion_review_shows_canonical_workspace_summary(client, session):
-    structure = _make_structure(session, name="Review Structure", slug="review-structure")
+def test_onboarding_completion_review_shows_canonical_workspace_summary(
+    client, session
+):
+    structure = _make_structure(
+        session, name="Review Structure", slug="review-structure"
+    )
     structure.city = "Paris"
     structure.organization_type = "ccas"
     admin = _make_admin(
@@ -294,7 +316,10 @@ def test_onboarding_completion_review_shows_canonical_workspace_summary(client, 
         onboarding_step="complete",
     )
     admin.onboarding_data_json = json.dumps(
-        {"structure_setup": {"name": "Review Structure", "city": "Paris"}, "team_invites": {"sent": True}}
+        {
+            "structure_setup": {"name": "Review Structure", "city": "Paris"},
+            "team_invites": {"sent": True},
+        }
     )
     session.commit()
     _login_admin(client, admin)
@@ -314,7 +339,9 @@ def test_onboarding_completion_review_shows_canonical_workspace_summary(client, 
 
 
 def test_onboarding_completion_review_can_edit_structure_setup(client, session):
-    structure = _make_structure(session, name="Editable Structure", slug="editable-structure")
+    structure = _make_structure(
+        session, name="Editable Structure", slug="editable-structure"
+    )
     admin = _make_admin(
         session,
         username="editable_admin",
@@ -426,12 +453,18 @@ def test_onboarding_structure_setup_with_type_continues_existing_flow(client, se
     assert admin.onboarding_step == "invite_team"
 
 
-def test_onboarding_prepares_role_scoped_invitations_without_sending_email(client, session, monkeypatch):
+def test_onboarding_prepares_role_scoped_invitations_without_sending_email(
+    client, session, monkeypatch
+):
     from backend.models import AdminUserInvitation
     import backend.mail_service as mail_service
 
     sent = []
-    monkeypatch.setattr(mail_service, "send_notification_email", lambda *args, **kwargs: sent.append(args))
+    monkeypatch.setattr(
+        mail_service,
+        "send_notification_email",
+        lambda *args, **kwargs: sent.append(args),
+    )
 
     structure = _make_structure(session, name="Invite Roles", slug="invite-roles")
     admin = _make_admin(
@@ -457,7 +490,11 @@ def test_onboarding_prepares_role_scoped_invitations_without_sending_email(clien
     )
 
     assert response.status_code in (302, 303)
-    invitations = AdminUserInvitation.query.filter_by(structure_id=structure.id).order_by(AdminUserInvitation.email).all()
+    invitations = (
+        AdminUserInvitation.query.filter_by(structure_id=structure.id)
+        .order_by(AdminUserInvitation.email)
+        .all()
+    )
     assert [(row.email, row.role) for row in invitations] == [
         ("ops-member@test.local", "ops"),
         ("readonly-member@test.local", "readonly"),
@@ -485,7 +522,9 @@ def test_prepared_invitation_summary_reports_actual_count(client, session, parti
             "invite_action": "send",
             "invite_email_1": "first-member@test.local",
             "invite_role_1": "ops",
-            "invite_email_2": "first-member@test.local" if partial else "second-member@test.local",
+            "invite_email_2": (
+                "first-member@test.local" if partial else "second-member@test.local"
+            ),
             "invite_role_2": "readonly",
         },
     )
@@ -493,23 +532,32 @@ def test_prepared_invitation_summary_reports_actual_count(client, session, parti
     session.refresh(admin)
     assert admin.onboarding_step == "first_win"
     count = 1 if partial else 2
-    assert AdminUserInvitation.query.filter_by(structure_id=structure.id).count() == count
+    assert (
+        AdminUserInvitation.query.filter_by(structure_id=structure.id).count() == count
+    )
     invite_data = json.loads(admin.onboarding_data_json)["team_invites"]
     assert invite_data["prepared_count"] == count
     assert invite_data["sent"] is False
     admin.onboarding_step = "complete"
     session.commit()
     html = client.get("/admin/onboarding").get_data(as_text=True)
-    expected = "1 invitation préparée, non envoyée" if partial else "2 invitations préparées, non envoyées"
+    expected = (
+        "1 invitation préparée, non envoyée"
+        if partial
+        else "2 invitations préparées, non envoyées"
+    )
     assert expected in html
     assert ("Certaines invitations n'ont pas pu être préparées." in html) == partial
 
 
-@pytest.mark.parametrize("destination,expected_path", [
-    ("requests", "/admin/requests"),
-    ("https://example.invalid/", "/ops/workspace"),
-    ("", "/ops/workspace"),
-])
+@pytest.mark.parametrize(
+    "destination,expected_path",
+    [
+        ("requests", "/admin/requests"),
+        ("https://example.invalid/", "/ops/workspace"),
+        ("", "/ops/workspace"),
+    ],
+)
 def test_onboarding_completion_uses_authorized_fixed_destinations(
     client, session, destination, expected_path
 ):
@@ -521,10 +569,20 @@ def test_onboarding_completion_uses_authorized_fixed_destinations(
         structure_id=structure.id,
         onboarding_step="complete",
     )
-    admin.onboarding_data_json = json.dumps({
-        "team_invites": {"prepared": True, "emails": ["legacy@test.local"], "sent": False},
-        "first_request": {"created": False, "action": "create", "fallback_url": "/admin/requests/new"},
-    })
+    admin.onboarding_data_json = json.dumps(
+        {
+            "team_invites": {
+                "prepared": True,
+                "emails": ["legacy@test.local"],
+                "sent": False,
+            },
+            "first_request": {
+                "created": False,
+                "action": "create",
+                "fallback_url": "/admin/requests/new",
+            },
+        }
+    )
     session.commit()
     _login_admin(client, admin)
     html = client.get("/admin/onboarding").get_data(as_text=True)
@@ -542,3 +600,54 @@ def test_onboarding_completion_uses_authorized_fixed_destinations(
     assert client.get("/admin/requests/new").status_code == 403
     session.refresh(admin)
     assert admin.onboarding_completed_at is not None
+
+
+def test_client_request_intake_is_tenant_scoped(client, session):
+    from backend.models import Request, utc_now
+
+    own = _make_structure(session, slug="intake-own")
+    other = _make_structure(session, name="Foreign intake tenant", slug="intake-other")
+    admin = _make_admin(
+        session,
+        username="intake_admin",
+        email="intake@test.local",
+        structure_id=own.id,
+        onboarding_step="complete",
+        onboarding_completed_at=utc_now(),
+    )
+    foreign = _make_admin(
+        session,
+        username="foreign_intake_owner",
+        email="foreign-intake@test.local",
+        structure_id=other.id,
+    )
+    _login_admin(client, admin)
+    path = "/admin/requests/client/new"
+    response = client.get(path)
+    assert response.status_code == 200
+    assert "foreign_intake_owner" not in response.get_data(as_text=True)
+    assert "Foreign intake tenant" not in response.get_data(as_text=True)
+    payload = {
+        "title": "Scoped intake test",
+        "description": "Synthetic test",
+        "person_name": "Test person",
+        "city": "Paris",
+        "category": "general",
+        "priority": "standard",
+        "structure_id": str(own.id),
+    }
+    assert (
+        client.post(path, data={**payload, "structure_id": str(other.id)}).status_code
+        == 403
+    )
+    assert (
+        client.post(path, data={**payload, "owner_id": str(foreign.id)}).status_code
+        == 403
+    )
+    assert session.query(Request).filter_by(title=payload["title"]).count() == 0
+    response = client.post(path, data=payload)
+    assert response.status_code == 303
+    created = session.query(Request).filter_by(title=payload["title"]).one()
+    assert created.structure_id == own.id
+    assert client.get(response.headers["Location"]).status_code == 200
+    assert client.get("/admin/requests/new").status_code == 403

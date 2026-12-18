@@ -12012,7 +12012,7 @@ msgstr "Отхвърлен/а"
 
 #: volunteer_dashboard.html:359
 msgid "Nouvelle demande"
-msgstr ""
+msgstr "Нова заявка"
 
 #: volunteer_dashboard.html:370
 msgid "Affectée à vous. Prochaine étape : ouvrir les détails."
@@ -20764,3 +20764,10 @@ msgstr "Необходими документи"
 
 msgid "Publics accompagnés"
 msgstr "Подкрепяни групи"
+
+msgid "+ Nouvelle demande"
+msgstr "+ Нова заявка"
+
+
+msgid "Enregistrer une nouvelle demande"
+msgstr "Регистриране на нова заявка"
