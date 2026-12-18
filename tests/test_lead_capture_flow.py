@@ -62,3 +62,24 @@ def test_offre_pilot_cta_keeps_demo_fallback_and_is_captured_by_lead_script():
     assert 'href="/demo"' in template
     assert 'a[data-hc-intent="pilot"], a[href="/demo"]' in source
     assert "showCapture(true)" in source
+
+
+def test_runtime_entrypoint_does_not_register_legacy_lead_capture():
+    import ast
+
+    source = Path(__file__).resolve().parents[1] / "backend" / "appy.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    assert not any(
+        isinstance(node, ast.Name) and node.id == "lead_capture_bp"
+        for node in ast.walk(tree)
+    )
+
+
+def test_lead_capture_has_single_post_route(app):
+    rules = [
+        rule
+        for rule in app.url_map.iter_rules()
+        if rule.rule == "/api/lead-capture" and "POST" in rule.methods
+    ]
+    assert len(rules) == 1
+    assert rules[0].endpoint.endswith(".lead_capture_api")

@@ -3,11 +3,7 @@ import sys
 
 from backend.local_db_guard import apply_local_runtime_db_contract, normalize_uri
 
-_IS_RENDER_RUNTIME = (
-    os.getenv("RENDER", "").lower() == "true"
-    or bool(os.getenv("RENDER_SERVICE_ID"))
-    or bool(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
-)
+_IS_RENDER_RUNTIME = os.getenv("RENDER", "").lower() == "true" or bool(os.getenv("RENDER_SERVICE_ID")) or bool(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
 
 if _IS_RENDER_RUNTIME:
     _runtime_db = None
@@ -17,24 +13,17 @@ else:
         configured_uri = _runtime_db.configured_uri or ""
         if configured_uri and normalize_uri(configured_uri) != normalize_uri(_runtime_db.selected_uri):
             print(
-                "[LOCAL DB] configured runtime DB differs from the effective local DB.\n"
-                f"configured={configured_uri}\n"
-                f"effective={_runtime_db.selected_uri}\n"
-                f"reason={_runtime_db.reason}",
+                f"[LOCAL DB] configured runtime DB differs from the effective local DB.\nconfigured={configured_uri}\neffective={_runtime_db.selected_uri}\nreason={_runtime_db.reason}",
                 file=sys.stderr,
             )
         elif _runtime_db.selected_label == "fallback":
             print(
-                "[LOCAL DB] using fallback local DB.\n"
-                f"effective={_runtime_db.selected_uri}\n"
-                f"reason={_runtime_db.reason}",
+                f"[LOCAL DB] using fallback local DB.\neffective={_runtime_db.selected_uri}\nreason={_runtime_db.reason}",
                 file=sys.stderr,
             )
         elif not (_runtime_db.selected_health and _runtime_db.selected_health.healthy):
             print(
-                "[LOCAL DB] no healthy local DB found.\n"
-                f"effective={_runtime_db.selected_uri}\n"
-                f"reason={_runtime_db.reason}",
+                f"[LOCAL DB] no healthy local DB found.\neffective={_runtime_db.selected_uri}\nreason={_runtime_db.reason}",
                 file=sys.stderr,
             )
 
@@ -42,7 +31,6 @@ from backend.extensions import db  # bound SQLAlchemy instance
 from backend.helpchain_backend.src.admin_actor import resolve_current_admin_actor
 from backend.helpchain_backend.src.admin_policies import can_access_professional_leads
 from backend.helpchain_backend.src.app import create_app
-from backend.routes.lead_capture import lead_capture_bp
 
 # --------------------------------------------------
 # Create Flask app
@@ -56,13 +44,13 @@ def _require_proposal_access():
 
         abort(404)
 
+
 try:
     from backend.proposal_engine import register_proposal_engine
+
     register_proposal_engine(app)
 except Exception as exc:
     print("[Proposal Engine registration failed]", exc)
-
-app.register_blueprint(lead_capture_bp)
 
 
 # --------------------------------------------------
@@ -151,10 +139,14 @@ try:
         if not table:
             abort(404)
 
-        row = db.session.execute(
-            sa_text(f"SELECT * FROM {table} WHERE id = :id"),
-            {"id": lead_id},
-        ).mappings().first()
+        row = (
+            db.session.execute(
+                sa_text(f"SELECT * FROM {table} WHERE id = :id"),
+                {"id": lead_id},
+            )
+            .mappings()
+            .first()
+        )
 
         if not row:
             abort(404)
@@ -425,10 +417,14 @@ def proposal_engine_direct_route(lead_id):
     if not lead_table:
         abort(404)
 
-    row = db.session.execute(
-        sa_text(f"SELECT * FROM {lead_table} WHERE id = :id"),
-        {"id": lead_id},
-    ).mappings().first()
+    row = (
+        db.session.execute(
+            sa_text(f"SELECT * FROM {lead_table} WHERE id = :id"),
+            {"id": lead_id},
+        )
+        .mappings()
+        .first()
+    )
 
     if not row:
         abort(404)
@@ -448,7 +444,8 @@ def proposal_engine_direct_route(lead_id):
     notes = pick("notes", "message", default="Besoin identifi? : structurer le suivi, la qualification et la coordination op?rationnelle.")
     value = pick("estimated_value", "value", "amount", "mrr", default="490")
 
-    return render_template_string("""
+    return render_template_string(
+        """
 <!doctype html>
 <html lang="fr">
 <head>
@@ -542,5 +539,16 @@ button,a{border:1px solid #cbd8ea;background:white;color:#12365f;padding:12px 16
 </div>
 </body>
 </html>
-""", org=org, contact=contact, email=email, city=city, status=status, notes=notes, value=value, today=datetime.now().strftime("%d/%m/%Y"))
+""",
+        org=org,
+        contact=contact,
+        email=email,
+        city=city,
+        status=status,
+        notes=notes,
+        value=value,
+        today=datetime.now().strftime("%d/%m/%Y"),
+    )
+
+
 # --- End Proposal Engine Direct Route Fix ---

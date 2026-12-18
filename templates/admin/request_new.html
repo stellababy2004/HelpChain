@@ -16,7 +16,7 @@
   </div>
 
   <section class="hc-card p-3">
-    <form method="post" action="{{ url_for('admin.admin_request_new') }}" novalidate>
+    <form method="post" action="{{ url_for(intake_endpoint) }}" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <div class="row g-3">
