@@ -14435,7 +14435,7 @@ msgstr ""
 
 #: admin/referrals/index.html:110 admin/referrals/partners.html:170
 msgid "Capacités"
-msgstr ""
+msgstr "Capabilities"
 
 #: admin/referrals/index.html:132
 msgid "Orientation à traiter"
@@ -20529,3 +20529,18 @@ msgstr "HelpChain Social module"
 
 msgid "HelpChain École"
 msgstr "HelpChain School"
+
+msgid "Langues"
+msgstr "Languages"
+
+msgid "Domaines prioritaires"
+msgstr "Priority domains"
+
+msgid "Types de dossiers acceptés"
+msgstr "Accepted case types"
+
+msgid "Documents requis"
+msgstr "Required documents"
+
+msgid "Publics accompagnés"
+msgstr "Supported populations"
