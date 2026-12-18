@@ -65,9 +65,9 @@ def test_bootstrap_cancel_and_reinvite(client, session, monkeypatch):
     panel = BeautifulSoup(client.get(f"/admin/structures/{structure.id}").data, "html.parser").select_one("#first-admin-bootstrap")
     assert "Invitation en cours" in panel.get_text()
     button = panel.select_one('[data-action="confirmSubmit"]')
-    assert button.get_text(strip=True) == "Annuler lÔÇÖinvitation"
+    assert button.get_text(strip=True) == "Annuler l’invitation"
     assert button["type"] == "button"
-    assert button["data-confirm"] == "├ètes-vous s├╗r de vouloir annuler cette invitation ?"
+    assert button["data-confirm"] == "Êtes-vous sûr de vouloir annuler cette invitation ?"
     assert button.find_parent("form")["action"] == _cancel_url(structure, invitation)
     assert button.find_parent("form").select_one('[name="csrf_token"]') is not None
     assert client.post(_cancel_url(structure, invitation)).status_code == 303
@@ -83,7 +83,7 @@ def test_bootstrap_cancel_and_reinvite(client, session, monkeypatch):
     panel = BeautifulSoup(client.get(f"/admin/structures/{structure.id}").data, "html.parser").select_one("#first-admin-bootstrap")
     assert panel.select_one('[name="email"]') is not None
     assert "Inviter le premier administrateur" in panel.get_text()
-    assert "Annuler lÔÇÖinvitation" not in panel.get_text()
+    assert "Annuler l’invitation" not in panel.get_text()
     monkeypatch.setattr("backend.mail_service.send_notification_email", lambda *a, **kw: True)
     assert client.post(f"/admin/structures/{structure.id}/bootstrap-admin", data={"email": "replacement@test.local"}).status_code == 303
     replacement = AdminUserInvitation.query.filter_by(structure_id=structure.id, revoked_at=None).one()
@@ -826,12 +826,12 @@ def test_structure_page_shows_public_intake_readiness(client, session, configura
     assert response.status_code == 200
     panel = BeautifulSoup(response.data, "html.parser").select_one("#public-intake-readiness")
     assert panel is not None
-    assert "R├®ception des demandes publiques" in panel.get_text()
+    assert "Réception des demandes publiques" in panel.get_text()
     if configuration == "ready":
-        assert panel.select_one(".badge").get_text(strip=True) == "Pr├¬te"
+        assert panel.select_one(".badge").get_text(strip=True) == "Prête"
         assert not panel.select("li")
     else:
-        assert panel.select_one(".badge").get_text(strip=True) == "Non configur├®e"
+        assert panel.select_one(".badge").get_text(strip=True) == "Non configurée"
         guidance = [item.get_text(strip=True) for item in panel.select("li")]
         expected = ["Ajouter au moins un service actif pour les demandes publiques."]
         if configuration == "empty":
@@ -861,7 +861,7 @@ def test_structure_operational_intelligence_endpoint(client, session):
     payload = resp.get_json()
     assert payload["profile"]["name"] == "Operational Detail"
     assert payload["capacity"]["active_cases"]["source_tables"] == ["requests"]
-    assert payload["health"]["display"] == "Donn├®e indisponible"
+    assert payload["health"]["display"] == "Donnée indisponible"
 
 
 def test_structure_operational_intelligence_blocks_foreign_structure(client, session):
@@ -931,7 +931,7 @@ def test_empty_service_availability_does_not_increase_available_capacity(client,
         StructureService(
             structure_id=st.id,
             code="unknown-availability",
-            name="Disponibilit├® inconnue",
+            name="Disponibilité inconnue",
             category="social_support",
             capacity=12,
             availability="",
@@ -1013,10 +1013,10 @@ def test_structure_service_form_offers_public_intake_codes(client, session):
     options = {option["value"]: option.get_text(strip=True) for option in select.select("option")}
     assert set(options) == {""} | PUBLIC_INTAKE_SERVICE_CODES
     assert options == {
-        "": "Non utilis├® pour le routage public",
+        "": "Non utilisé pour le routage public",
         "food": "Aide alimentaire",
-        "housing": "Logement / h├®bergement",
-        "health": "Sant├® / acc├¿s aux soins",
+        "housing": "Logement / hébergement",
+        "health": "Santé / accès aux soins",
         "admin": "Aide administrative",
         "orientation": "Orientation vers un service",
     }
@@ -1072,7 +1072,7 @@ def test_structure_service_create_accepts_valid_category(client, session):
             "status": "active",
             "capacity": "5",
             "professionals": "Marie Martin",
-            "languages": "fran├ºais",
+            "languages": "français",
         },
         follow_redirects=False,
     )
@@ -1178,7 +1178,7 @@ def test_structure_service_create_rejects_duplicate_public_code_without_suffix(
     assert response.status_code == 400
     page = BeautifulSoup(response.data, "html.parser")
     error = page.select_one("#public_intake_service_code_error.invalid-feedback")
-    assert error.get_text(strip=True) == "Ce code de service public existe d├®j├á."
+    assert error.get_text(strip=True) == "Ce code de service public existe déjà."
     assert page.select_one('#public_intake_service_code option[selected]')["value"] == "food"
     service = StructureService.query.filter_by(structure_id=st.id).one()
     assert service.code == existing_code
@@ -1461,7 +1461,7 @@ def test_service_workspace_renders_editor(client, session):
     assert "Modifier le service" in body
     assert "E-mail du contact" in body
     assert 'name="csrf_token"' in body
-    assert "R├¿gles de routage" in body
+    assert "Règles de routage" in body
 
 
 def test_service_workspace_update_persists_operational_fields(client, session):
@@ -1832,7 +1832,7 @@ def test_service_workspace_update_empty_optional_values_remain_neutral(client, s
     body = detail.get_data(as_text=True)
     assert detail.status_code == 200
     assert "Description non renseign" in body
-    assert "Aucune r├¿gle de routage" in body
+    assert "Aucune règle de routage" in body
 
 
 def test_service_workspace_update_duplicate_submission_is_safe(client, session):
@@ -2060,7 +2060,7 @@ def test_ai_routing_includes_only_explicitly_routable_services(client, session):
         StructureService(
             structure_id=st.id,
             code="missing-availability",
-            name="Disponibilit├® manquante",
+            name="Disponibilité manquante",
             category="social_support",
             status="active",
             availability="",
@@ -2078,8 +2078,8 @@ def test_ai_routing_includes_only_explicitly_routable_services(client, session):
     assert [item["name"] for item in routing["routable_services"]] == ["Actif disponible"]
     non_routable = {item["name"]: item["reason"] for item in routing["non_routable_services"]}
     assert non_routable["Inactif"] == "Service inactif"
-    assert non_routable["Indisponible"] == "Disponibilit├® non confirm├®e"
-    assert non_routable["Disponibilit├® manquante"] == "Disponibilit├® non confirm├®e"
+    assert non_routable["Indisponible"] == "Disponibilité non confirmée"
+    assert non_routable["Disponibilité manquante"] == "Disponibilité non confirmée"
 
 
 def test_french_localization_hides_targeted_english_business_labels(client, session):
@@ -2144,7 +2144,7 @@ def test_operational_intelligence_uses_french_confidence_and_source(client, sess
     assert resp.status_code == 200
     payload = resp.get_json()
     assert payload["coverage"]["confidence"] == "faible"
-    assert payload["coverage"]["source"] == "Donn├®es d├®duites des villes pr├®sentes dans les demandes actives"
+    assert payload["coverage"]["source"] == "Données déduites des villes présentes dans les demandes actives"
     assert payload["profile"]["organization_type"]["label"] != "Clinic"
 
 
@@ -2306,7 +2306,7 @@ def test_readiness_score_is_bounded_and_deterministic(client, session):
     second_payload = second.get_json()
     assert 0 <= first_payload["readiness"]["score"] <= 100
     assert first_payload["readiness"] == second_payload["readiness"]
-    assert any("g├®om├®trie" in item for item in first_payload["readiness"]["recommendations"])
+    assert any("géométrie" in item for item in first_payload["readiness"]["recommendations"])
 
 
 def test_structure_workspace_update_persists_enterprise_fields(client, session):
@@ -2641,10 +2641,8 @@ def test_ops_readonly_cannot_access_structure_routes(client, session, role):
     resp = client.get("/admin/structures", follow_redirects=False)
     assert resp.status_code == 403
 
-
 def test_workspace_roundtrip_preserves_configured_keys(client, session):
     import json
-    import re
     from html import unescape
 
     st = _make_structure(session, name="Roundtrip", slug="workspace-roundtrip")

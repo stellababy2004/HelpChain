@@ -6,11 +6,9 @@ from uuid import uuid4
 import pyotp
 import pytest
 
-from backend.helpchain_backend.src.admin_actor import (
-    AdminActor,
-    resolve_session_admin_actor,
-)
+from backend.helpchain_backend.src.admin_actor import AdminActor, resolve_session_admin_actor
 from backend.models import AdminUser, Request, Structure, User, utc_now
+
 
 TEST_ADMIN_PASSWORD = "TestPassword1"
 
@@ -218,9 +216,7 @@ def test_admin_login_with_mfa_enabled_continues_through_verify_flow(client, sess
         follow_redirects=False,
     )
     assert verify_response.status_code in (302, 303)
-    assert "/admin/mfa/verify" not in (
-        verify_response.headers.get("Location", "") or ""
-    )
+    assert "/admin/mfa/verify" not in (verify_response.headers.get("Location", "") or "")
 
 
 def test_structure_level_admin_is_scoped_in_admin_requests(client, session):
@@ -350,7 +346,7 @@ def test_ops_actor_resolves_as_scoped_non_global_session_actor(app, session):
 
 
 def test_session_actor_distinguishes_platform_global_and_structure_attached_superadmin(
-    session,
+    session
 ):
     structure = _make_structure(
         session,
@@ -386,7 +382,6 @@ def test_session_actor_distinguishes_platform_global_and_structure_attached_supe
     assert global_actor.structure_id is None
     assert global_actor.is_platform_global is True
     assert global_actor.tenant_scope_id is None
-
 
 def test_suspended_organization_revokes_admin_session_and_login(client, session):
     structure = _make_structure(
