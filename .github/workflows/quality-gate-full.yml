@@ -177,14 +177,26 @@ jobs:
           path: reports/visual-audit/admin-maps/*-failure.json
           if-no-files-found: warn
 
-      - name: Upload visual reports, screenshots and traces
+      - name: Upload visual audit summary
         if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-summary
+          path: |
+            reports/visual-audit/visual-audit-*.json
+            reports/visual-audit/visual-audit-*.md
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload full visual diagnostics on failure
+        if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: visual-full
           path: |
             reports/visual-audit/
             quality-gate-server.log
+          retention-days: 7
           if-no-files-found: warn
 
   quality_gate_final:
