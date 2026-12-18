@@ -24,6 +24,7 @@ from sqlalchemy.orm import joinedload
 
 from backend.audit import log_activity
 from backend.extensions import db
+
 from ..constants.categories import (
     REQUEST_CATEGORY_CODES,
     normalize_request_category,
@@ -45,20 +46,20 @@ from ..models import (
     utc_now,
 )
 from ..notifications.inapp import NUDGE_COOLDOWN_HOURS, send_nudge_notification
-from ..services.case_risk import risk_label_from_score, score_request_risk
 from ..services.case_lifecycle import (
     case_is_closed,
     require_case_operationally_writable,
 )
+from ..services.case_risk import risk_label_from_score, score_request_risk
 from ..services.case_summary import build_case_summary
 from ..services.geocoding import request_address_display_text
 from ..services.recommendation_engine import compute_recommendation
-from ..services.risk_alerts import evaluate_case_alerts
-from ..services.risk_engine import update_case_risk
 from ..services.request_sla import (
     build_request_inactivity_components,
     request_dashboard_actionable_filter,
 )
+from ..services.risk_alerts import evaluate_case_alerts
+from ..services.risk_engine import update_case_risk
 from ..statuses import (
     REQUEST_STATUS_ALLOWED,
     REQUEST_STATUS_TRANSITIONS,
@@ -89,7 +90,6 @@ from .admin import (
     _cases_enabled,
     _compute_case_signals,
     _current_structure_id,
-    _require_adaptive_module,
     _is_global_admin,
     _lock_expired,
     _locked_by_other,
@@ -97,6 +97,8 @@ from .admin import (
     _normalize_sla_kind,
     _notseen_hours_from_risk,
     _now_utc,
+    _require_adaptive_module,
+    _require_team_management_access,
     _scope_requests,
     _table_exists,
     _table_has_column,
@@ -107,8 +109,8 @@ from .admin import (
     audit_admin_action,
     can_edit_request,
     get_volunteer_engagement_score,
-    is_stale,
     is_safe_url,
+    is_stale,
     log_request_activity,
     require_fresh_mfa,
     suggest_best_professional,
@@ -168,9 +170,11 @@ def emergency_requests():
     per_page = max(10, min(per_page, 100))
     since = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=days)
 
-    query = _scope_requests(Request.query).filter(
-        Request.created_at >= since, Request.category == "emergency"
-    ).order_by(Request.created_at.desc())
+    query = (
+        _scope_requests(Request.query)
+        .filter(Request.created_at >= since, Request.category == "emergency")
+        .order_by(Request.created_at.desc())
+    )
 
     if q:
         query = query.filter(
@@ -274,13 +278,16 @@ def update_status(req_id):
             request.accept_mimetypes
             and request.accept_mimetypes.best == "application/json"
         ):
-            return jsonify(
-                {
-                    "success": False,
-                    "status": old_status,
-                    "error": "invalid_status_transition",
-                }
-            ), 409
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "status": old_status,
+                        "error": "invalid_status_transition",
+                    }
+                ),
+                409,
+            )
         flash(_("This status transition is not allowed."), "warning")
         return redirect(url_for("admin.admin_request_details", req_id=req.id))
 
@@ -470,7 +477,9 @@ def admin_requests_bulk():
 
     requests = _scope_requests(Request.query).filter(Request.id.in_(selected_ids)).all()
     requests_by_id = {r.id: r for r in requests}
-    ordered_reqs = [requests_by_id[rid] for rid in selected_ids if rid in requests_by_id]
+    ordered_reqs = [
+        requests_by_id[rid] for rid in selected_ids if rid in requests_by_id
+    ]
 
     status_map = {
         "set_status_pending": "pending",
@@ -681,7 +690,9 @@ def admin_requests():
         activity_sq.c.request_id == Request.id,
     ).filter(request_dashboard_actionable_filter(), stale_filter)
     not_seen_72h_count = stale_rows_query.count()
-    stale_72h_by_id = {row.id: True for row in stale_rows_query.with_entities(Request.id).all()}
+    stale_72h_by_id = {
+        row.id: True for row in stale_rows_query.with_entities(Request.id).all()
+    }
 
     age_days_by_id = {}
     for r in requests:
@@ -986,6 +997,19 @@ def admin_request_new():
         )
         abort(403)
 
+    return _request_new_form()
+
+
+@admin_bp.route("/requests/client/new", methods=["GET", "POST"])
+@admin_required
+@admin_role_required("admin")
+def admin_client_request_new():
+    admin_required_404()
+    actor = _require_team_management_access()
+    return _request_new_form(client_structure_id=actor.structure_id)
+
+
+def _request_new_form(client_structure_id=None):
     def _ensure_internal_requester_user() -> User:
         email = "agent.intake@helpchain.local"
         username = "agent_intake"
@@ -1022,9 +1046,16 @@ def admin_request_new():
 
     categories = [code for code, _label in request_category_choices()]
 
-    structures = Structure.query.order_by(Structure.name.asc(), Structure.id.asc()).all()
+    structure_query = Structure.query
+    admin_query = AdminUser.query
+    if client_structure_id is not None:
+        structure_query = structure_query.filter(Structure.id == client_structure_id)
+        admin_query = admin_query.filter(AdminUser.structure_id == client_structure_id)
+    structures = structure_query.order_by(
+        Structure.name.asc(), Structure.id.asc()
+    ).all()
     admins = (
-        AdminUser.query.filter(AdminUser.is_active.is_(True))
+        admin_query.filter(AdminUser.is_active.is_(True))
         .order_by(AdminUser.username.asc(), AdminUser.id.asc())
         .all()
     )
@@ -1076,7 +1107,11 @@ def admin_request_new():
             form_errors["email"] = "Veuillez renseigner une adresse e-mail valide."
 
         structure_id = None
-        if not _is_global_admin():
+        if client_structure_id is not None:
+            structure_id = client_structure_id
+            if form_data["structure_id"] not in {"", str(client_structure_id)}:
+                abort(403)
+        elif not _is_global_admin():
             try:
                 structure_id = _safe_current_structure_id()
                 if structure_id is None:
@@ -1117,7 +1152,14 @@ def admin_request_new():
             except Exception:
                 form_errors["owner_id"] = "Responsable initial invalide."
             else:
-                if not db.session.get(AdminUser, owner_id):
+                owner = db.session.get(AdminUser, owner_id)
+                if client_structure_id is not None and (
+                    owner is None
+                    or owner.structure_id != client_structure_id
+                    or not owner.is_active
+                ):
+                    abort(403)
+                if not owner:
                     form_errors["owner_id"] = "Responsable initial invalide."
 
         if form_errors:
@@ -1189,6 +1231,11 @@ def admin_request_new():
 
     return render_template(
         "admin/request_new.html",
+        intake_endpoint=(
+            "admin.admin_client_request_new"
+            if client_structure_id is not None
+            else "admin.admin_request_new"
+        ),
         form_data=form_data,
         form_errors=form_errors,
         categories=categories,
@@ -1235,9 +1282,7 @@ def apply_risk_filter(base_query, risk: str, now: datetime):
         )
     elif risk == "volunteer_stale":
         base_query = base_query.filter(
-            Request.created_at < (
-                now - timedelta(hours=VOLUNTEER_ASSIGN_SLA_HOURS)
-            ),
+            Request.created_at < (now - timedelta(hours=VOLUNTEER_ASSIGN_SLA_HOURS)),
             Request.assigned_volunteer_id.is_(None),
         )
         base_query = base_query.filter(open_filter)
@@ -1255,7 +1300,9 @@ def apply_risk_filter(base_query, risk: str, now: datetime):
         base_query = base_query.filter(open_filter)
     elif notseen_hours is not None:
         notseen_subq, _source = _build_notseen_subquery(now, hours=notseen_hours)
-        base_query = base_query.filter(Request.id.in_(select(notseen_subq.c.request_id)))
+        base_query = base_query.filter(
+            Request.id.in_(select(notseen_subq.c.request_id))
+        )
         base_query = base_query.filter(open_filter)
     return base_query
 
@@ -1296,8 +1343,6 @@ def _request_status_bucket_filter(tab: str):
                     "high",
                     "critique",
                     "elevee",
-
-
                     "haute",
                 ]
             ),
@@ -1429,9 +1474,7 @@ def build_request_summary_cards(request_args) -> dict[str, dict[str, object]]:
     is_orientation_context = base_args.get("category") == "orientation"
     labels = {
         "new_orientations": (
-            "Nouvelles orientations"
-            if is_orientation_context
-            else "Nouvelles demandes"
+            "Nouvelles orientations" if is_orientation_context else "Nouvelles demandes"
         ),
         "in_progress": "En traitement",
         "urgent": "Urgentes",
@@ -1529,10 +1572,9 @@ def build_requests_query(base_query, request_args, legacy: bool = False):
         activity_sq, _activity_expr, _stale_threshold, stale_filter = (
             build_request_inactivity_components(utc_now())
         )
-        base_query = (
-            base_query.outerjoin(activity_sq, activity_sq.c.request_id == Request.id)
-            .filter(request_dashboard_actionable_filter(), stale_filter)
-        )
+        base_query = base_query.outerjoin(
+            activity_sq, activity_sq.c.request_id == Request.id
+        ).filter(request_dashboard_actionable_filter(), stale_filter)
         try:
             base_query = base_query.filter(Request.is_archived.is_(False))
         except Exception:
@@ -1883,11 +1925,7 @@ def admin_request_details(req_id: int):
             .first_or_404()
         )
     else:
-        req = (
-            _scope_requests(Request.query)
-            .filter(Request.id == req_id)
-            .first_or_404()
-        )
+        req = _scope_requests(Request.query).filter(Request.id == req_id).first_or_404()
     linked_case = None
     if _cases_enabled():
         linked_case = Case.query.filter(Case.request_id == req.id).first()
@@ -1936,7 +1974,9 @@ def admin_request_details(req_id: int):
     if linked_volunteer_ids:
         linked_volunteers = {
             v.id: v
-            for v in Volunteer.query.filter(Volunteer.id.in_(linked_volunteer_ids)).all()
+            for v in Volunteer.query.filter(
+                Volunteer.id.in_(linked_volunteer_ids)
+            ).all()
         }
         for v_id in linked_volunteer_ids:
             try:
@@ -1986,36 +2026,36 @@ def admin_request_details(req_id: int):
         locked_recommendation = compute_recommendation(req)
         return (
             render_template(
-                    "admin/request_details.html",
-                    req=req,
-                    request_status_key=canonical_request_status(req.status),
-                    request_status_next=REQUEST_STATUS_TRANSITIONS.get(
-                        canonical_request_status(req.status), frozenset()
-                    ),
-                    activities=activities,
-                    logs=(req.logs if request_logs_supported else []),
-                    STATUS_LABELS_BG=STATUS_LABELS_BG,
-                    is_stale=is_stale,
-                    interests=interests,
-                    latest_actions=latest_actions,
-                    volunteer_engagement=volunteer_engagement,
-                    audit_logs=audit_logs,
-                    case_signals=_compute_case_signals(req, activities, now),
-                    recommendation=locked_recommendation,
-                    helpchain_recommendation=_build_helpchain_recommendation(
-                        req,
-                        activities,
-                        now,
-                    ),
-                    case_summary=build_case_summary(req, locked_recommendation),
-                    risk_ai_suggestion=risk_ai_suggestion,
-                    operational_blockages=operational_blockages,
-                    linked_case=linked_case,
-                    is_locked=True,
-                    locked_by=locked_by,
+                "admin/request_details.html",
+                req=req,
+                request_status_key=canonical_request_status(req.status),
+                request_status_next=REQUEST_STATUS_TRANSITIONS.get(
+                    canonical_request_status(req.status), frozenset()
                 ),
-                200,
-            )
+                activities=activities,
+                logs=(req.logs if request_logs_supported else []),
+                STATUS_LABELS_BG=STATUS_LABELS_BG,
+                is_stale=is_stale,
+                interests=interests,
+                latest_actions=latest_actions,
+                volunteer_engagement=volunteer_engagement,
+                audit_logs=audit_logs,
+                case_signals=_compute_case_signals(req, activities, now),
+                recommendation=locked_recommendation,
+                helpchain_recommendation=_build_helpchain_recommendation(
+                    req,
+                    activities,
+                    now,
+                ),
+                case_summary=build_case_summary(req, locked_recommendation),
+                risk_ai_suggestion=risk_ai_suggestion,
+                operational_blockages=operational_blockages,
+                linked_case=linked_case,
+                is_locked=True,
+                locked_by=locked_by,
+            ),
+            200,
+        )
     is_locked = False
     logs = req.logs if request_logs_supported else []
     activities = []
@@ -2082,7 +2122,10 @@ def admin_request_details(req_id: int):
     last_vol_signal = volunteer_signals[0] if volunteer_signals else None
     signal_vol_ids = [va.volunteer_id for va in volunteer_signals]
     volunteers_map = (
-        {v.id: v for v in Volunteer.query.filter(Volunteer.id.in_(signal_vol_ids)).all()}
+        {
+            v.id: v
+            for v in Volunteer.query.filter(Volunteer.id.in_(signal_vol_ids)).all()
+        }
         if signal_vol_ids
         else {}
     )
@@ -2152,13 +2195,17 @@ def _priority_with_manual_guard(
 def admin_open_case_from_request(req_id: int):
     admin_required_404()
     if not _cases_enabled():
-        flash("Case system tables are not available yet. Run migrations first.", "warning")
+        flash(
+            "Case system tables are not available yet. Run migrations first.", "warning"
+        )
         return redirect(url_for("admin.admin_request_details", req_id=req_id), code=303)
 
     req = _scope_requests(Request.query).filter(Request.id == req_id).first_or_404()
     existing = Case.query.filter(Case.request_id == req.id).first()
     if existing:
-        return redirect(url_for("admin.admin_case_detail", case_id=existing.id), code=303)
+        return redirect(
+            url_for("admin.admin_case_detail", case_id=existing.id), code=303
+        )
 
     now = _now_utc()
     triage = score_request_risk(req)

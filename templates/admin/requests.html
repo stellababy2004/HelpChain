@@ -839,7 +839,7 @@
 
 
 
-    <a class="btn btn-primary btn-sm ms-auto" href="{{ url_for('admin.admin_request_new') }}">Nouvelle demande</a>
+    <a class="btn btn-primary btn-sm ms-auto" href="{{ url_for('admin.admin_client_request_new' if current_user.role == 'admin' and current_user.structure_id else 'admin.admin_request_new') }}">Nouvelle demande</a>
 
     <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.admin_requests') }}">Réinitialiser</a>
 
@@ -1773,7 +1773,7 @@
 
               <p>Aucune situation ne nécessite actuellement de traitement dans ce périmètre. Réinitialisez les filtres ou ouvrez une nouvelle demande si un nouveau flux doit être enregistré.</p>
 
-              <a class="btn btn-primary btn-sm" href="{{ url_for('admin.admin_request_new') }}">Enregistrer une nouvelle demande</a>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('admin.admin_client_request_new' if current_user.role == 'admin' and current_user.structure_id else 'admin.admin_request_new') }}">Enregistrer une nouvelle demande</a>
 
             </div>
 
