@@ -77,7 +77,8 @@ def test_runtime_entrypoint_does_not_register_legacy_lead_capture():
 
 def test_lead_capture_has_single_post_route(app):
     rules = [
-        rule for rule in app.url_map.iter_rules()
+        rule
+        for rule in app.url_map.iter_rules()
         if rule.rule == "/api/lead-capture" and "POST" in rule.methods
     ]
     assert len(rules) == 1
