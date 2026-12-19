@@ -17,7 +17,7 @@ jobs:
     env:
       AWS_REGION: ${{ secrets.AWS_REGION }}
       S3_BUCKET: ${{ secrets.S3_BUCKET }}
-      ARCHIVE: helpchain_school_20261208T102707Z_48039807429.dump
+      ARCHIVE: helpchain_school_20261219T074610Z_50461486020.dump
     steps:
       - name: Validate S3-only configuration
         shell: bash
@@ -56,7 +56,7 @@ jobs:
           with open(archive + ".manifest.json", encoding="utf-8") as f:
               manifest = json.load(f)
           assert manifest.get("archive") == archive, "Manifest archive mismatch"
-          assert str(manifest.get("run_id")) == "48039807429", "Source run mismatch"
+          assert str(manifest.get("run_id")) == "50461486020", "Source run mismatch"
           assert manifest.get("source") == "helpchain-school-pilot", "Source mismatch"
           print("PASS: S3 download, SHA-256, and manifest")
           PY
