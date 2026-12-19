@@ -1,4 +1,4 @@
-name: School DB S3 Restore Drill (Manual)
+name: Main DB S3 Restore Drill (Manual)
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: school-db-restore-drill
+  group: main-db-restore-drill
   cancel-in-progress: false
 
 jobs:
@@ -17,19 +17,15 @@ jobs:
     env:
       AWS_REGION: ${{ secrets.AWS_REGION }}
       S3_BUCKET: ${{ secrets.S3_BUCKET }}
-      ARCHIVE: helpchain_school_20261219T074610Z_50461486020.dump
+      ARCHIVE: helpchain_prod_20261219T060516Z.sql.gz
+
     steps:
-      - name: Validate S3-only configuration
+      - name: Validate S3 configuration
         shell: bash
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
           set -euo pipefail
-          for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION S3_BUCKET; do
-            if [[ -z "${!name:-}" ]]; then echo "::error::Missing ${name}"; exit 1; fi
-          done
-          [[ "$AWS_REGION" == "eu-central-1" && "$S3_BUCKET" == "helpchain-prod-backups" ]] || exit 1
+          [[ "$AWS_REGION" == "eu-central-1" ]]
+          [[ "$S3_BUCKET" == "helpchain-prod-backups" ]]
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c
@@ -38,53 +34,79 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Download and independently verify S3 archive
+      - name: Download and verify archive
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          mkdir -p "$RUNNER_TEMP/school-restore-drill"
-          cd "$RUNNER_TEMP/school-restore-drill"
-          prefix="school/postgres"
+          mkdir -p "$RUNNER_TEMP/main-restore"
+          cd "$RUNNER_TEMP/main-restore"
+
           for suffix in "" ".sha256" ".manifest.json"; do
-            aws s3 cp "s3://${S3_BUCKET}/${prefix}/${ARCHIVE}${suffix}" "./${ARCHIVE}${suffix}" --region "$AWS_REGION" --only-show-errors
+            aws s3 cp "s3://${S3_BUCKET}/postgres/${ARCHIVE}${suffix}" "./${ARCHIVE}${suffix}" --only-show-errors
           done
+
           sha256sum --status -c "${ARCHIVE}.sha256"
+          gzip -t "$ARCHIVE"
+
           python3 - <<'PY'
-          import json, os
-          archive = os.environ["ARCHIVE"]
-          with open(archive + ".manifest.json", encoding="utf-8") as f:
-              manifest = json.load(f)
-          assert manifest.get("archive") == archive, "Manifest archive mismatch"
-          assert str(manifest.get("run_id")) == "50461486020", "Source run mismatch"
-          assert manifest.get("source") == "helpchain-school-pilot", "Source mismatch"
-          print("PASS: S3 download, SHA-256, and manifest")
+          import hashlib, json, os
+          a = os.environ["ARCHIVE"]
+          with open(a + ".manifest.json") as f:
+              m = json.load(f)
+          with open(a, "rb") as f:
+              digest = hashlib.file_digest(f, "sha256").hexdigest()
+          assert m["backup_file"] == a
+          assert m["source"] == "Neon Postgres"
+          assert m["repository"] == os.environ["GITHUB_REPOSITORY"]
+          assert m["sha256"] == digest
+          assert m["size_bytes"] == os.path.getsize(a)
+          assert m["s3_key_backup"] == "postgres/" + a
+          print("PASS: archive, checksum and manifest")
           PY
 
-      - name: Restore into isolated PostgreSQL 18 and check school schema
+      - name: Isolated PostgreSQL 17 restore
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/school-restore-drill"
-          container="school-restore-${GITHUB_RUN_ID}"
-          cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+          cd "$RUNNER_TEMP/main-restore"
+          container="main-restore-${GITHUB_RUN_ID}"
+          cleanup() {
+            docker rm -fv "$container" >/dev/null 2>&1 || true
+          }
           trap cleanup EXIT
-          docker run -d --name "$container" --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18 >/dev/null
+
+          docker run -d --name "$container" --network none \
+            -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
+
           for i in $(seq 1 45); do
-            if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then
+              break
+            fi
             sleep 1
           done
-          docker exec "$container" pg_isready -U postgres >/dev/null
-          docker exec "$container" createdb -U postgres school_restore
-          docker run --rm -i postgres:18 pg_restore --list < "$ARCHIVE" > /dev/null
-          docker exec -i "$container" pg_restore -U postgres -d school_restore --exit-on-error --no-owner --no-acl < "$ARCHIVE"
-          result=$(docker exec "$container" psql -U postgres -d school_restore -At -v ON_ERROR_STOP=1 -c "
-            SELECT count(*) FROM information_schema.tables
-            WHERE table_schema='public' AND table_name IN
-            ('parent_contacts','parent_access_tokens','school_announcements','school_events');
-          ")
-          if [[ "$result" != "4" ]]; then
-            echo "::error::Expected school schema tables not restored"
+
+          docker exec "$container" pg_isready -U postgres
+          docker exec "$container" createdb -U postgres main_restore
+
+          if ! gzip -dc "$ARCHIVE" | docker exec -i "$container" \
+            psql -X -U postgres -d main_restore -v ON_ERROR_STOP=1 \
+            > restore.log 2>&1; then
+            echo "::error::Isolated restore failed"
             exit 1
           fi
-          echo "PASS: PostgreSQL 18 isolated restore; 4 required school tables present (no row data printed)"
+
+          tables=$(docker exec "$container" psql -X -U postgres \
+            -d main_restore -At -v ON_ERROR_STOP=1 \
+            -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';")
+
+          revision=$(docker exec "$container" psql -X -U postgres \
+            -d main_restore -At -v ON_ERROR_STOP=1 \
+            -c "SELECT version_num FROM public.alembic_version;")
+
+          [[ "$tables" -gt 0 ]]
+          [[ -n "$revision" ]]
+
+          echo "PASS: PostgreSQL 17 isolated restore"
+          echo "Restored tables: $tables"
+          echo "Alembic revision: $revision"
