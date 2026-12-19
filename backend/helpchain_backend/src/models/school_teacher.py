@@ -1,5 +1,5 @@
 """School-scoped teacher identities, one-time access tokens and class grants."""
-from datetime import UTC, datetime, timezone
+from datetime import UTC, datetime
 
 from backend.extensions import db
 

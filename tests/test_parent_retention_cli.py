@@ -1,4 +1,5 @@
 """Manual parent retention command safeguards."""
+
 from datetime import timedelta
 
 from backend.models import Structure, utc_now
@@ -12,10 +13,15 @@ def test_retention_cli_guards(app, session, monkeypatch):
     sid = school.id
     now = utc_now()
     for i in range(2):
-        session.add(ParentContact(
-            structure_id=sid, email=f"cli-{i}@test.local", is_active=False,
-            deleted_at=now-timedelta(days=40), retention_until=now-timedelta(days=1),
-        ))
+        session.add(
+            ParentContact(
+                structure_id=sid,
+                email=f"cli-{i}@test.local",
+                is_active=False,
+                deleted_at=now - timedelta(days=40),
+                retention_until=now - timedelta(days=1),
+            )
+        )
     session.commit()
     runner = app.test_cli_runner()
     args = ["school-parents.retention", "--structure-id", str(sid)]
@@ -26,10 +32,15 @@ def test_retention_cli_guards(app, session, monkeypatch):
     result = runner.invoke(args=args)
     assert result.exit_code == 0
     assert "DRY RUN: 2" in result.output
-    assert runner.invoke(args=args+["--apply", "--confirm-delete"]).exit_code != 0
+    assert runner.invoke(args=args + ["--apply", "--confirm-delete"]).exit_code != 0
     monkeypatch.setenv("SCHOOL_PARENT_RETENTION_ENABLED", "true")
-    assert runner.invoke(args=args+["--apply"]).exit_code != 0
-    assert runner.invoke(args=args+["--apply", "--confirm-delete", "--max-deletes", "1"]).exit_code != 0
+    assert runner.invoke(args=args + ["--apply"]).exit_code != 0
+    assert (
+        runner.invoke(
+            args=args + ["--apply", "--confirm-delete", "--max-deletes", "1"]
+        ).exit_code
+        != 0
+    )
     assert ParentContact.query.filter_by(structure_id=sid).count() == 2
-    assert runner.invoke(args=args+["--apply", "--confirm-delete"]).exit_code == 0
+    assert runner.invoke(args=args + ["--apply", "--confirm-delete"]).exit_code == 0
     assert ParentContact.query.filter_by(structure_id=sid).count() == 0

@@ -3,6 +3,7 @@
 The ORM now declares the unique targets already introduced by revisions
 20261203_1300 and 20261205_1200. No schema or data changes are required.
 """
+
 import sqlalchemy as sa
 from alembic import op
 

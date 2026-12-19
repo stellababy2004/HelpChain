@@ -1318,10 +1318,11 @@ def create_app(config_object=None) -> Flask:
         if os.getenv("HC_ECOLE_STAGING") != "1":
             raise click.ClickException("Retention disabled outside school runtime")
         if apply and (
-            not confirm_delete
-            or os.getenv("SCHOOL_PARENT_RETENTION_ENABLED") != "true"
+            not confirm_delete or os.getenv("SCHOOL_PARENT_RETENTION_ENABLED") != "true"
         ):
-            raise click.ClickException("Deletion requires explicit confirmation and enabled flag")
+            raise click.ClickException(
+                "Deletion requires explicit confirmation and enabled flag"
+            )
         from .services.parent_retention import purge_expired_parent_contacts
 
         try:
@@ -1329,12 +1330,15 @@ def create_app(config_object=None) -> Flask:
                 structure_id=structure_id, dry_run=not apply, max_deletes=max_deletes
             )
         except Exception:
-            raise click.ClickException("Retention refused or failed; no details logged") from None
+            raise click.ClickException(
+                "Retention refused or failed; no details logged"
+            ) from None
         if apply:
             click.echo(f"Deleted {count} eligible parent contact(s)")
         else:
-            click.echo(f"DRY RUN: {count} eligible parent contact(s); no records deleted")
-
+            click.echo(
+                f"DRY RUN: {count} eligible parent contact(s); no records deleted"
+            )
 
     @app.cli.command("notifications.process")
     def notifications_process():
