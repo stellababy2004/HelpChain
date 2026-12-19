@@ -1308,6 +1308,38 @@ def create_app(config_object=None) -> Flask:
             stats["retried"],
         )
 
+    @app.cli.command("school-parents.retention")
+    @click.option("--structure-id", type=click.IntRange(min=1), required=True)
+    @click.option("--apply", is_flag=True)
+    @click.option("--confirm-delete", is_flag=True)
+    @click.option("--max-deletes", type=click.IntRange(1, 100), default=25)
+    def school_parents_retention(structure_id, apply, confirm_delete, max_deletes):
+        """School-only retention; dry-run unless explicitly authorized."""
+        if os.getenv("HC_ECOLE_STAGING") != "1":
+            raise click.ClickException("Retention disabled outside school runtime")
+        if apply and (
+            not confirm_delete or os.getenv("SCHOOL_PARENT_RETENTION_ENABLED") != "true"
+        ):
+            raise click.ClickException(
+                "Deletion requires explicit confirmation and enabled flag"
+            )
+        from .services.parent_retention import purge_expired_parent_contacts
+
+        try:
+            count = purge_expired_parent_contacts(
+                structure_id=structure_id, dry_run=not apply, max_deletes=max_deletes
+            )
+        except Exception:
+            raise click.ClickException(
+                "Retention refused or failed; no details logged"
+            ) from None
+        if apply:
+            click.echo(f"Deleted {count} eligible parent contact(s)")
+        else:
+            click.echo(
+                f"DRY RUN: {count} eligible parent contact(s); no records deleted"
+            )
+
     @app.cli.command("notifications.process")
     def notifications_process():
         """Process pending notification jobs."""

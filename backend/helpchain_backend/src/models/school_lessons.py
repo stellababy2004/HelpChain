@@ -1,7 +1,10 @@
 """Class-based school lessons, isolated from production HelpChain."""
 from __future__ import annotations
+
 from datetime import UTC, datetime
+
 from backend.extensions import db
+
 
 def _now():
     return datetime.now(UTC)
@@ -14,7 +17,10 @@ class SchoolClass(db.Model):
     structure_id = db.Column(db.Integer, db.ForeignKey("structures.id"), nullable=False, index=True)
     name = db.Column(db.String(120), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now)
-    __table_args__ = (db.UniqueConstraint("structure_id", "name", name="uq_school_class_structure_name"),)
+    __table_args__ = (
+        db.UniqueConstraint("structure_id", "name", name="uq_school_class_structure_name"),
+        db.UniqueConstraint("structure_id", "id", name="uq_school_classes_structure_id"),
+    )
 
 
 class SchoolLesson(db.Model):
@@ -33,6 +39,7 @@ class SchoolLesson(db.Model):
     published_at = db.Column(db.DateTime(timezone=True), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now)
     __table_args__ = (
+        db.UniqueConstraint("structure_id", "id", name="uq_school_lessons_structure_id"),
         db.CheckConstraint("length(trim(title)) > 0", name="ck_school_lesson_title"),
         db.CheckConstraint("(created_by_admin_id IS NOT NULL AND created_by_teacher_id IS NULL) OR (created_by_admin_id IS NULL AND created_by_teacher_id IS NOT NULL)", name="ck_school_lesson_author_exactly_one"),
     )

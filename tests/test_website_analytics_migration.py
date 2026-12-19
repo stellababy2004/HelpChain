@@ -78,4 +78,7 @@ def test_website_analytics_revision_is_the_single_head():
     assert teacher_activity.down_revision == school_gallery.revision
     parent_activity = scripts.get_revision("20261216_1300")
     assert parent_activity.down_revision == teacher_activity.revision
-    assert heads == [parent_activity.revision]
+    retention_guard = scripts.get_revision("20261219_1200")
+    assert retention_guard is not None
+    assert retention_guard.down_revision == parent_activity.revision
+    assert heads == [retention_guard.revision]
