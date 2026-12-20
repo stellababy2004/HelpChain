@@ -118,11 +118,11 @@ def test_parent_self_service_records_delivery_exception_without_leaking_recipien
 def test_parent_self_service_rate_limit_is_enforced(client):
     responses = [
         client.post("/parents/request-link", data={"email": "unknown@test.local"})
-        for _ in range(4)
+        for _ in range(31)
     ]
 
-    assert [response.status_code for response in responses[:3]] == [200, 200, 200]
-    assert responses[3].status_code == 429
+    assert [response.status_code for response in responses[:30]] == [200] * 30
+    assert responses[30].status_code == 429
 
 
 def test_magic_link_expiry_and_replay(client, session):
@@ -507,3 +507,20 @@ def test_parent_access_inflight_expired_lease_does_not_duplicate_delivery(sessio
     assert job.status == "done"
     assert len(sends) == 1
     assert ParentAccessToken.query.filter_by(parent_contact_id=parent.id, used_at=None).count() == 1
+
+
+def test_shared_school_ip_allows_distinct_parents(client, session, app, monkeypatch):
+    one, _, _, p1, p2, _ = _seed(session)
+    others = [ParentContact(structure_id=one.id, email=f"parent-{i}@test.local") for i in range(8)]
+    session.add_all(others)
+    session.commit()
+    parents = [p1, p2, *others]
+    app.config["PARENT_COMMUNICATION_SELF_SERVICE_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ENABLED"] = True
+    app.config["PARENT_COMMUNICATION_EMAIL_ALLOWLIST"] = ",".join(p.email for p in parents)
+    queued = []
+    monkeypatch.setattr("backend.helpchain_backend.src.routes.parent_portal._queue_invitation", lambda contact: queued.append(contact.id))
+    for parent in parents:
+        response = client.post("/parents/request-link", data={"email": parent.email}, environ_overrides={"REMOTE_ADDR": "192.0.2.10"})
+        assert response.status_code == 200
+    assert queued == [p.id for p in parents]

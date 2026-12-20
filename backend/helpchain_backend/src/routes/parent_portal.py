@@ -274,7 +274,7 @@ def parent_rate_limited(error):
 
 
 @parent_bp.post("/request-link")
-@limiter.limit("3 per hour")
+@limiter.limit("30 per hour")
 def parent_request_link():
     """Privacy-preserving, rate-limited request for an existing parent's login link."""
     import re
