@@ -1667,6 +1667,24 @@ def inject_template_helpers():
     }
 
 
+@main_bp.get("/help")
+def school_help_center():
+    host = request.host.split(":", 1)[0].lower()
+    if not (
+        host == "helpchain-ecole-staging.onrender.com"
+        or (
+            host == "ecole.helpchain.live"
+            and os.environ.get("SCHOOL_PILOT_MODE", "").lower() == "true"
+        )
+    ):
+        abort(404)
+    locale = request.args.get("lang", "bg").strip().lower()
+    return render_template(
+        "school_help_center.html",
+        school_locale=locale if locale in {"bg", "fr"} else "bg",
+    )
+
+
 @main_bp.route("/", methods=["GET"])
 def index():
     """Главна страница; isolated school hosts use the school landing page."""
