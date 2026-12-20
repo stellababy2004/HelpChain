@@ -42,6 +42,26 @@ def test_school_help_center_browser(client, monkeypatch, tmp_path):
                 page.locator('a[lang="fr"]').click()
                 assert page.locator("html").get_attribute("lang") == "fr"
                 assert page.locator("summary").count() == 8
+                for lang in ("bg", "fr"):
+                    page.goto(f"https://ecole.helpchain.live/help?lang={lang}")
+                    assert page.locator(".help-shot img").count() == 8
+                    for index in range(8):
+                        details = page.locator("details").nth(index)
+                        details.locator("summary").click()
+                        img = details.locator(".help-shot img")
+                        img.scroll_into_view_if_needed()
+                        assert img.evaluate(
+                            "(img) => img.decode().then(() => img.naturalWidth > 0)"
+                        )
+                        assert img.get_attribute("src").endswith(f"-{lang}.webp")
+                        assert img.get_attribute("alt")
+                        assert details.locator(".help-shot a").get_attribute(
+                            "href"
+                        ) == img.get_attribute("src")
+                        assert page.evaluate(
+                            "document.documentElement.scrollWidth <= innerWidth"
+                        )
+                        details.locator("summary").click()
                 page.close()
         finally:
             browser.close()
