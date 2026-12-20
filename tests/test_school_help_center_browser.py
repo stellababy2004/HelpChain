@@ -1,7 +1,13 @@
+import os
+
+
 def test_school_help_center_browser(client, monkeypatch, tmp_path):
     from playwright.sync_api import sync_playwright
 
     monkeypatch.setenv("SCHOOL_PILOT_MODE", "true")
+    # Keep the Linux Edge Unix socket path below the OS limit.
+    if os.name == "posix":
+        monkeypatch.setenv("TMPDIR", "/tmp")
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", headless=True)
         try:
