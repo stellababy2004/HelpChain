@@ -21021,3 +21021,19 @@ msgstr "KB"
 
 msgid "Galerie"
 msgstr "Галерия"
+
+
+msgid "— HelpChain École"
+msgstr "— HelpChain Училище"
+
+
+msgid "HelpChain École"
+msgstr "HelpChain Училище"
+
+
+msgid "Български"
+msgstr "Български език"
+
+
+msgid "Français"
+msgstr "Френски"
