@@ -20800,3 +20800,19 @@ msgstr "KB"
 
 msgid "Galerie"
 msgstr "Gallery"
+
+
+msgid "— HelpChain École"
+msgstr "— HelpChain School"
+
+
+msgid "HelpChain École"
+msgstr "HelpChain School"
+
+
+msgid "Български"
+msgstr "Bulgarian"
+
+
+msgid "Français"
+msgstr "French"

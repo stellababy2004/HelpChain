@@ -21560,3 +21560,19 @@ msgstr "Ko"
 
 msgid "Galerie"
 msgstr "Galerie"
+
+
+msgid "— HelpChain École"
+msgstr "— HelpChain École"
+
+
+msgid "HelpChain École"
+msgstr "HelpChain École"
+
+
+msgid "Български"
+msgstr "Bulgare"
+
+
+msgid "Français"
+msgstr "Français"
