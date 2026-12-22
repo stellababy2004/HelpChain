@@ -117,12 +117,14 @@ from ..services.telemetry_policy import (
     get_client_ip,
 )
 from ..statuses import normalize_request_status
+from .ecole_demo_preview import register_demo_preview
 
 logger = logging.getLogger(__name__)
 
 COUNTRIES_SUPPORTED = ["FR", "CH", "CA", "BG"]
 
 main_bp = Blueprint("main", __name__)
+register_demo_preview(main_bp)
 
 _SCHEMA_TABLE_EXISTS_CACHE: dict[str, bool] = {}
 _PUBLIC_SEO_CANONICAL_ENDPOINTS: dict[str, str] = {
