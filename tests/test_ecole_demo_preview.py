@@ -31,9 +31,10 @@ def test_guards():
             assert client.get(ROUTE, base_url=STAGE).status_code == 404
         with patch.dict(os.environ, FLAGS, clear=True):
             assert client.get(ROUTE, base_url=PROD).status_code == 404
-            assert client.get(
-                ROUTE, base_url=STAGE.replace("https:", "http:")
-            ).status_code == 404
+            assert (
+                client.get(ROUTE, base_url=STAGE.replace("https:", "http:")).status_code
+                == 404
+            )
             assert client.post(ROUTE, base_url=STAGE).status_code == 405
             assert client.get(ROUTE + "/unknown.js", base_url=STAGE).status_code == 404
             res = client.get(ROUTE, base_url=STAGE)
