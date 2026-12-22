@@ -43,6 +43,7 @@ try:
 except Exception:  # pragma: no cover - keep runtime optional
     Redis = None
 
+from .ecole_demo_preview import register_demo_preview
 from ..authz import can_view_request
 from backend.core.tenant import current_structure_id
 from ..constants.categories import (
@@ -123,6 +124,7 @@ logger = logging.getLogger(__name__)
 COUNTRIES_SUPPORTED = ["FR", "CH", "CA", "BG"]
 
 main_bp = Blueprint("main", __name__)
+register_demo_preview(main_bp)
 
 _SCHEMA_TABLE_EXISTS_CACHE: dict[str, bool] = {}
 _PUBLIC_SEO_CANONICAL_ENDPOINTS: dict[str, str] = {
