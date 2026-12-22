@@ -43,7 +43,6 @@ try:
 except Exception:  # pragma: no cover - keep runtime optional
     Redis = None
 
-from .ecole_demo_preview import register_demo_preview
 from ..authz import can_view_request
 from backend.core.tenant import current_structure_id
 from ..constants.categories import (
@@ -118,6 +117,7 @@ from ..services.telemetry_policy import (
     get_client_ip,
 )
 from ..statuses import normalize_request_status
+from .ecole_demo_preview import register_demo_preview
 
 logger = logging.getLogger(__name__)
 

@@ -1,10 +1,13 @@
 """Staging-only, offline synthetic preview. No intake, DB, Notion or mail calls."""
+
 import os
 from pathlib import Path
+
 from flask import abort, request, send_from_directory
 
 ASSETS = Path(__file__).with_name("ecole_demo_preview_assets")
 STAGING_HOST = "helpchain-ecole-staging.onrender.com"
+
 
 def preview(filename="demo.html"):
     if (
@@ -21,6 +24,14 @@ def preview(filename="demo.html"):
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
+
 def register_demo_preview(bp):
-    bp.add_url_rule("/demo-ecole-preview", "ecole_demo_preview", preview, methods=["GET"])
-    bp.add_url_rule("/demo-ecole-preview/<filename>", "ecole_demo_preview_asset", preview, methods=["GET"])
+    bp.add_url_rule(
+        "/demo-ecole-preview", "ecole_demo_preview", preview, methods=["GET"]
+    )
+    bp.add_url_rule(
+        "/demo-ecole-preview/<filename>",
+        "ecole_demo_preview_asset",
+        preview,
+        methods=["GET"],
+    )
