@@ -4,6 +4,7 @@ Run: python HelpChain-Ecole-Test-Intake.py --self-test request.json
 No public listener; never mount in production. SQLite is test-only.
 """
 import argparse
+import os
 import copy
 import hashlib
 import json
@@ -122,19 +123,32 @@ def reject_constant(_):
 
 class Receiver:
     """Explicit enablement; test-only DB directory must already exist and be private."""
-    def __init__(self, directory, *, enabled=False, limit=12, clock=time.time):
+    def __init__(self, directory=None, *, enabled=False, limit=12, clock=time.time):
         self.enabled=enabled
         self.limit=limit
         self.clock=clock
         self.key=secrets.token_bytes(32)
+        self._temporary = None
+        if directory is None:
+            # Python >=3.13 creates Windows mode-0700 directories with restricted ACLs.
+            if os.name == "nt" and sys.version_info < (3, 13):
+                raise ValueError("Windows synthetic tests require Python 3.13+")
+            self._temporary = tempfile.TemporaryDirectory(prefix="hc-ecole-receipts-")
+            directory = self._temporary.name
+        elif os.name == "nt":
+            raise ValueError("Windows requires receiver-owned temporary directory")
         directory=Path(directory)
-        if not directory.is_dir() or directory.is_symlink() or directory.stat().st_mode & 0o077:
+        if not directory.is_dir() or directory.is_symlink() or (os.name != "nt" and directory.stat().st_mode & 0o077):
             raise ValueError("private test directory required")
         self.db=directory/"ecole-test-receipts.sqlite3"
         if enabled:
             with self.connect() as c:
                 c.execute("CREATE TABLE IF NOT EXISTS receipts (request_id TEXT PRIMARY KEY, digest TEXT NOT NULL, receipt TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status='TEST_REVIEW_ONLY'))")
                 c.execute("CREATE TABLE IF NOT EXISTS rate (bucket INTEGER PRIMARY KEY, count INTEGER NOT NULL)")
+    def close(self):
+        if self._temporary is not None:
+            self._temporary.cleanup()
+            self._temporary = None
     @contextmanager
     def connect(self):
         if self.db.is_symlink():
