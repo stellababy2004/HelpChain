@@ -6,6 +6,7 @@ from flask import Blueprint, abort, current_app, jsonify, request
 from flask_limiter import Limiter
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.exceptions import BadRequest, ServiceUnavailable
 
 from ..services.ecole_sales.cloud_queue import enqueue
 from ..services.ecole_sales.rate_limit import consume_request
@@ -97,10 +98,10 @@ def register_public_intake(app, limiter):
 
         try:
             result = enqueue(engine, raw, enabled=True)
-        except ValueError:
-            abort(400)
-        except SQLAlchemyError:
-            abort(503)
+        except ValueError as exc:
+            raise BadRequest() from exc
+        except SQLAlchemyError as exc:
+            raise ServiceUnavailable() from exc
 
         response = jsonify(
             accepted=True,
