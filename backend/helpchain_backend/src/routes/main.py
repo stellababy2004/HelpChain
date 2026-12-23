@@ -118,6 +118,7 @@ from ..services.telemetry_policy import (
 )
 from ..statuses import normalize_request_status
 from .ecole_demo_preview import register_demo_preview
+from .ecole_proxy_diagnostic import register_proxy_diagnostic
 
 logger = logging.getLogger(__name__)
 
@@ -125,6 +126,7 @@ COUNTRIES_SUPPORTED = ["FR", "CH", "CA", "BG"]
 
 main_bp = Blueprint("main", __name__)
 register_demo_preview(main_bp)
+register_proxy_diagnostic(main_bp)
 
 _SCHEMA_TABLE_EXISTS_CACHE: dict[str, bool] = {}
 _PUBLIC_SEO_CANONICAL_ENDPOINTS: dict[str, str] = {
