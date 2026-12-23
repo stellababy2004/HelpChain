@@ -120,4 +120,3 @@ def strict_pairs(pairs):
 
 def reject_constant(_):
     raise Blocked("INVALID_JSON")
-
