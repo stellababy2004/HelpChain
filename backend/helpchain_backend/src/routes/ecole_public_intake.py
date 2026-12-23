@@ -1,8 +1,6 @@
 """Disabled-by-default synthetic staging intake."""
 
 import os
-import time
-import hashlib
 
 from flask import Blueprint, abort, current_app, jsonify, request
 from flask_wtf.csrf import CSRFProtect
@@ -10,7 +8,7 @@ from flask_limiter import Limiter
 from sqlalchemy.exc import SQLAlchemyError
 
 from ..services.ecole_sales.cloud_queue import enqueue
-from ..services.ecole_sales.rate_limit import consume
+from ..services.ecole_sales.rate_limit import consume_request
 from ..services.ecole_sales.validation import MAX_BODY
 
 
@@ -78,16 +76,22 @@ def register_public_intake(app, limiter):
         if engine.url.database != ":memory:":
             abort(503)
 
-        now = int(time.time())
-        ip = request.remote_addr or "unknown"
-        ip_hash = hashlib.sha256(ip.encode("utf-8")).hexdigest()
+        secret = current_app.config.get(
+            "HC_ECOLE_QUOTA_SECRET"
+        )
+
+        if not isinstance(secret, bytes) or len(secret) < 32:
+            abort(503)
+
+        if not request.remote_addr:
+            abort(503)
 
         try:
-            if not consume(engine, "ip:" + ip_hash, now // 60, 5):
+            if not consume_request(
+                engine, request.remote_addr, secret
+            ):
                 abort(429)
-            if not consume(engine, "global", now // 86400, 100):
-                abort(429)
-        except SQLAlchemyError:
+        except (SQLAlchemyError, ValueError):
             abort(503)
 
         raw = request.stream.read(MAX_BODY + 1)

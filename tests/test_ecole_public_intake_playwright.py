@@ -49,6 +49,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
     app.config.update(
         TESTING=True,
         SECRET_KEY=secrets.token_hex(32),
+        HC_ECOLE_QUOTA_SECRET=secrets.token_bytes(32),
     )
 
     CSRFProtect(app)
@@ -213,6 +214,22 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
             monkeypatch.setenv("HC_ECOLE_PUBLIC_INTAKE", "true")
             client.get("/demo-ecole-preview", base_url=ORIGIN)
             raw, headers = payloads[0]
+
+            saved_secret = app.config.pop(
+                "HC_ECOLE_QUOTA_SECRET"
+            )
+
+            response = client.post(
+                "/api/ecole/public-test",
+                base_url=ORIGIN,
+                headers=headers,
+                data=raw,
+                environ_overrides={"REMOTE_ADDR": "192.0.2.99"},
+            )
+            assert response.status_code == 503
+            print("PASS: Missing HMAC secret fails closed")
+
+            app.config["HC_ECOLE_QUOTA_SECRET"] = saved_secret
 
             quota_metadata.drop_all(engine)
 
