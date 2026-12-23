@@ -138,6 +138,10 @@
                   <a class="hc-admin-shellnav__link {{ 'is-active' if is_platform_active else '' }}" href="{{ url_for('admin.admin_structures') }}" {% if is_platform_active %}aria-current="page"{% endif %}>{{ _('Plateforme') }}</a>
                 {% endif %}
                 {% endif %}
+
+                {% if adaptive_global_admin and current_user.structure_id is none and ecole_sales_director_enabled|default(false) %}
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/ecole/customer-requests') else '' }}" href="{{ url_for('admin.admin_ecole_sales_director') }}">AI Sales Director</a>
+                {% endif %}
               </nav>
             </div>
           </div>

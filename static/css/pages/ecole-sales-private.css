@@ -1,0 +1,59 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #172554;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+.sales-private {
+  max-width: 860px;
+  margin: 32px auto;
+  padding: 20px;
+}
+header, section {
+  background: white;
+  padding: 24px;
+  border: 1px solid #dbe4ee;
+  border-radius: 14px;
+  margin: 16px 0;
+}
+header { border-top: 5px solid #2563eb; }
+h1, h2 { margin-top: 0; }
+a { color: #1d4ed8; }
+dt { color: #475569; font-size: 14px; }
+dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+.price { color: #047857; font-size: 32px; font-weight: 700; }
+.status {
+  display: inline-block;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.review-actions button {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.review-actions button[data-decision="APPROVED"] {
+  background: #047857;
+}
+.review-actions button[data-decision="REJECTED"] {
+  background: #b91c1c;
+}
+.review-actions button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}

@@ -18889,3 +18889,254 @@ def admin_ops_action_queue_assign_v1(request_id):
             "status": getattr(r, "status", None),
         }
     )
+
+
+def _require_ecole_sales_access():
+    from ..admin_actor import resolve_session_admin_actor
+
+    if os.environ.get("HC_ECOLE_CUSTOMER_REVIEW") != "true":
+        abort(404)
+
+    if not request.is_secure:
+        abort(403)
+
+    if request.headers.get("Authorization"):
+        abort(403)
+
+    actor = resolve_session_admin_actor()
+
+    if (
+        not actor.has_founder_global_access
+        or actor.auth_source != "session"
+        or actor.structure_id is not None
+        or actor.raw_admin is None
+        or actor.raw_admin.structure_id is not None
+        or not current_user.is_authenticated
+        or actor.admin_id != current_user.id
+        or session.get("admin_user_id") != actor.admin_id
+        or session.get("admin_logged_in") is not True
+    ):
+        abort(403)
+
+    version_response = enforce_admin_session_version(require_version=True)
+    if version_response is not None:
+        return None, version_response
+
+    if (
+        current_app.config.get("MFA_ENABLED") is not True
+        or current_app.config.get("REQUIRE_ADMIN_MFA") is not True
+        or not actor.raw_admin.mfa_enabled
+        or not actor.raw_admin.totp_secret
+        or not _mfa_ok_is_valid()
+    ):
+        abort(403)
+
+    verified = session.get("admin_mfa_last_verified")
+    ttl = current_app.config.get("ADMIN_MFA_STEPUP_TTL_SECONDS", 600)
+
+    if (
+        type(verified) is not int
+        or type(ttl) is not int
+        or ttl <= 0
+        or not 0 <= int(time.time()) - verified < min(ttl, 600)
+        or session.get("admin_mfa_user_id") != actor.admin_id
+    ):
+        abort(403)
+
+    return actor, None
+
+
+@admin_bp.post("/ecole/customer-requests/<request_id>/review")
+@login_required
+@admin_required
+@admin_role_required("superadmin")
+def ecole_customer_review(request_id):
+    from flask_wtf.csrf import CSRFProtect
+
+    from ..services.ecole_sales.customer_queue import review_request
+
+    actor, denied_response = _require_ecole_sales_access()
+    if denied_response is not None:
+        return denied_response
+
+    csrf = current_app.extensions.get("csrf")
+
+    if (
+        not isinstance(csrf, CSRFProtect)
+        or current_app.config.get("WTF_CSRF_ENABLED") is not True
+        or "POST" not in current_app.config.get("WTF_CSRF_METHODS", set())
+    ):
+        abort(503)
+
+    csrf.protect()
+
+    if request.mimetype != "application/json":
+        abort(415)
+
+    if not request.content_length or request.content_length > 512:
+        abort(400)
+
+    def strict_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("DUPLICATE_FIELD")
+            result[key] = value
+        return result
+
+    try:
+        data = json.loads(
+            request.stream.read(513),
+            object_pairs_hook=strict_pairs,
+        )
+    except (ValueError, UnicodeError, RecursionError):
+        abort(400)
+
+    if (
+        not isinstance(data, dict)
+        or set(data) != {"decision"}
+        or data["decision"] not in ("APPROVED", "REJECTED")
+        or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
+    ):
+        abort(400)
+
+    try:
+        result = review_request(
+            db.engine,
+            request_id,
+            data["decision"],
+            actor.admin_id,
+            enabled=True,
+        )
+    except ValueError as exc:
+        if str(exc) == "REQUEST_NOT_REVIEWABLE":
+            abort(409)
+        abort(400)
+
+    response = jsonify(result)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@admin_bp.get("/ecole/customer-requests")
+@login_required
+@admin_required
+@admin_role_required("superadmin")
+def admin_ecole_sales_director():
+    from datetime import UTC, datetime
+
+    from sqlalchemy import func, inspect, select
+
+    from ..services.ecole_sales.customer_queue import queue
+
+    actor, denied_response = _require_ecole_sales_access()
+    if denied_response is not None:
+        return denied_response
+
+    available = inspect(db.engine).has_table(queue.name)
+    metrics = {
+        "REVIEW_REQUIRED": 0,
+        "APPROVED": 0,
+        "REJECTED": 0,
+    }
+
+    requests_list = []
+
+    if available:
+        with db.engine.connect() as conn:
+            rows = conn.execute(
+                select(queue.c.status, func.count())
+                .where(queue.c.retention_until > datetime.now(UTC))
+                .group_by(queue.c.status)
+            )
+            requests_list = (
+                conn.execute(
+                    select(
+                        queue.c.request_id,
+                        queue.c.status,
+                        queue.c.created_at,
+                        queue.c.retention_until,
+                    )
+                    .where(queue.c.retention_until > datetime.now(UTC))
+                    .order_by(
+                        queue.c.created_at.desc(),
+                        queue.c.request_id.desc(),
+                    )
+                    .limit(50)
+                )
+                .mappings()
+                .all()
+            )
+
+            for status, count in rows:
+                if status in metrics:
+                    metrics[status] = count
+
+    return current_app.response_class(
+        render_template(
+            "admin/ecole_sales_director.html",
+            metrics=metrics,
+            requests_list=requests_list,
+            available=available,
+        ),
+        headers={"Cache-Control": "no-store"},
+        mimetype="text/html",
+    )
+
+
+@admin_bp.get("/ecole/customer-requests/<request_id>")
+@login_required
+@admin_required
+@admin_role_required("superadmin")
+def admin_ecole_customer_detail(request_id):
+    from ..services.ecole_sales.customer_queue import read_customer_request
+
+    actor, denied_response = _require_ecole_sales_access()
+    if denied_response is not None:
+        return denied_response
+
+    if re.fullmatch(r"[0-9a-f]{32}", request_id) is None:
+        abort(404)
+
+    key = os.environ.get("HC_ECOLE_CUSTOMER_ENCRYPTION_KEY")
+
+    if not key:
+        abort(503)
+
+    try:
+        detail = read_customer_request(
+            db.engine,
+            request_id,
+            enabled=True,
+            encryption_key=key.encode("ascii"),
+        )
+    except (ValueError, UnicodeError) as exc:
+        if str(exc) == "CUSTOMER_REQUEST_NOT_FOUND":
+            abort(404)
+        abort(503)
+
+    response = current_app.response_class(
+        render_template(
+            "admin/ecole_customer_detail.html",
+            detail=detail,
+        ),
+        mimetype="text/html",
+    )
+
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; "
+        "style-src 'self'; "
+        "script-src 'self'; "
+        "connect-src 'self'; "
+        "img-src 'self' data:; "
+        "base-uri 'none'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    )
+
+    return response

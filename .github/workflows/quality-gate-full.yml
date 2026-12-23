@@ -170,6 +170,12 @@ jobs:
         run: python scripts/public_visual_audit.py --mode full --traces --base-url http://127.0.0.1:5000
       - name: Test isolated Ecole BG FR intake
         run: pytest -q -m browser tests/test_ecole_public_intake_playwright.py
+      - name: Test Ecole customer sales lifecycle
+        env:
+          MAIL_MOCK: "true"
+        run: |
+          pytest -q tests/test_ecole_public_demo_browser.py tests/test_ecole_customer_browser.py tests/test_ecole_customer_review_browser.py
+
       - name: Test mobile navigation with real Chromium
         env:
           HELPCHAIN_BASE_URL: http://127.0.0.1:5000

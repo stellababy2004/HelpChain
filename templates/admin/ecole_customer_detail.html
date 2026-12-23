@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>HelpChain - Demande confidentielle</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/ecole-sales-private.css') }}">
+</head>
+<body>
+<main class="sales-private">
+  <a href="{{ url_for('admin.admin_ecole_sales_director') }}">
+    Retour au tableau de bord
+  </a>
+
+  <header>
+    <p>HELPCHAIN / AI SALES DIRECTOR</p>
+    <h1>Demande confidentielle</h1>
+    <span class="status">{{ detail.status }}</span>
+  </header>
+
+  <section>
+    <h2>Organisation</h2>
+    <dl>
+      <dt>Nom</dt>
+      <dd>{{ detail.request.organization }}</dd>
+      <dt>Contact</dt>
+      <dd>{{ detail.request.email }}</dd>
+      <dt>Langue</dt>
+      <dd>{{ detail.request.language|upper }}</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Qualification</h2>
+    <strong>{{ detail.assessment.qualification.category }}</strong>
+    <ul>
+      {% for reason in detail.assessment.qualification.reasons %}
+      <li>{{ reason }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Proposition commerciale</h2>
+    {% if detail.assessment.offer.indicative_annual_eur is not none %}
+      <p class="price">{{ detail.assessment.offer.indicative_annual_eur }} EUR / an</p>
+    {% else %}
+      <p>Qualification complementaire requise.</p>
+    {% endif %}
+    <p>Conditions commerciales non confirmees.</p>
+    <p>Validation humaine obligatoire.</p>
+  </section>
+
+  <section>
+    <h2>Decision administrative</h2>
+    <p>{{ detail.status }}</p>
+    <p>Aucun envoi automatique. Aucun transfert CRM.</p>
+    {% if detail.status == 'REVIEW_REQUIRED' %}
+    <form id="customer-review"
+          data-endpoint="{{ url_for('admin.ecole_customer_review', request_id=detail.request_id) }}">
+      <input type="hidden" id="review-csrf" value="{{ csrf_token() }}">
+      <div class="review-actions">
+        <button type="button" data-decision="APPROVED" disabled>
+          Approuver
+        </button>
+        <button type="button" data-decision="REJECTED" disabled>
+          Refuser
+        </button>
+      </div>
+      <p id="review-result" role="status" aria-live="polite"></p>
+    </form>
+    {% endif %}
+
+  </section>
+</main>
+<script src="{{ url_for('static', filename='js/ecole_customer_review.js') }}" defer></script>
+</body>
+</html>
