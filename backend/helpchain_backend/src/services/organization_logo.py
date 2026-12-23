@@ -46,7 +46,7 @@ def normalize_organization_logo(upload: bytes) -> bytes:
 
 
 def _decode_and_normalize(upload: bytes) -> bytes:
-    with Image.open(BytesIO(upload)) as image:
+    with Image.open(BytesIO(upload), formats=["PNG", "JPEG", "WEBP"]) as image:
         if image.format not in {"PNG", "JPEG", "WEBP"}:
             raise InvalidOrganizationLogo("Format de logo non accepté.")
         if image.width < 1 or image.height < 1:

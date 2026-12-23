@@ -16,3 +16,74 @@ Official advisory: https://github.com/advisories/GHSA-rr9w-vmjp-9cg9 (updated 20
 Isolated Python 3.12.13 with Pillow 12.0.0 and Playwright 1.58.0: 15 passed, 1 warning in 6.95s, exit 0. BG/FR browser acceptance and benign TIFF rejection passed. Warning concerns in-memory rate limiting in the test environment. These results do not establish CVE remediation or non-exploitability.
 
 Keep REVIEW REQUIRED; monitor upstream patched release. No risk acceptance, suppression, dependency change or deployment authorized.
+
+
+## Isolated Pillow 13.0.0 regression evidence
+
+Date: 2026-12-23.
+PR: #309.
+Reviewed head: 548d39d428f065a0009039b4306bced733d342bf.
+Finding: pip-audit|cve-2026-137940|package:pillow.
+Advisory: GHSA-rr9w-vmjp-9cg9.
+
+### Runtime and reachability
+
+CI audit identified Pillow 13.0.0 with CVE-2026-137940.
+The audit returned no fix_versions. The package index
+reported 13.0.0 as the latest available release at review time.
+
+A separate local Python 3.12.13 environment was created
+with Pillow 13.0.0 and requirements.txt dependencies.
+The previous test environment was preserved.
+
+Tracked Python source search found no direct ImageMath,
+_imagingmath, lambda_eval or unsafe_eval references.
+Static search of installed Python dependency sources,
+excluding Pillow itself, returned no direct matches.
+
+These searches reduce evidence of application reachability
+but do not establish complete transitive non-reachability.
+
+### Defense in depth
+
+The local organization_logo.py correction restricts
+Image.open to PNG, JPEG and WEBP at format selection.
+The existing school gallery restricts Image.open to
+PNG and JPEG.
+
+This is defense in depth, not an upstream CVE fix.
+The logo correction remains local and uncommitted.
+
+### Regression results
+
+Local corrected worktree, Pillow 13.0.0:
+
+- test_ecole_image_format_regression.py: 2 passed.
+- test_organization_logo.py: 10 passed.
+- test_organization_logo_routes.py: 3 passed.
+- test_school_gallery_security.py: 4 passed.
+
+Total: 19 passed, 7 warnings, 13.15 seconds.
+Warnings concern Flask-Limiter in-memory test storage.
+No test failures.
+
+The regression execution preserved the local logo
+correction and existing worktree status.
+
+These results apply to the corrected local worktree,
+not the exact unmodified PR head or production runtime.
+
+### Disposition proposal
+
+Status: REVIEW REQUIRED.
+No false-positive classification is asserted.
+Complete CVE non-reachability is not established.
+No owner risk acceptance has been granted.
+No scanner suppression or baseline change is authorized.
+
+Monitor the upstream advisory for a patched release.
+When available, validate the fixed dependency in isolation,
+repeat regression tests and rerun the Trusted Security Gate.
+
+No commit, push, merge, deployment or production
+modification is authorized by this review.
