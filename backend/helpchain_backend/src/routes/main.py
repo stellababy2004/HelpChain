@@ -431,9 +431,7 @@ _REDIS_RL_URL = None
 
 
 def _client_ip() -> str:
-    # Minimal proxy awareness; real deployments should rely on ProxyFix + remote_addr.
-    xff = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
-    return xff or (request.remote_addr or "unknown")
+    return request.remote_addr or "unknown"
 
 
 def _rate_limit_storage_key(key: str) -> str:
