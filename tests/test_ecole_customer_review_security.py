@@ -16,7 +16,6 @@ from backend.helpchain_backend.src.services.ecole_sales.customer_queue import (
 from backend.models import utc_now
 from tests.test_ecole_customer_queue import payload
 from tests.test_professional_lead_access_control import (
-    _login_admin,
     _make_admin,
     _make_structure,
 )

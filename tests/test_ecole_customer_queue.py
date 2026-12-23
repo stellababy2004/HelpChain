@@ -202,7 +202,7 @@ def test_wrong_key_cannot_read(engine):
         Fernet(Fernet.generate_key()).decrypt(stored.encode("ascii"))
 
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import update
 

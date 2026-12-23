@@ -1,9 +1,12 @@
 from urllib.parse import urlsplit
+
+import pytest
 from playwright.sync_api import sync_playwright
 
 PUBLIC = "https://ecole.helpchain.live"
 
 
+@pytest.mark.browser
 def test_public_demo_browser(client, monkeypatch, tmp_path):
     monkeypatch.setenv("SCHOOL_PILOT_MODE", "true")
     monkeypatch.setenv("HC_ECOLE_PUBLIC_DEMO", "true")
@@ -18,9 +21,9 @@ def test_public_demo_browser(client, monkeypatch, tmp_path):
                 page = browser.new_page(viewport={"width": width, "height": 900})
                 unexpected = []
                 errors = []
-                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
 
-                def serve(route):
+                def serve(route, unexpected=unexpected):
                     req = route.request
                     url = urlsplit(req.url)
 

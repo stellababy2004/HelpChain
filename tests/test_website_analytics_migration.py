@@ -1,10 +1,10 @@
 import importlib.util
 from pathlib import Path
 
+import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from alembic.script import ScriptDirectory
-import sqlalchemy as sa
 
 
 def test_website_analytics_migration_preserves_unassigned_history(monkeypatch):
@@ -81,4 +81,10 @@ def test_website_analytics_revision_is_the_single_head():
     retention_guard = scripts.get_revision("20261219_1200")
     assert retention_guard is not None
     assert retention_guard.down_revision == parent_activity.revision
-    assert heads == [retention_guard.revision]
+    customer_queue = scripts.get_revision("20261223_1400")
+    assert customer_queue is not None
+    assert customer_queue.down_revision == retention_guard.revision
+    customer_quota = scripts.get_revision("20261223_1500")
+    assert customer_quota is not None
+    assert customer_quota.down_revision == customer_queue.revision
+    assert heads == [customer_quota.revision]

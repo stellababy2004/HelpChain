@@ -18990,7 +18990,9 @@ def ecole_customer_review(request_id):
             object_pairs_hook=strict_pairs,
         )
     except (ValueError, UnicodeError, RecursionError):
-        abort(400)
+        from werkzeug.exceptions import BadRequest
+
+        raise BadRequest() from None
 
     if (
         not isinstance(data, dict)
@@ -19009,9 +19011,11 @@ def ecole_customer_review(request_id):
             enabled=True,
         )
     except ValueError as exc:
+        from werkzeug.exceptions import BadRequest, Conflict
+
         if str(exc) == "REQUEST_NOT_REVIEWABLE":
-            abort(409)
-        abort(400)
+            raise Conflict() from None
+        raise BadRequest() from None
 
     response = jsonify(result)
     response.headers["Cache-Control"] = "no-store"
@@ -19111,9 +19115,11 @@ def admin_ecole_customer_detail(request_id):
             encryption_key=key.encode("ascii"),
         )
     except (ValueError, UnicodeError) as exc:
+        from werkzeug.exceptions import NotFound, ServiceUnavailable
+
         if str(exc) == "CUSTOMER_REQUEST_NOT_FOUND":
-            abort(404)
-        abort(503)
+            raise NotFound() from None
+        raise ServiceUnavailable() from None
 
     response = current_app.response_class(
         render_template(
