@@ -3,14 +3,13 @@
 import os
 
 from flask import Blueprint, abort, current_app, jsonify, request
-from flask_wtf.csrf import CSRFProtect
 from flask_limiter import Limiter
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.exc import SQLAlchemyError
 
 from ..services.ecole_sales.cloud_queue import enqueue
 from ..services.ecole_sales.rate_limit import consume_request
 from ..services.ecole_sales.validation import MAX_BODY
-
 
 HOST = "helpchain-ecole-staging.onrender.com"
 ORIGIN = "https://" + HOST
@@ -38,8 +37,9 @@ def register_public_intake(app, limiter):
 
     @bp.post("/api/ecole/public-test")
     @limiter.limit("5 per minute")
-    @limiter.shared_limit("100 per day", scope="ecole_synthetic_global",
-                          key_func=lambda: "global")
+    @limiter.shared_limit(
+        "100 per day", scope="ecole_synthetic_global", key_func=lambda: "global"
+    )
     def intake():
         if os.environ.get("HC_ECOLE_STAGING") != "1":
             abort(404)
@@ -76,9 +76,7 @@ def register_public_intake(app, limiter):
         if engine.url.database != ":memory:":
             abort(503)
 
-        secret = current_app.config.get(
-            "HC_ECOLE_QUOTA_SECRET"
-        )
+        secret = current_app.config.get("HC_ECOLE_QUOTA_SECRET")
 
         if not isinstance(secret, bytes) or len(secret) < 32:
             abort(503)
@@ -87,9 +85,7 @@ def register_public_intake(app, limiter):
             abort(503)
 
         try:
-            if not consume_request(
-                engine, request.remote_addr, secret
-            ):
+            if not consume_request(engine, request.remote_addr, secret):
                 abort(429)
         except (SQLAlchemyError, ValueError):
             abort(503)
@@ -106,16 +102,17 @@ def register_public_intake(app, limiter):
         except SQLAlchemyError:
             abort(503)
 
-        response = jsonify(
-            accepted=True,
-            created=result["created"],
-            synthetic=True,
-            human_review_required=True,
-            send_authorized=False,
-        )
+        else:
+            response = jsonify(
+                accepted=True,
+                created=result["created"],
+                synthetic=True,
+                human_review_required=True,
+                send_authorized=False,
+            )
 
-        response.headers["Cache-Control"] = "no-store"
-        return response
+            response.headers["Cache-Control"] = "no-store"
+            return response
 
     app.register_blueprint(bp)
     return True
