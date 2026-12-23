@@ -934,7 +934,7 @@ msgstr "Заявления"
 #: admin_dashboard.html:223 admin_dashboard.html:297 submit_request.html:275
 #: volunteer_detail.html:30
 msgid "Nom"
-msgstr ""
+msgstr "Име"
 
 #: admin/calendar.html:72 admin/calendar.html:240 admin_dashboard.html:224
 #: requests/details.html:59 requests/new.html:47 submit_request.html:280
@@ -6373,7 +6373,7 @@ msgstr ""
 #: home_new_slim_before_stats_panel_20260420_075505.html:94
 #: volunteer_detail.html:63
 msgid "Statut"
-msgstr ""
+msgstr "Статус"
 
 #: home_new_slim_before_stats_panel_20260420_075505.html:102
 msgid "À qualifier"
@@ -14377,7 +14377,7 @@ msgstr ""
 #: admin/referrals/detail.html:156 admin/referrals/index.html:121
 #: admin/referrals/partners.html:206
 msgid "Refuser"
-msgstr ""
+msgstr "Отхвърли"
 
 #: admin/referrals/detail.html:163
 msgid "Mise à jour publique"
@@ -21037,3 +21037,105 @@ msgstr "Български език"
 
 msgid "Français"
 msgstr "Френски"
+
+msgid "HelpChain - Demande confidentielle"
+msgstr "HelpChain - Поверителна заявка"
+
+msgid "Retour au tableau de bord"
+msgstr "Обратно към таблото"
+
+msgid "HELPCHAIN / AI SALES DIRECTOR"
+msgstr "HELPCHAIN / AI ТЪРГОВСКИ ДИРЕКТОР"
+
+msgid "Demande confidentielle"
+msgstr "Поверителна заявка"
+
+msgid "Langue"
+msgstr "Език"
+
+msgid "Proposition commerciale"
+msgstr "Търговско предложение"
+
+msgid "EUR / an"
+msgstr "EUR / година"
+
+msgid "Qualification complementaire requise."
+msgstr "Необходима е допълнителна квалификация."
+
+msgid "Conditions commerciales non confirmees."
+msgstr "Търговските условия не са потвърдени."
+
+msgid "Validation humaine obligatoire."
+msgstr "Задължително човешко одобрение."
+
+msgid "Decision administrative"
+msgstr "Административно решение"
+
+msgid "Aucun envoi automatique. Aucun transfert CRM."
+msgstr "Без автоматично изпращане. Без CRM трансфер."
+
+msgid "Approuver"
+msgstr "Одобри"
+
+msgid "Directeur commercial IA | HelpChain"
+msgstr "AI търговски директор | HelpChain"
+
+msgid "Directeur commercial IA"
+msgstr "AI търговски директор"
+
+msgid "HelpChain Ecole - Pilotage commercial"
+msgstr "HelpChain Ecole - Търговско управление"
+
+msgid "Validation humaine requise"
+msgstr "Необходимо е човешко одобрение"
+
+msgid "Lecture seule"
+msgstr "Само за четене"
+
+msgid "File de demandes non initialisee. Aucun indicateur disponible."
+msgstr "Опашката не е инициализирана. Няма налични показатели."
+
+msgid "Demandes clients"
+msgstr "Клиентски заявки"
+
+msgid "50 dernieres demandes actives"
+msgstr "Последните 50 активни заявки"
+
+msgid "Reference"
+msgstr "Референция"
+
+msgid "Heure UTC"
+msgstr "UTC час"
+
+msgid "Approuvee"
+msgstr "Одобрена"
+
+msgid "Refusee"
+msgstr "Отхвърлена"
+
+msgid "A valider"
+msgstr "За одобрение"
+
+msgid "Aucune demande active"
+msgstr "Няма активни заявки"
+
+msgid "Pipeline commercial"
+msgstr "Търговски процес"
+
+msgid "Qualification - Offre - Validation humaine - CRM"
+msgstr "Квалификация - Оферта - Човешко одобрение - CRM"
+
+msgid "Aucun envoi automatique ni transfert CRM."
+msgstr "Без автоматично изпращане или CRM трансфер."
+
+msgid "Exemple illustratif - aucune donnee client reelle."
+msgstr "Илюстративен пример - без реални клиентски данни."
+
+msgid "Qualification client"
+msgstr "Квалифициране"
+
+msgid "Date de la demande"
+msgstr "Дата"
+
+msgid "Contact professionnel"
+msgstr "Контакт"

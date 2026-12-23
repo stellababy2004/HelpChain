@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="csrf-token" content="{{ customer_csrf }}">
-<title>HelpChain École — {{ tr('Вашето училище','Votre école','Your school') }}</title>
+<title>{{ tr('HelpChain École —','HelpChain École —','HelpChain École —') }} {{ tr('Вашето училище','Votre école','Your school') }}</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#203b65;font-family:system-ui,sans-serif;
@@ -45,7 +45,7 @@ section{padding:20px}}
 <body>
 <main>
 <header>
-<div class="brand">🏫 HelpChain <span>École</span></div>
+<div class="brand">{{ tr('🏫 HelpChain','🏫 HelpChain','🏫 HelpChain') }} <span>{{ tr('École','École','École') }}</span></div>
 <nav aria-label="Language">
 {% for code in ('bg','fr','en') %}
 <a href="?lang={{ code }}" {% if code == l %}aria-current="page"{% endif %}>{{ code|upper }}</a>
@@ -99,9 +99,9 @@ section{padding:20px}}
 <label for="classes">{{ tr('Брой класове','Nombre de classes','Number of classes') }}</label>
 <select id="classes" required>
 <option value="">—</option>
-<option value="1-3">1–3</option>
-<option value="4-8">4–8</option>
-<option value="9+">9+</option>
+<option value="1-3">{{ tr('1–3','1–3','1–3') }}</option>
+<option value="4-8">{{ tr('4–8','4–8','4–8') }}</option>
+<option value="9+">{{ tr('9+','9+','9+') }}</option>
 <option value="unknown">{{ tr('Неизвестен','Inconnu','Unknown') }}</option>
 </select>
 </div>

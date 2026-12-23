@@ -140,7 +140,7 @@
                 {% endif %}
 
                 {% if adaptive_global_admin and current_user.structure_id is none and ecole_sales_director_enabled|default(false) %}
-                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/ecole/customer-requests') else '' }}" href="{{ url_for('admin.admin_ecole_sales_director') }}">AI Sales Director</a>
+                  <a class="hc-admin-shellnav__link {{ 'is-active' if current_path.startswith('/admin/ecole/customer-requests') else '' }}" href="{{ url_for('admin.admin_ecole_sales_director') }}">{{ _("Directeur commercial IA") }}</a>
                 {% endif %}
               </nav>
             </div>

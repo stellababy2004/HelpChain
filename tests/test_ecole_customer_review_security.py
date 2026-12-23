@@ -2,24 +2,24 @@ import time
 from datetime import timedelta
 
 import pytest
-from flask_wtf.csrf import generate_csrf
-from sqlalchemy import select, func
 from cryptography.fernet import Fernet
+from flask_wtf.csrf import generate_csrf
+from sqlalchemy import func, select
 
 from backend.extensions import db
-from backend.models import utc_now
 from backend.helpchain_backend.src.services.ecole_sales.customer_queue import (
+    enqueue,
     metadata,
     queue,
     review_audit,
-    enqueue,
 )
+from backend.models import utc_now
+from tests.test_ecole_customer_queue import payload
 from tests.test_professional_lead_access_control import (
+    _login_admin,
     _make_admin,
     _make_structure,
-    _login_admin,
 )
-from tests.test_ecole_customer_queue import payload
 
 HOST = "https://ecole.helpchain.live"
 
@@ -80,7 +80,7 @@ def review_env(app, session, monkeypatch):
 
     @app.get("/__test_customer_review_csrf")
     def test_token():
-        from flask import g, current_app
+        from flask import current_app, g
 
         field = current_app.config.get("WTF_CSRF_FIELD_NAME", "csrf_token")
         g.pop(field, None)
@@ -211,7 +211,7 @@ def test_review_security(review_env, monkeypatch):
     assert dashboard.headers["Cache-Control"] == "no-store"
 
     html = dashboard.get_data(as_text=True)
-    assert "AI Sales Director" in html
+    assert "Directeur commercial IA" in html
     assert "Nouvelles demandes" in html
     assert "Approuvees" in html
     assert "Refusees" in html
@@ -283,7 +283,7 @@ def test_review_security(review_env, monkeypatch):
     bearer_response = attempt(bearer=True)
 
     if bearer_response.status_code == 302:
-        from urllib.parse import urlsplit, parse_qs
+        from urllib.parse import parse_qs, urlsplit
 
         target = urlsplit(bearer_response.headers["Location"])
         assert not target.scheme
