@@ -65,6 +65,13 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
 
     engine = create_engine("sqlite:///:memory:")
     metadata.create_all(engine)
+
+    from hc_test.services.ecole_sales.rate_limit import (
+        metadata as quota_metadata,
+        consume,
+    )
+
+    quota_metadata.create_all(engine)
     app.extensions["ecole_test_queue"] = engine
 
     client = app.test_client()
@@ -202,6 +209,40 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
 
             assert not external
             assert not errors
+
+            monkeypatch.setenv("HC_ECOLE_PUBLIC_INTAKE", "true")
+            client.get("/demo-ecole-preview", base_url=ORIGIN)
+            raw, headers = payloads[0]
+
+            quota_metadata.drop_all(engine)
+
+            response = client.post(
+                "/api/ecole/public-test",
+                base_url=ORIGIN,
+                headers=headers,
+                data=raw,
+                environ_overrides={"REMOTE_ADDR": "192.0.2.100"},
+            )
+            assert response.status_code == 503
+            print("PASS: Missing quota table fails closed")
+
+            quota_metadata.create_all(engine)
+
+            import time
+            now = int(time.time())
+
+            for _ in range(100):
+                assert consume(engine, "global", now // 86400, 100)
+
+            response = client.post(
+                "/api/ecole/public-test",
+                base_url=ORIGIN,
+                headers=headers,
+                data=raw,
+                environ_overrides={"REMOTE_ADDR": "192.0.2.101"},
+            )
+            assert response.status_code == 429
+            print("PASS: SQL global quota enforced")
 
             browser.close()
 
