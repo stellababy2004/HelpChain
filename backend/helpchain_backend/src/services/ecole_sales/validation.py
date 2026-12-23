@@ -4,16 +4,10 @@ Run: python HelpChain-Ecole-Test-Intake.py --self-test request.json
 No public listener; never mount in production. SQLite is test-only.
 """
 
-import argparse
-import copy
 import hashlib
 import json
-import os
 import re
-import sys
-import unittest
 from datetime import datetime
-from pathlib import Path
 
 SOURCE = "collection://00000000-0000-0000-0000-000000000000"
 FLAGS = (
@@ -184,15 +178,6 @@ TEMPLATES = {
         "knownBudget": "Le budget précis et les conditions restent à confirmer.",
     },
 }
-import hmac
-import io
-import secrets
-import sqlite3
-import tempfile
-import time
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, contextmanager
-from http.cookies import SimpleCookie
 
 ROUTE = "/api/ecole/pilot-test"
 HOST = "127.0.0.1:8765"

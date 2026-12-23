@@ -90,7 +90,8 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
 
                 if not req.url.startswith(ORIGIN + "/"):
                     external.append(req.url)
-                    return r.abort()
+                    r.abort()
+                    return None
 
                 headers = {
                     k: v
@@ -117,6 +118,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
                     headers=dict(response.headers),
                     body=response.data,
                 )
+                return None
 
             page.route("**/*", route)
 

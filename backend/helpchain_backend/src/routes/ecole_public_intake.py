@@ -102,17 +102,16 @@ def register_public_intake(app, limiter):
         except SQLAlchemyError:
             abort(503)
 
-        else:
-            response = jsonify(
-                accepted=True,
-                created=result["created"],
-                synthetic=True,
-                human_review_required=True,
-                send_authorized=False,
-            )
+        response = jsonify(
+            accepted=True,
+            created=result["created"],
+            synthetic=True,
+            human_review_required=True,
+            send_authorized=False,
+        )
 
-            response.headers["Cache-Control"] = "no-store"
-            return response
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     app.register_blueprint(bp)
     return True
