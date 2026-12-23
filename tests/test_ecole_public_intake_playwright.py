@@ -17,10 +17,7 @@ from sqlalchemy import create_engine, func, select
 
 @pytest.mark.browser
 def test_ecole_public_intake_bg_fr(monkeypatch):
-    root = (
-        Path(__file__).resolve().parents[1]
-        / "backend/helpchain_backend/src"
-    )
+    root = Path(__file__).resolve().parents[1] / "backend/helpchain_backend/src"
 
     for name, path in [
         ("hc_test", root),
@@ -102,7 +99,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
                 }
 
                 response = client.open(
-                    req.url[len(ORIGIN):],
+                    req.url[len(ORIGIN) :],
                     base_url=ORIGIN,
                     method=req.method,
                     headers=headers,
@@ -127,9 +124,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
                 page.goto(ORIGIN + "/demo-ecole-preview")
                 page.locator("#" + lang).click()
 
-                for button in (
-                    "start", "publish", "parent", "open", "summary"
-                ):
+                for button in ("start", "publish", "parent", "open", "summary"):
                     page.locator("#" + button).click()
 
                 for i in range(5):
@@ -204,9 +199,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
             monkeypatch.setenv("HC_ECOLE_PUBLIC_INTAKE", "false")
             page.goto(ORIGIN + "/demo-ecole-preview")
 
-            assert page.locator(
-                'meta[name="ecole-test-csrf"]'
-            ).count() == 0
+            assert page.locator('meta[name="ecole-test-csrf"]').count() == 0
 
             assert not external
             assert not errors
@@ -215,9 +208,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
             client.get("/demo-ecole-preview", base_url=ORIGIN)
             raw, headers = payloads[0]
 
-            saved_secret = app.config.pop(
-                "HC_ECOLE_QUOTA_SECRET"
-            )
+            saved_secret = app.config.pop("HC_ECOLE_QUOTA_SECRET")
 
             response = client.post(
                 "/api/ecole/public-test",
@@ -246,6 +237,7 @@ def test_ecole_public_intake_bg_fr(monkeypatch):
             quota_metadata.create_all(engine)
 
             import time
+
             now = int(time.time())
 
             for _ in range(100):

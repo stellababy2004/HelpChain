@@ -1,17 +1,27 @@
 """Synthetic intake queue. Explicit database engine required."""
+
 import json
+
 from sqlalchemy import (
-    MetaData, Table, Column, String, Text,
-    select, insert, CheckConstraint,
+    CheckConstraint,
+    Column,
+    MetaData,
+    String,
+    Table,
+    Text,
+    insert,
+    select,
 )
 from sqlalchemy.exc import IntegrityError
+
 from .cloud_intake import process
 from .validation import canonical_digest
 
 metadata = MetaData()
 
 queue = Table(
-    "ecole_synthetic_sales_queue", metadata,
+    "ecole_synthetic_sales_queue",
+    metadata,
     Column("request_id", String(80), primary_key=True),
     Column("digest", String(64), nullable=False),
     Column("payload", Text, nullable=False),
@@ -31,20 +41,20 @@ def enqueue(engine, raw, *, enabled=False):
 
     try:
         with engine.begin() as conn:
-            conn.execute(insert(queue).values(
-                request_id=rid,
-                digest=digest,
-                payload=json.dumps(payload, ensure_ascii=False),
-                status="PENDING",
-            ))
+            conn.execute(
+                insert(queue).values(
+                    request_id=rid,
+                    digest=digest,
+                    payload=json.dumps(payload, ensure_ascii=False),
+                    status="PENDING",
+                )
+            )
         return {"request_id": rid, "created": True}
 
     except IntegrityError:
         with engine.connect() as conn:
             existing = conn.execute(
-                select(queue.c.digest).where(
-                    queue.c.request_id == rid
-                )
+                select(queue.c.digest).where(queue.c.request_id == rid)
             ).scalar_one_or_none()
 
         if existing is None:

@@ -29,7 +29,12 @@ def preview(filename="demo.html"):
     ):
         html = (ASSETS / filename).read_text(encoding="utf-8")
         html = html.replace("connect-src 'none'", "connect-src 'self'")
-        html = html.replace("</head>", '<meta name="ecole-test-csrf" content="' + str(escape(generate_csrf())) + '"></head>')
+        html = html.replace(
+            "</head>",
+            '<meta name="ecole-test-csrf" content="'
+            + str(escape(generate_csrf()))
+            + '"></head>',
+        )
         response = current_app.response_class(html, mimetype="text/html")
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Robots-Tag"] = "noindex, nofollow"

@@ -1,4 +1,5 @@
 """Opt-in staging proxy diagnostic. Never returns raw headers or addresses."""
+
 import hmac
 import os
 

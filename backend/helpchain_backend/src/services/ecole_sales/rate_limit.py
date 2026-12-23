@@ -1,8 +1,6 @@
 """Atomic fixed-window quota for synthetic Ecole intake."""
 
-from sqlalchemy import (
-    Column, MetaData, String, Integer, Table, text
-)
+from sqlalchemy import Column, Integer, MetaData, String, Table, text
 
 metadata = MetaData()
 
@@ -34,13 +32,17 @@ def consume(engine, bucket, window_id, limit):
     """)
 
     with engine.begin() as conn:
-        result = conn.execute(statement, {
-            "bucket": bucket,
-            "window_id": window_id,
-            "limit": limit,
-        }).scalar_one_or_none()
+        result = conn.execute(
+            statement,
+            {
+                "bucket": bucket,
+                "window_id": window_id,
+                "limit": limit,
+            },
+        ).scalar_one_or_none()
 
     return result is not None
+
 
 class QuotaExceeded(Exception):
     """Rollback the complete quota transaction."""
@@ -68,9 +70,7 @@ def consume_request(engine, ip, secret, now=None):
     minute = now // 60
     day = now // 86400
 
-    identity = hmac.new(
-        secret, ip.encode("utf-8"), hashlib.sha256
-    ).hexdigest()
+    identity = hmac.new(secret, ip.encode("utf-8"), hashlib.sha256).hexdigest()
 
     statement = text("""
         INSERT INTO ecole_synthetic_rate_limit
@@ -89,16 +89,20 @@ def consume_request(engine, ip, secret, now=None):
                 ("global", day, 100),
                 ("ip:" + identity, minute, 5),
             ):
-                result = conn.execute(statement, {
-                    "bucket": bucket,
-                    "window_id": window,
-                    "limit": limit,
-                }).scalar_one_or_none()
+                result = conn.execute(
+                    statement,
+                    {
+                        "bucket": bucket,
+                        "window_id": window,
+                        "limit": limit,
+                    },
+                ).scalar_one_or_none()
 
                 if result is None:
                     raise QuotaExceeded()
 
-            conn.execute(text("""
+            conn.execute(
+                text("""
                 DELETE FROM ecole_synthetic_rate_limit
                 WHERE
                     (bucket = 'global'
@@ -106,10 +110,12 @@ def consume_request(engine, ip, secret, now=None):
                     OR
                     (bucket LIKE 'ip:%'
                      AND window_id < :old_minute)
-            """), {
-                "old_day": day - 1,
-                "old_minute": minute - 1440,
-            })
+            """),
+                {
+                    "old_day": day - 1,
+                    "old_minute": minute - 1440,
+                },
+            )
 
     except QuotaExceeded:
         return False

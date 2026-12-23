@@ -1,12 +1,15 @@
 """Synthetic cloud intake core. No external writes."""
+
 import json
 
-from .validation import (
-    exact_validate, strict_pairs,
-    reject_constant, MAX_BODY,
-)
-from .qualification import qualify_synthetic_payload
 from .offer_preview import preview
+from .qualification import qualify_synthetic_payload
+from .validation import (
+    MAX_BODY,
+    exact_validate,
+    reject_constant,
+    strict_pairs,
+)
 
 
 def process(raw, *, enabled=False):
