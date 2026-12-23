@@ -117,12 +117,21 @@ from ..services.telemetry_policy import (
     get_client_ip,
 )
 from ..statuses import normalize_request_status
+from .ecole_customer_intake import enabled as customer_intake_enabled
+from .ecole_demo_preview import (
+    demo_preview_available,
+    public_demo_available,
+    register_demo_preview,
+)
+from .ecole_proxy_diagnostic import register_proxy_diagnostic
 
 logger = logging.getLogger(__name__)
 
 COUNTRIES_SUPPORTED = ["FR", "CH", "CA", "BG"]
 
 main_bp = Blueprint("main", __name__)
+register_demo_preview(main_bp)
+register_proxy_diagnostic(main_bp)
 
 _SCHEMA_TABLE_EXISTS_CACHE: dict[str, bool] = {}
 _PUBLIC_SEO_CANONICAL_ENDPOINTS: dict[str, str] = {
@@ -422,9 +431,7 @@ _REDIS_RL_URL = None
 
 
 def _client_ip() -> str:
-    # Minimal proxy awareness; real deployments should rely on ProxyFix + remote_addr.
-    xff = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
-    return xff or (request.remote_addr or "unknown")
+    return request.remote_addr or "unknown"
 
 
 def _rate_limit_storage_key(key: str) -> str:
@@ -1696,7 +1703,19 @@ def index():
         school_locale = (request.args.get("lang") or "bg").strip().lower()
         if school_locale not in {"bg", "fr", "en"}:
             school_locale = "bg"
-        return render_template("school_welcome.html", school_locale=school_locale)
+        return render_template(
+            "school_welcome.html",
+            school_locale=school_locale,
+            school_demo_available=demo_preview_available(),
+            school_public_demo_available=public_demo_available(),
+            school_customer_offer_available=(
+                customer_intake_enabled()
+                and request.host.lower() == 'ecole.helpchain.live'
+                and request.is_secure
+                and 'ecole_customer_intake.customer_form'
+                in current_app.view_functions
+            ),
+        )
     latest_requests = []
     active_count = 0
     try:
@@ -2358,47 +2377,8 @@ def search():
     except Exception as exc:
         current_app.logger.warning("Search categories skipped: %s", exc)
 
-    try:
-        pro_rows = (
-            ProfessionalLead.query.filter(
-                or_(
-                    ProfessionalLead.status.is_(None),
-                    ~func.lower(ProfessionalLead.status).in_(("invalid", "spam")),
-                )
-            )
-            .filter(
-                or_(
-                    ProfessionalLead.full_name.ilike(q_like),
-                    ProfessionalLead.profession.ilike(q_like),
-                    ProfessionalLead.organization.ilike(q_like),
-                    ProfessionalLead.city.ilike(q_like),
-                    ProfessionalLead.message.ilike(q_like),
-                )
-            )
-            .order_by(desc(ProfessionalLead.created_at))
-            .limit(12)
-            .all()
-        )
-        for pro in pro_rows:
-            subtitle_parts = [pro.profession or "", pro.city or ""]
-            results["professionals"].append(
-                {
-                    "title": pro.full_name or pro.organization or pro.email,
-                    "url": url_for("main.professionnels", q=q),
-                    "subtitle": " · ".join([part for part in subtitle_parts if part]),
-                    "snippet": (pro.message or "")[:180],
-                }
-            )
-    except Exception as exc:
-        current_app.logger.warning("Search professionals skipped: %s", exc)
-        results["professionals"] = [
-            {
-                "title": f"Voir les professionnels pour '{q}'",
-                "url": url_for("main.professionnels", q=q),
-                "subtitle": "Professionnels",
-                "snippet": "Ouvrir la liste et filtrer.",
-            }
-        ]
+    # CRM leads are private and must not appear in public search.
+    results["professionals"] = []
 
     results["requests"] = finalize(results["requests"])
     results["categories"] = finalize(results["categories"])
@@ -6353,7 +6333,23 @@ def _build_premium_onboarding_context() -> dict[str, object]:
 
 @main_bp.get("/onboarding/premium", endpoint="premium_onboarding")
 def premium_onboarding():
-    onboarding = _build_premium_onboarding_context()
+    # Public marketing preview: never query private tenant data.
+    onboarding = {
+        "structure_name": "Structure de demonstration",
+        "completion_percent": 0,
+        "completion_bucket": 0,
+        "users_count": 0,
+        "requests_count": 0,
+        "state_label": "Exemple de configuration",
+        "next_action_label": "Configurer la structure",
+        "next_action_description": "Definir le cadre du pilote.",
+        "steps": [
+            {"title": "Structure", "description": "Definir le perimetre.", "status_type": "current", "status_label": "A configurer"},
+            {"title": "Equipes", "description": "Organiser les acces.", "status_type": "pending", "status_label": "A completer"},
+            {"title": "Pilote", "description": "Definir les usages.", "status_type": "pending", "status_label": "A completer"},
+            {"title": "Mise en route", "description": "Lancer le suivi.", "status_type": "pending", "status_label": "A completer"},
+        ],
+    }
     return render_template("premium_onboarding.html", onboarding=onboarding)
 
 

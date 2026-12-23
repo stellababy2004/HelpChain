@@ -1,0 +1,150 @@
+﻿{% set l = school_locale %}
+{% macro tr(bg, fr, en) %}{{ {'bg':bg,'fr':fr,'en':en}[l] }}{% endmacro %}
+<!doctype html>
+<html lang="{{ l }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="csrf-token" content="{{ customer_csrf }}">
+<title>{{ tr('HelpChain École —','HelpChain École —','HelpChain École —') }} {{ tr('Вашето училище','Votre école','Your school') }}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#203b65;font-family:system-ui,sans-serif;
+background:radial-gradient(circle at 8% 15%,#fff0bd,transparent 35%),
+radial-gradient(circle at 92% 18%,#c9faea,transparent 35%),
+radial-gradient(circle at 75% 90%,#f3d9fa,transparent 40%),#f5f7ff;
+min-height:100vh}
+main{max-width:780px;margin:auto;padding:24px 16px 50px}
+header,section{background:white;border:1px solid #e8ebf5;
+border-radius:26px;padding:26px;box-shadow:0 12px 30px #24416b12}
+header{display:flex;justify-content:space-between;align-items:center;
+gap:15px;flex-wrap:wrap;margin-bottom:24px}
+.brand{font-size:23px;font-weight:850}
+.brand span{color:#4488d4}
+nav a{padding:8px;color:#326bc9;font-weight:700}
+nav a[aria-current="page"]{background:#e6edff;border-radius:12px}
+h1{font-size:clamp(28px,5vw,40px);margin:0 0 15px}
+p{line-height:1.6;color:#526781}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label{display:block;font-weight:650;margin-bottom:6px}
+input,select{width:100%;padding:13px;border:1px solid #c9d6e9;
+border-radius:12px;background:white;color:#203b65;font:inherit}
+input:focus,select:focus{outline:3px solid #b9d5ff}
+.full{grid-column:1/-1}
+.notice{background:#eef3ff;padding:16px;border-radius:14px}
+button{width:100%;padding:16px;border:0;border-radius:15px;
+background:#326bc9;color:white;font:700 17px system-ui}
+button:disabled{opacity:.55}
+a{color:#326bc9}
+#result{margin-top:20px;white-space:pre-line}
+@media(max-width:600px){.fields{grid-template-columns:1fr}
+section{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">{{ tr('🏫 HelpChain','🏫 HelpChain','🏫 HelpChain') }} <span>{{ tr('École','École','École') }}</span></div>
+<nav aria-label="Language">
+{% for code in ('bg','fr','en') %}
+<a href="?lang={{ code }}" {% if code == l %}aria-current="page"{% endif %}>{{ code|upper }}</a>
+{% endfor %}
+</nav>
+</header>
+<section>
+<h1>{{ tr('Решение за вашето училище','Une solution pour votre école','A solution for your school') }}</h1>
+<p>{{ tr('Открийте подходящото предложение за вашето училище.','Découvrez une offre adaptée à votre établissement.','Discover an offer tailored to your school.') }}</p>
+{% if customer_live %}
+<p class="notice">{{ tr(
+'Данните ви се използват за преглед на заявката и евентуален контакт от HelpChain. Заявката се съхранява криптирана с предвиден срок от 30 дни. Не въвеждайте данни за ученици.',
+'Vos données servent à examiner votre demande et à permettre un éventuel contact par HelpChain. La demande est conservée sous forme chiffrée, avec une durée de conservation prévue de 30 jours. Ne saisissez aucune donnée concernant des élèves.',
+'Your data is used to review your request and enable possible contact by HelpChain. Requests are stored encrypted with an intended retention period of 30 days. Do not enter student data.'
+) }}</p>
+{% else %}
+<p class="notice">{{ tr('Тестов режим. Използвайте само фиктивни данни. Няма запис или изпращане.','Mode test. Utilisez uniquement des données fictives. Aucun enregistrement ni envoi.','Test mode. Use synthetic data only. Nothing is stored or sent.') }}</p>
+{% endif %}
+
+<form id="customer-form" data-mode="{{ 'live-v1' if customer_live else 'preview' }}">
+<div class="fields">
+<div class="full">
+<label for="organization">{{ tr('Име на училището','Nom de l’établissement','School name') }}</label>
+<input id="organization" maxlength="160" minlength="2" required autocomplete="off">
+</div>
+<div class="full">
+<label for="email">{{ tr('Служебен имейл','E-mail professionnel','Professional email') }}</label>
+<input id="email" type="email" maxlength="255" required autocomplete="off">
+</div>
+<div>
+<label for="role">{{ tr('Вашата роля','Votre fonction','Your role') }}</label>
+<select id="role" required>
+<option value="">{{ tr('Изберете','Choisir','Select') }}</option>
+<option value="director">{{ tr('Директор','Direction','Director') }}</option>
+<option value="teacher">{{ tr('Учител','Enseignant','Teacher') }}</option>
+<option value="board">{{ tr('Управителен съвет','Conseil','Board') }}</option>
+<option value="other">{{ tr('Друго','Autre','Other') }}</option>
+</select>
+</div>
+<div>
+<label for="organisation_type">{{ tr('Вид организация','Type d’établissement','Organisation type') }}</label>
+<select id="organisation_type" required>
+<option value="">{{ tr('Изберете','Choisir','Select') }}</option>
+<option value="bulgarian_abroad">{{ tr('Българско училище в чужбина','École bulgare à l’étranger','Bulgarian school abroad') }}</option>
+<option value="school_france">{{ tr('Училище във Франция','École en France','School in France') }}</option>
+<option value="education_association">{{ tr('Образователна асоциация','Association éducative','Education association') }}</option>
+<option value="other">{{ tr('Друго','Autre','Other') }}</option>
+</select>
+</div>
+<div>
+<label for="classes">{{ tr('Брой класове','Nombre de classes','Number of classes') }}</label>
+<select id="classes" required>
+<option value="">—</option>
+<option value="1-3">{{ tr('1–3','1–3','1–3') }}</option>
+<option value="4-8">{{ tr('4–8','4–8','4–8') }}</option>
+<option value="9+">{{ tr('9+','9+','9+') }}</option>
+<option value="unknown">{{ tr('Неизвестен','Inconnu','Unknown') }}</option>
+</select>
+</div>
+<div>
+<label for="start">{{ tr('Начало','Démarrage','Start date') }}</label>
+<select id="start" required>
+<option value="">—</option>
+<option value="one_month">{{ tr('До месец','Dans un mois','Within one month') }}</option>
+<option value="three_months">{{ tr('До три месеца','Dans trois mois','Within three months') }}</option>
+<option value="later_or_unknown">{{ tr('По-късно','Plus tard','Later') }}</option>
+</select>
+</div>
+<div class="full">
+<label for="budget">{{ tr('Бюджет','Budget','Budget') }}</label>
+<select id="budget" required>
+<option value="">—</option>
+<option value="to_discuss">{{ tr('За обсъждане','À discuter','To discuss') }}</option>
+<option value="unknown">{{ tr('Неизвестен','Inconnu','Unknown') }}</option>
+<option value="none">{{ tr('Няма бюджет','Aucun budget','No budget') }}</option>
+</select>
+</div>
+<div class="full">
+<label>
+<input id="contact_requested" type="checkbox" required style="width:auto">
+{% if customer_live %}
+{{ tr(
+'Желая HelpChain да се свърже с мен относно тази заявка.',
+'Je souhaite être contacté par HelpChain au sujet de cette demande.',
+'I wish to be contacted by HelpChain regarding this request.'
+) }}
+{% else %}
+{{ tr('Симулирам заявка за контакт.','Je simule une demande de contact.','I simulate a contact request.') }}
+{% endif %}
+</label>
+<p><a href="/privacy">{{ tr('Поверителност','Confidentialité','Privacy') }}</a></p>
+<button id="submit" type="submit" disabled>{{ tr('Вижте вашето предложение','Découvrir mon offre','Discover my offer') }}</button>
+</div>
+</div>
+</form>
+<div id="result" role="status" aria-live="polite"></div>
+<p><a href="/?lang={{ l }}">{{ tr('Обратно към началото','Retour à l’accueil','Back to homepage') }}</a></p>
+</section>
+</main>
+<script src="/static/js/ecole_customer_request.js" defer></script>
+</body>
+</html>

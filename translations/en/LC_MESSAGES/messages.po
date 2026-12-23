@@ -933,7 +933,7 @@ msgstr "Requests"
 #: admin_dashboard.html:223 admin_dashboard.html:297 submit_request.html:275
 #: volunteer_detail.html:30
 msgid "Nom"
-msgstr ""
+msgstr "Name"
 
 #: admin/calendar.html:72 admin/calendar.html:240 admin_dashboard.html:224
 #: requests/details.html:59 requests/new.html:47 submit_request.html:280
@@ -6329,7 +6329,7 @@ msgstr ""
 #: home_new_slim_before_stats_panel_20260420_075505.html:94
 #: volunteer_detail.html:63
 msgid "Statut"
-msgstr ""
+msgstr "Status"
 
 #: home_new_slim_before_stats_panel_20260420_075505.html:102
 msgid "À qualifier"
@@ -14290,7 +14290,7 @@ msgstr ""
 #: admin/referrals/detail.html:156 admin/referrals/index.html:121
 #: admin/referrals/partners.html:206
 msgid "Refuser"
-msgstr ""
+msgstr "Reject"
 
 #: admin/referrals/detail.html:163
 msgid "Mise à jour publique"
@@ -20816,3 +20816,105 @@ msgstr "Bulgarian"
 
 msgid "Français"
 msgstr "French"
+
+msgid "HelpChain - Demande confidentielle"
+msgstr "HelpChain - Confidential request"
+
+msgid "Retour au tableau de bord"
+msgstr "Back to dashboard"
+
+msgid "HELPCHAIN / AI SALES DIRECTOR"
+msgstr "HELPCHAIN / AI SALES MANAGEMENT"
+
+msgid "Demande confidentielle"
+msgstr "Confidential request"
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Proposition commerciale"
+msgstr "Commercial proposal"
+
+msgid "EUR / an"
+msgstr "EUR / year"
+
+msgid "Qualification complementaire requise."
+msgstr "Further qualification required."
+
+msgid "Conditions commerciales non confirmees."
+msgstr "Commercial terms not confirmed."
+
+msgid "Validation humaine obligatoire."
+msgstr "Human approval required."
+
+msgid "Decision administrative"
+msgstr "Administrative decision"
+
+msgid "Aucun envoi automatique. Aucun transfert CRM."
+msgstr "No automatic sending. No CRM transfer."
+
+msgid "Approuver"
+msgstr "Approve"
+
+msgid "Directeur commercial IA | HelpChain"
+msgstr "AI Sales Director | HelpChain"
+
+msgid "Directeur commercial IA"
+msgstr "AI Sales Director"
+
+msgid "HelpChain Ecole - Pilotage commercial"
+msgstr "HelpChain Ecole - Sales management"
+
+msgid "Validation humaine requise"
+msgstr "Human approval required"
+
+msgid "Lecture seule"
+msgstr "Read-only"
+
+msgid "File de demandes non initialisee. Aucun indicateur disponible."
+msgstr "Customer queue not initialized. No live metrics available."
+
+msgid "Demandes clients"
+msgstr "Customer requests"
+
+msgid "50 dernieres demandes actives"
+msgstr "Last 50 active requests"
+
+msgid "Reference"
+msgstr "Request reference"
+
+msgid "Heure UTC"
+msgstr "UTC"
+
+msgid "Approuvee"
+msgstr "Approved"
+
+msgid "Refusee"
+msgstr "Rejected"
+
+msgid "A valider"
+msgstr "Pending approval"
+
+msgid "Aucune demande active"
+msgstr "No active requests"
+
+msgid "Pipeline commercial"
+msgstr "Sales pipeline"
+
+msgid "Qualification - Offre - Validation humaine - CRM"
+msgstr "Qualification - Offer - Human approval - CRM"
+
+msgid "Aucun envoi automatique ni transfert CRM."
+msgstr "No automatic sending or CRM transfer."
+
+msgid "Exemple illustratif - aucune donnee client reelle."
+msgstr "Illustrative example - no real customer data."
+
+msgid "Qualification client"
+msgstr "Customer qualification"
+
+msgid "Date de la demande"
+msgstr "Request date"
+
+msgid "Contact professionnel"
+msgstr "Contact details"

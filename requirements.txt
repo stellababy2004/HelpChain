@@ -38,3 +38,4 @@ beautifulsoup4==4.12.2
 pytest-flask
 reportlab==4.5.1
 boto3>=1.35,<2
+cryptography==51.0.1
