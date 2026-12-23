@@ -26,7 +26,5 @@ def test_client_ip_ignores_untrusted_forwarded_headers(headers):
 def test_client_ip_missing_remote_address():
     app = Flask(__name__)
 
-    with app.test_request_context(
-        "/", environ_overrides={"REMOTE_ADDR": None}
-    ):
+    with app.test_request_context("/", environ_overrides={"REMOTE_ADDR": None}):
         assert _client_ip() == "unknown"
