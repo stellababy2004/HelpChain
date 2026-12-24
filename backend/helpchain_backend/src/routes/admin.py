@@ -4008,7 +4008,9 @@ def _admin_idle_timeout_guard():
 
 
 def _metrics_token_valid() -> bool:
-    token = (request.args.get("token", "") or "").strip()
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not token or token != token.strip():
+        return False
     expected = (current_app.config.get("METRICS_TOKEN", "") or "").strip()
     return bool(expected) and secrets.compare_digest(token, expected)
 

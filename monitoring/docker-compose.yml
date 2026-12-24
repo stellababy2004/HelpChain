@@ -4,7 +4,8 @@ services:
     container_name: helpchain-prometheus
     restart: unless-stopped
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${HC_METRICS_TOKEN_FILE:?Set HC_METRICS_TOKEN_FILE}:/run/secrets/metrics_token:ro
       - ./alerts.yml:/etc/prometheus/alerts.yml:ro
       - ./prometheus/alerts:/etc/prometheus/alerts
       - prometheus_data:/prometheus
