@@ -1530,7 +1530,7 @@ body:not([data-hc-page^="/admin"]):not(.hc-admin-page):not(.hc-page-admin)::befo
   opacity: 0.9;
 }
 
-body:not([data-hc-page^="/admin"]):not(.hc-admin-page):not(.hc-page-admin) > :not(#hcA11yBtn):not(.hc-a11y-drawer) {
+body:not([data-hc-page^="/admin"]):not(.hc-admin-page):not(.hc-page-admin) > :not(#hcA11yBtn):not(.hc-a11y-drawer):not(#hcA11ySelectionAudioToolbar) {
   position: relative;
   z-index: 1;
 }
