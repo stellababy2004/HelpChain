@@ -183,7 +183,8 @@ jobs:
               --head-sha "$HEAD_SHA" "${pr_head_args[@]}" --base-sha "$BASE_SHA" \
               --temp-root "$RUNNER_TEMP/security-release-gate-evidence" \
               --output .required-scanner-status.json \
-              --findings-output .scanner-findings.json
+              --findings-output .scanner-findings.json \
+              --runtime-evidence-output .runtime-evidence.json
             evidence_status=$?
             if [[ "$evidence_status" -eq 0 ]] && ! python -c "import json; s=json.load(open('.required-scanner-status.json',encoding='utf-8')); raise SystemExit(0 if any(x.get('status') in {'missing','incomplete'} for x in s) else 1)"; then
               break
@@ -227,6 +228,47 @@ jobs:
           verdict_status=${PIPESTATUS[0]}
           echo "technical_exit_code=$verdict_status" >> security-release-gate-summary.txt
           exit "$verdict_status"
+
+      - name: Generate runtime SBOM (reporting only)
+        if: always() && hashFiles('.runtime-evidence.json') != ''
+        env:
+          EXPECTED_SHA: ${{ steps.refs.outputs.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+
+          evidence = json.loads(
+              Path(".runtime-evidence.json").read_text()
+          )
+          if not os.environ["EXPECTED_SHA"]:
+              raise ValueError("Missing expected SHA")
+          if evidence["head_sha"] != os.environ["EXPECTED_SHA"]:
+              raise ValueError("Runtime evidence SHA mismatch")
+          if evidence["manifest"] != "requirements.txt":
+              raise ValueError("Unexpected manifest")
+          Path(".runtime-audit.json").write_text(
+              json.dumps(evidence["report"])
+          )
+          PYTHON
+          python scripts/dependency_sbom.py \
+            --audit .runtime-audit.json \
+            --output helpchain-runtime-sbom.json
+
+      - name: Archive runtime SBOM
+        if: always() && hashFiles('helpchain-runtime-sbom.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: helpchain-runtime-sbom
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            helpchain-runtime-sbom.json
+            .runtime-evidence.json
+          include-hidden-files: true
 
       - name: Write job summary
         if: always()

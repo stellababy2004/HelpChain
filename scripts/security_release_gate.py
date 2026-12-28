@@ -61,6 +61,24 @@ def finding_key(finding: dict[str, Any]) -> str | None:
     path = normalize_finding_path(finding.get("path"))
     line = finding.get("line")
     package = finding.get("package")
+    if isinstance(scanner, str) and scanner.lower() == "pip-audit":
+        version = finding.get("package_version")
+        manifest = finding.get("manifest")
+        if not all(
+            isinstance(value, str)
+            and value
+            and "|" not in value
+            and value == value.strip()
+            for value in (rule, package, version)
+        ):
+            return None
+        if manifest not in ("requirements.txt", "api/requirements.txt"):
+            return None
+        dependency_key = (
+            f"pip-audit|{rule.lower()}|package:{package.lower()}"
+            f"|version:{version}|manifest:{manifest}"
+        )
+        return dependency_key
     if (
         not isinstance(scanner, str)
         or not isinstance(rule, str)
@@ -92,6 +110,8 @@ def finding_context_digest(
     if key is None:
         return None
     scanner = str(finding["scanner"]).lower()
+    if scanner == "pip-audit":
+        return None
     path = normalize_finding_path(finding["path"])
     line = finding["line"]
     context: dict[str, Any] = {"finding_key": key}
