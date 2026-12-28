@@ -32,17 +32,11 @@ def test_audio_toolbar_position(width):
                 "static/css/styles.css",
                 "static/css/pages/public-v3.css",
             ):
-                page.add_style_tag(
-                    content=(ROOT / path).read_text(encoding="utf-8")
-                )
+                page.add_style_tag(content=(ROOT / path).read_text(encoding="utf-8"))
 
             toolbar = page.locator("#hcA11ySelectionAudioToolbar")
-            assert toolbar.evaluate(
-                "el => getComputedStyle(el).position"
-            ) == "fixed"
-            assert toolbar.evaluate(
-                "el => getComputedStyle(el).zIndex"
-            ) == "1200"
+            assert toolbar.evaluate("el => getComputedStyle(el).position") == "fixed"
+            assert toolbar.evaluate("el => getComputedStyle(el).zIndex") == "1200"
             assert toolbar.is_visible()
 
             toolbar.evaluate("el => el.hidden = true")
