@@ -168,16 +168,65 @@ def _install_slow_sql_logger(app: Flask) -> None:
     _SLOW_SQL_HOOKS_INSTALLED = True
 
 
+def _is_public_locale_request():
+    from flask import request
+
+    public_paths = {
+        "/",
+        "/about",
+        "/gouvernance",
+        "/comment_ca_marche",
+        "/comment-ca-marche",
+        "/collectivites_associations",
+        "/collectivites-associations",
+        "/cas_usage",
+        "/cas-usage",
+        "/deploiement",
+        "/simulation-operationnelle",
+        "/offre",
+        "/tarifs",
+        "/pilotage_indicateurs",
+        "/partenariats",
+        "/pourquoi_helpchain",
+        "/vision_europeenne",
+        "/vision-europeenne",
+        "/securite",
+        "/architecture",
+        "/pour-les-structures",
+        "/professionnels",
+        "/faq",
+        "/contact",
+        "/confidentialite",
+        "/conditions_utilisation",
+        "/legal",
+        "/success_stories",
+    }
+
+    return request.path in public_paths and request.host.split(":")[0].lower() in {
+        "helpchain.live",
+        "www.helpchain.live",
+        "localhost",
+        "127.0.0.1",
+    }
+
+
 def _locale_selector():
-    """Use the language selected by the visitor."""
-    from flask import session
+    """Resolve visitor language while preserving explicit choices."""
+    from flask import request, session
 
     selected = str(session.get("lang") or "").strip().lower()
 
-    if selected in ("fr", "bg", "en"):
+    if selected in SUPPORTED_LOCALES:
         return selected
 
-    return "fr"
+    if _is_public_locale_request():
+        saved = str(request.cookies.get("hc_lang") or "").strip().lower()
+        if saved in SUPPORTED_LOCALES:
+            return saved
+
+        return request.accept_languages.best_match(SUPPORTED_LOCALES) or DEFAULT_LOCALE
+
+    return DEFAULT_LOCALE
 
 
 def add_security_headers(app: Flask):
@@ -800,6 +849,12 @@ def create_app(config_object=None) -> Flask:
         # Surface the resolved locale for debugging and intermediaries.
         try:
             resp.headers["Content-Language"] = str(babel_get_locale())
+            if _is_public_locale_request():
+                resp.vary.add("Accept-Language")
+                resp.vary.add("Cookie")
+                resp.cache_control.public = False
+                resp.cache_control.private = True
+                resp.cache_control.no_store = True
         except Exception:
             pass
         return resp
