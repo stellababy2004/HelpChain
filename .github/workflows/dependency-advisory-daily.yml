@@ -1,0 +1,118 @@
+name: Dependency Advisory Daily (reporting only)
+
+on:
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-advisory-daily.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-advisory-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Daily runtime advisory audit
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact source (PR preview uses trusted base)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c
+        with:
+          python-version: '3.11'
+      - name: Resolve runtime dependencies and audit current advisories
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$EXPECTED_SHA" ]]
+          python -m pip install --disable-pip-version-check pip-audit==2.10.1
+          set +e
+          python -m pip_audit --requirement requirements.txt --format json --output "$RUNNER_TEMP/dependency-audit.json" --strict --progress-spinner off
+          rc=$?
+          set -e
+          [[ "$rc" == 0 || "$rc" == 1 ]]
+      - name: Validate and minimize report (no disposition or release authorization)
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from datetime import UTC, datetime
+
+          source = Path(os.environ["RUNNER_TEMP"]) / "dependency-audit.json"
+          raw = json.loads(source.read_text(encoding="utf-8"))
+          dependencies = raw.get("dependencies")
+          if not isinstance(dependencies, list) or not 0 < len(dependencies) <= 5000:
+              raise ValueError("Invalid inventory")
+          pattern = re.compile(r"[A-Za-z0-9][A-Za-z0-9._!+-]{0,127}")
+
+          def field(value):
+              if not isinstance(value, str) or not pattern.fullmatch(value):
+                  raise ValueError("Invalid identifier")
+              return value
+
+          seen = set()
+          clean = []
+          for item in dependencies:
+              if item.get("skip_reason") or not isinstance(item.get("vulns"), list):
+                  raise ValueError("Incomplete audit")
+              name = re.sub(r"[-_.]+", "-", field(item.get("name"))).lower()
+              version = field(item.get("version"))
+              if (name, version) in seen:
+                  raise ValueError("Duplicate inventory entry")
+              seen.add((name, version))
+              findings = []
+              ids = set()
+              for vulnerability in item["vulns"]:
+                  identity = field(vulnerability.get("id"))
+                  if identity in ids:
+                      raise ValueError("Duplicate advisory")
+                  ids.add(identity)
+                  findings.append({"id": identity})
+              clean.append({"name": name, "version": version, "vulns": findings})
+
+          manifest = Path("requirements.txt").read_bytes()
+          envelope = {
+              "schema_version": 1,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "source_sha": os.environ["EXPECTED_SHA"],
+              "manifest": "requirements.txt",
+              "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+              "run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "mode": "preview" if os.environ["GITHUB_EVENT_NAME"] == "pull_request" else "daily",
+              "generated_at": datetime.now(UTC).isoformat(),
+              "release_authorized": False,
+              "report": {"dependencies": clean},
+          }
+          output = Path(os.environ["RUNNER_TEMP"]) / "dependency-advisory.json"
+          output.write_text(json.dumps(envelope, indent=2) + "\n", encoding="utf-8")
+          print("Components:", len(clean))
+          print("Advisories:", sum(len(x["vulns"]) for x in clean))
+          print("Reporting only; no release authorization")
+          PY
+      - name: Archive minimized runtime advisory evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'dependency-advisory-preview' || 'dependency-advisory-daily' }}
+          path: ${{ runner.temp }}/dependency-advisory.json
+          retention-days: 7
+          if-no-files-found: error
