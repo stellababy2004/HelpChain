@@ -321,6 +321,55 @@ class ScannerProvenanceTests(unittest.TestCase):
         self.assertTrue(result["findings"])
         self.assertEqual({item["head_sha"] for item in result["findings"]}, {MERGE})
 
+    def runtime_artifact(self):
+        return next(
+            (run_id, artifact)
+            for run_id, artifacts in self.client.artifacts.items()
+            for artifact in artifacts
+            if artifact["name"] == "pip-audit-runtime-baseline"
+        )
+
+    def test_runtime_export_verified(self):
+        run_id, artifact = self.runtime_artifact()
+        runtime = self.collect()["runtime_evidence"]
+        self.assertEqual(runtime["head_sha"], MERGE)
+        self.assertEqual(runtime["artifact_id"], artifact["id"])
+        self.assertEqual(runtime["run_id"], run_id)
+        self.assertEqual(
+            runtime["run_attempt"], self.client.runs[run_id]["run_attempt"]
+        )
+        self.assertEqual(runtime["manifest"], "requirements.txt")
+        self.assertIsInstance(runtime["report"]["dependencies"], list)
+
+    def test_runtime_export_missing(self):
+        run_id, artifact = self.runtime_artifact()
+        self.client.artifacts[run_id].remove(artifact)
+        self.assertIsNone(self.collect().get("runtime_evidence"))
+
+    def test_runtime_export_wrong_digest(self):
+        _, artifact = self.runtime_artifact()
+        artifact["digest"] = "sha256:" + "0" * 64
+        self.assertIsNone(self.collect().get("runtime_evidence"))
+
+    def test_runtime_export_old_attempt(self):
+        _, artifact = self.runtime_artifact()
+        artifact["created_at"] = "2020-01-01T00:00:00Z"
+        self.assertIsNone(self.collect().get("runtime_evidence"))
+
+    def test_runtime_export_failed_run(self):
+        run_id, _ = self.runtime_artifact()
+        self.client.runs[run_id]["conclusion"] = "failure"
+        self.assertIsNone(self.collect().get("runtime_evidence"))
+
+    def test_runtime_export_invalid_schema(self):
+        _, artifact = self.runtime_artifact()
+        payload = io.BytesIO()
+        with zipfile.ZipFile(payload, "w") as archive:
+            archive.writestr("invalid.json", "{}")
+        self.client.archives[artifact["id"]] = payload.getvalue()
+        artifact["digest"] = "sha256:" + hashlib.sha256(payload.getvalue()).hexdigest()
+        self.assertIsNone(self.collect().get("runtime_evidence"))
+
     def assert_identity_rejected(self):
         with self.assertRaises(gate.GitHubApiError):
             gate.resolve_pr_identity(self.client, self.run)

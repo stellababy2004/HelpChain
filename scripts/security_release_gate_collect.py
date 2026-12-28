@@ -571,7 +571,12 @@ def download_and_validate_artifact(
         raise GitHubApiError("JSON report does not match pip-audit schema")
     else:
         findings = deduplicate_findings(
-            extract_pip_audit_findings(report, scanner=scanner, head_sha=head_sha)
+            extract_pip_audit_findings(
+                report,
+                scanner=scanner,
+                head_sha=head_sha,
+                manifest="requirements.txt",
+            )
         )
         result = {
             "valid": True,
@@ -580,6 +585,12 @@ def download_and_validate_artifact(
             "findings": findings,
         }
         result["raw_findings_count"] = len(result["findings"])
+    if (
+        scanner == "pip-audit"
+        and artifact["name"] == "pip-audit-runtime-baseline"
+        and result.get("valid")
+    ):
+        result["runtime_inventory"] = report
     result["artifact_id"] = artifact["id"]
     result["artifact_name"] = artifact["name"]
     return result
@@ -752,6 +763,15 @@ def collect_required_evidence(
                         "ref": identity["scanned_ref"],
                     }
                 )
+                if "runtime_inventory" in result:
+                    runtime_evidence = {
+                        "head_sha": head_sha,
+                        "artifact_id": artifact["id"],
+                        "run_id": run["id"],
+                        "run_attempt": run["run_attempt"],
+                        "manifest": "requirements.txt",
+                        "report": result["runtime_inventory"],
+                    }
                 findings.extend(result.get("findings", []))
             except (GitHubApiError, OSError, ValueError, KeyError) as exc:
                 statuses.append(
@@ -771,6 +791,7 @@ def collect_required_evidence(
         "findings": findings,
         "head_sha": head_sha,
         "base_sha": base_sha,
+        "runtime_evidence": locals().get("runtime_evidence"),
     }
 
 
@@ -1073,6 +1094,27 @@ def evidence_finding_key(finding: dict[str, Any]) -> str | None:
     path = finding.get("path")
     line = finding.get("line")
     package = finding.get("package")
+    if isinstance(scanner, str) and scanner.lower() == "pip-audit":
+        version = finding.get("package_version")
+        manifest = finding.get("manifest")
+        if not all(
+            isinstance(value, str)
+            and value
+            and "|" not in value
+            and value == value.strip()
+            for value in (rule, package, version)
+        ):
+            return None
+        if manifest not in ("requirements.txt", "api/requirements.txt"):
+            return None
+        dependency_key = (
+            f"pip-audit|{rule.lower()}|package:{package.lower()}"
+            f"|version:{version}|manifest:{manifest}"
+        )
+        fingerprint = finding.get("evidence_fingerprint")
+        if isinstance(fingerprint, str) and fingerprint:
+            return f"{dependency_key}|{fingerprint}"
+        return dependency_key
     if not isinstance(scanner, str) or not isinstance(rule, str):
         return None
     if isinstance(path, str) and isinstance(line, int) and not isinstance(line, bool):
@@ -1100,7 +1142,11 @@ def deduplicate_findings(findings: list[dict[str, Any]]) -> list[dict[str, Any]]
 
 
 def extract_pip_audit_findings(
-    report: dict[str, Any], *, scanner: str, head_sha: str
+    report: dict[str, Any],
+    *,
+    scanner: str,
+    head_sha: str | None,
+    manifest: str | None = None,
 ) -> list[dict[str, Any]]:
     findings = []
     for dependency in report.get("dependencies", []):
@@ -1118,6 +1164,8 @@ def extract_pip_audit_findings(
                             vulnerability.get("severity", "unclassified")
                         ).lower(),
                         "package": dependency.get("name"),
+                        "package_version": dependency.get("version"),
+                        "manifest": manifest,
                         "identity": vulnerability.get("id"),
                         "head_sha": head_sha,
                     }
@@ -1588,7 +1636,10 @@ def collect_pip_audit(
         ):
             raise ValueError("invalid pip-audit JSON")
         findings = extract_pip_audit_findings(
-            report, scanner="pip-audit", head_sha=None
+            report,
+            scanner="pip-audit",
+            head_sha=None,
+            manifest="api/requirements.txt",
         )
         findings = deduplicate_findings(findings)
         value = {
@@ -1657,6 +1708,7 @@ def main() -> int:
     parser.add_argument("--token", default=os.environ.get("GH_TOKEN"))
     parser.add_argument("--temp-root", type=Path)
     parser.add_argument("--findings-output", type=Path)
+    parser.add_argument("--runtime-evidence-output", type=Path)
     parser.add_argument("--wait-attempts", type=int, default=1)
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
@@ -1733,6 +1785,8 @@ def main() -> int:
             )
         write(args.output, result)
     elif args.mode == "collect-evidence":
+        if args.runtime_evidence_output:
+            args.runtime_evidence_output.unlink(missing_ok=True)
         client = GitHubClient(args.token, args.repository)
         if not args.temp_root:
             raise ValueError("--temp-root is required for collect-evidence")
@@ -1768,6 +1822,10 @@ def main() -> int:
                 ],
                 "findings": [],
             }
+        if args.runtime_evidence_output:
+            runtime = evidence.get("runtime_evidence")
+            if runtime and runtime["head_sha"] == args.head_sha:
+                write(args.runtime_evidence_output, runtime)
         write(args.output, evidence["statuses"])
         if args.findings_output:
             write(args.findings_output, evidence["findings"])
