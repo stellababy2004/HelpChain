@@ -72,12 +72,12 @@
     <figure class="hc-interstructure-feature__visual">
       <img
         data-hc-lightbox
-        src="{{ url_for('static', filename='img/product/helpchain-partner-coordination-illustration.png') }}?v=20261108-partner-coordination-illustration"
+        src="{{ url_for('static', filename='img/product/helpchain-public-demo-partners-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
         alt="{{ _('Illustration conceptuelle du suivi des demandes entre organisations partenaires.') }}"
         data-hc-lightbox-caption="{{ _('Illustration conceptuelle — données fictives, interface non contractuelle.') }}"
         loading="lazy"
-        width="1731"
-        height="909"
+        width="1774"
+        height="887"
       >
       <figcaption>{{ _('Illustration conceptuelle — données fictives, interface non contractuelle.') }}</figcaption>
       <p>{{ _("Validation bilatérale • partage contrôlé • suivi opérationnel") }}</p>

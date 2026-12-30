@@ -84,7 +84,7 @@
           <img
             data-hc-lightbox-open
             data-hc-lightbox-target=".hc-pilotage-original"
-            src="{{ url_for('static', filename='img/product/helpchain-pilotage-b2b-demo.png') }}"
+            src="{{ url_for('static', filename='img/product/helpchain-public-demo-pilotage-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
             alt="{{ _('Illustration conceptuelle du pilotage opérationnel HelpChain') }}"
             class="hc-pilotage-preview__image img-fluid rounded-4 border"
             loading="lazy"
@@ -93,7 +93,7 @@
           <img
             data-hc-lightbox
             class="hc-pilotage-original visually-hidden"
-            src="{{ url_for('static', filename='img/product/helpchain-pilotage-b2b-demo.png') }}"
+            src="{{ url_for('static', filename='img/product/helpchain-public-demo-pilotage-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
             alt="{{ _('Illustration conceptuelle du pilotage opérationnel HelpChain') }}"
             loading="lazy"
           >

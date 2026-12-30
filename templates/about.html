@@ -83,6 +83,45 @@
       gap: 0.75rem;
       margin-top: 1rem;
     }
+    .hc-page-about .hc-about__founder {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.65fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: start;
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+      margin-top: 1.25rem;
+    }
+    .hc-page-about .hc-about__founder-photo img {
+      display: block;
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 18px;
+      margin-inline: auto;
+    }
+    .hc-page-about .hc-about__founder-name {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.15;
+      margin: 0 0 0.5rem;
+    }
+    .hc-page-about .hc-about__founder-role {
+      font-weight: 650;
+      margin-bottom: 1.2rem;
+    }
+    .hc-page-about .hc-about__founder-quote {
+      border-inline-start: 3px solid #547da3;
+      padding-inline-start: 1rem;
+      margin: 1.25rem 0;
+      font-style: italic;
+      font-weight: 600;
+    }
+    @media (max-width: 720px) {
+      .hc-page-about .hc-about__founder {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
     @media (max-width: 900px) {
       .hc-page-about .hc-about__hero {
         padding: 3.25rem 0 2.75rem;
@@ -123,7 +162,7 @@
               href="{{ url_for('main.contact') }}"
               data-hc-event="about_secondary_cta"
             >
-              {{ _('Demander un accès pilote') }}
+              {{ _('Contacter HelpChain') }}
             </a>
           </div>
 
@@ -295,11 +334,32 @@
         </div>
       </section>
 
+      <section class="hc-about__section" aria-labelledby="about-founder">
+        <h2 id="about-founder" class="hc-about__h2">{{ _('Qui porte HelpChain ?') }}</h2>
+        <div class="hc-about__card hc-about__founder">
+          <div class="hc-about__founder-photo">
+            <img src="{{ url_for('static', filename='img/founder-stella-stoyanova.webp') }}"
+                 alt="{{ _('Portrait de Stella Stoyanova, fondatrice de HelpChain') }}"
+                 width="1254" height="1254" loading="lazy" decoding="async">
+          </div>
+          <div class="hc-about__founder-copy">
+            <h3 class="hc-about__founder-name">Stella Stoyanova</h3>
+            <p class="hc-about__founder-role">{{ _('Fondatrice de HelpChain | Analyste SOC & Cybersécurité') }}</p>
+            <p class="hc-about__text">{{ _('Informaticienne de formation et analyste en cybersécurité, Stella Stoyanova possède plus de dix ans d’expérience dans les systèmes d’information, acquise notamment au sein d’environnements internationaux exigeants tels que Hermès, Louis Vuitton, Johnson & Johnson, ENGIE et Hogan Lovells.') }}</p>
+            <p class="hc-about__text">{{ _('Lauréate Digitalent 2026 – CINOV, elle a fondé HelpChain avec une conviction : la technologie doit simplifier le quotidien des organisations, renforcer la coopération humaine et préserver la sécurité des données.') }}</p>
+            <p class="hc-about__text">{{ _('À travers HelpChain, elle associe expertise technique, cybersécurité et innovation entrepreneuriale pour développer des solutions numériques accessibles, responsables et adaptées aux réalités du terrain.') }}</p>
+            <blockquote class="hc-about__founder-quote">{{ _('La technologie doit rester au service de l’humain, et non l’inverse.') }}</blockquote>
+            <p class="hc-about__text">{{ _('Le projet est actuellement en phase d’expérimentation et de structuration juridique.') }}</p>
+            <a class="hc-btn hc-btn--ghost" href="https://stellabarbarella.com" target="_blank" rel="noopener noreferrer">{{ _('Portfolio professionnel') }}</a>
+          </div>
+        </div>
+      </section>
+
       <section class="hc-about__section hc-about__section--pilot" aria-labelledby="about-pilot">
         <div class="hc-about__pilot">
           <h2 id="about-pilot" class="hc-about__h2">{{ _('Phase pilote — cadre contrôlé') }}</h2>
           <p class="hc-about__text">
-            {{ _('La plateforme HelpChain est actuellement déployée en phase pilote avec un nombre limité de structures.') }}
+            {{ _('Le module HelpChain École est expérimenté dans un cadre scolaire limité. Les pilotes de coordination sociale sont en préparation.') }}
           </p>
           <p class="hc-about__text"><strong>{{ _('Objectif du pilote :') }}</strong></p>
           <ul class="hc-about__list">
@@ -338,13 +398,13 @@
           <p class="hc-pilot-note">{{ _('Expérimentation territoriale') }}</p>
           <h2 id="about-experimentation" class="hc-about__h2">{{ _('Expérimentation territoriale') }}</h2>
           <p class="hc-about__text">
-            {{ _('HelpChain est actuellement en phase de mise en place de premiers pilotes locaux avec des structures associatives et des acteurs de l’accompagnement social.') }}
+            {{ _('Les premiers pilotes de coordination sociale sont en préparation avec un périmètre à définir avant tout déploiement.') }}
           </p>
           <p class="hc-about__text">
             {{ _('L’objectif est d’expérimenter un cadre contrôlé de coordination et d’observer les effets sur la visibilité et le suivi des situations.') }}
           </p>
           <p class="hc-about__text">
-            {{ _('Les structures intéressées peuvent rejoindre cette phase pilote.') }}
+            {{ _('Les structures intéressées peuvent demander un échange pour préparer un pilote.') }}
           </p>
         </div>
       </section>
@@ -359,7 +419,7 @@
           <div class="hc-about__closing-actions">
             <a
               class="hc-btn hc-btn--primary"
-              href="{{ url_for('main.orienter') }}"
+              href="/demo"
               data-hc-event="about_closing_cta"
             >
               {{ _('Demander un accès pilote') }}

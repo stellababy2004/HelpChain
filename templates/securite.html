@@ -71,9 +71,9 @@
 
           <img
             data-hc-lightbox
-            src="{{ url_for('static', filename='img/product/security-overview-composite.png') }}"
+            src="{{ url_for('static', filename='img/product/helpchain-public-demo-security-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
             alt="{{ _('Vue consolidée sécurité HelpChain') }}"
-            data-hc-lightbox-caption="Exemple illustratif — données fictives."
+            data-hc-lightbox-caption="{{ _('Illustration conceptuelle — données fictives, interface non contractuelle.') }}"
             class="img-fluid rounded-4 border"
             loading="lazy"
           >

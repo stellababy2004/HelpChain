@@ -63,14 +63,14 @@
           <img
             data-hc-lightbox
             class="hc-deploiement__visual-image"
-            src="{{ url_for('static', filename='img/product/helpchain-b2b-workspace-deployment.png') }}?v=20261108-b2b-workspace-deployment"
+            src="{{ url_for('static', filename='img/product/helpchain-public-demo-deployment-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
             alt="{{ _('Illustration conceptuelle du pilotage opérationnel avec suivi d’une demande partenaire') }}"
             width="1774"
             height="887"
             loading="lazy"
             decoding="async"
           >
-          <figcaption class="hc-deploiement__visual-caption">{{ _("Capture d’écran de démonstration — données fictives.") }}</figcaption>
+          <figcaption class="hc-deploiement__visual-caption">{{ _('Illustration conceptuelle — données fictives, interface non contractuelle.') }}</figcaption>
         </figure>
       </div>
     </div>

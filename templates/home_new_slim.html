@@ -2573,10 +2573,6 @@
           <a class="hc-btn hc-btn--primary btn btn-primary" href="/demo" data-hc-event="home_primary_cta">{{ _('Demander un pilote') }}</a>
           <a class="hc-btn hc-btn-outline btn btn-secondary" href="/comment-ca-marche" data-hc-event="home_secondary_cta">{{ _('Voir comment ça marche') }}</a>
         </div>
-        <p class="hc-home-premium__hero-public-cta">
-          <span>{{ _('Besoin d’aide ?') }}</span>
-          <a class="hc-home-premium__hero-public-link" href="{{ url_for('main.orienter') }}">{{ _('Orienter une demande') }} <span aria-hidden="true">→</span></a>
-        </p>
         <div class="hc-home-premium__hero-supportInline">
           <p class="hc-home-premium__hero-supportMeta">{{ _('POUR LES ASSOCIATIONS, FÉDÉRATIONS ET RÉSEAUX TERRITORIAUX QUI COORDONNENT PLUSIEURS STRUCTURES.') }}</p>
         </div>
@@ -2595,7 +2591,7 @@
           role="button"
           tabindex="0"
           aria-label="{{ _('Agrandir le tableau de bord') }}"
-          src="{{ url_for('static', filename='img/product/helpchain-b2b-workspace-home.png') }}?v=20261108-b2b-workspace-home"
+          src="{{ url_for('static', filename='img/product/helpchain-public-demo-workspace-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
           alt="{{ _('Centre de pilotage opérationnel HelpChain avec indicateurs et suivi d’une demande partenaire') }}"
           width="1774"
           height="887"
@@ -2603,7 +2599,7 @@
           decoding="async"
           fetchpriority="high"
         >
-        <p class="hc-home-premium__preview-note">{{ _('Capture d’écran de démonstration — données fictives.') }}</p>
+        <p class="hc-home-premium__preview-note">{{ _('Illustration du tableau de bord HelpChain – données entièrement fictives.') }}</p>
       </div>
       <div class="hc-home-reporting-expand hc-home-hero-expand">
         <button class="hc-btn hc-btn-outline btn btn-secondary" type="button" data-hc-lightbox-open data-hc-lightbox-target=".hc-home-premium__shot-img--hero" aria-haspopup="dialog">
@@ -2641,7 +2637,7 @@
       </div>
 
       <img
-        src="{{ url_for('static', filename='img/product/helpchain-b2b-workspace-home.png') }}?v=20261108-b2b-workspace-home-problem"
+        src="{{ url_for('static', filename='img/product/helpchain-public-demo-workspace-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
         alt="{{ _('Centre de pilotage opérationnel HelpChain utilisé comme illustration de coordination entre organisations') }}"
         loading="lazy"
       >
@@ -2828,8 +2824,8 @@
     <figure class="hc-home-reporting-preview">
       <img
         data-hc-lightbox
-        src="{{ url_for('static', filename='img/helpchain-reporting-demo-preview.png') }}"
-        alt="Aperçu du rapport opérationnel HelpChain présentant une synthèse exécutive et des indicateurs de pilotage"
+        src="{{ url_for('static', filename='img/product/helpchain-public-demo-reporting-' ~ ((get_locale()|string)[:2]|lower if (get_locale()|string)[:2]|lower in ['fr','bg','en'] else 'fr') ~ '.png') }}?v=20261230-unified-demo"
+        alt="{{ _('Rapport opérationnel — illustration avec données fictives') }}"
         loading="lazy"
         decoding="async"
       >
@@ -2965,13 +2961,13 @@
             <p class="hc-home-premium__section-kicker">{{ _('UN CADRE DE CONFIANCE') }}</p>
             <h2 id="hc-home-security-governance-title">{{ _('Les bonnes informations, aux bonnes personnes.') }}</h2>
             <p class="hc-home-premium__security-lead">
-              {{ _('HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, dans une approche RGPD avec hébergement européen.') }}
+              {{ _('HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, avec un hébergement applicatif et une base PostgreSQL configurés à Francfort (Allemagne).') }}
             </p>
             <ul class="hc-home-premium__security-chips" aria-label="{{ _('Repères de confiance') }}">
               <li>{{ _('Accès par rôles') }}</li>
               <li>{{ _('Segmentation par structure') }}</li>
               <li>{{ _('Traçabilité & journalisation') }}</li>
-              <li>{{ _('RGPD & hébergement européen') }}</li>
+              <li>{{ _('Hébergement applicatif et PostgreSQL à Francfort (UE)') }}</li>
               <li>{{ _('Gouvernance & continuité') }}</li>
             </ul>
           </div>
