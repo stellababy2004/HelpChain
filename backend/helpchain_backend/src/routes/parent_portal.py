@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
 from functools import wraps
@@ -63,6 +64,17 @@ TOKEN_TTL_HOURS = 24
 
 def _hash(raw: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _parent_link_correlation(digest: str) -> str | None:
+    key = current_app.secret_key
+    if isinstance(key, str):
+        key = key.encode("utf-8")
+    if not isinstance(key, bytes) or not key:
+        return None
+
+    payload = b"helpchain:parent-magic-link:correlation:v1\x00" + digest.encode("ascii")
+    return hmac.new(key, payload, hashlib.sha256).hexdigest().upper()
 
 
 def _as_utc(value):
@@ -332,12 +344,18 @@ def parent_request_link():
 @limiter.limit("10 per minute")
 def parent_consume(token: str):
     now, digest = utc_now(), _hash(token)
+    link_id = _parent_link_correlation(digest)
     row = ParentAccessToken.query.filter_by(token_hash=digest).first()
     if not row or row.used_at is not None or _as_utc(row.expires_at) <= now:
+        reason = (
+            "not_found"
+            if not row
+            else "already_used" if row.used_at is not None else "expired"
+        )
         log_security_event(
             "parent_magic_link_rejected",
             actor_type="anonymous",
-            meta={"reason": "invalid_or_expired"},
+            meta={"reason": reason, "link_correlation_id": link_id},
         )
         bg = _parent_locale() == "bg"
         return (
@@ -364,6 +382,14 @@ def parent_consume(token: str):
     )
     if not claimed:
         db.session.rollback()
+        log_security_event(
+            "parent_magic_link_rejected",
+            actor_type="anonymous",
+            meta={
+                "reason": "claim_conflict",
+                "link_correlation_id": link_id,
+            },
+        )
         bg = _parent_locale() == "bg"
         return (
             render_template(
@@ -396,7 +422,11 @@ def parent_consume(token: str):
     log_security_event(
         "parent_magic_link_consumed",
         actor_type="parent",
-        meta={"structure_id": contact.structure_id},
+        meta={
+            "structure_id": contact.structure_id,
+            "reason": "success",
+            "link_correlation_id": link_id,
+        },
     )
     return redirect(url_for("parent_portal.parent_home"), code=303)
 
