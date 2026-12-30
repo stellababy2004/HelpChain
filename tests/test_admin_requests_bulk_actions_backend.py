@@ -25,6 +25,11 @@ def _set_admin_role(session, client, role: str) -> None:
     admin_id = _admin_id_from_client(client)
     admin = session.get(AdminUser, admin_id)
     admin.role = role
+    if role == "ops":
+        structure = session.query(Structure).filter_by(slug="default").one()
+        admin.structure_id = structure.id
+    elif role == "superadmin":
+        admin.structure_id = None
     session.commit()
 
 

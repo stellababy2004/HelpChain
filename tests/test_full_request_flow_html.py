@@ -25,14 +25,14 @@ def admin_login(app, db_session, init_test_data):
 
 
 def test_full_social_request_flow_html(
-    client, admin_login, init_test_data, db_session
+    admin_login, init_test_data, db_session
 ):
     structure = init_test_data["structure"]
 
-    r = client.get("/requests/new")
+    r = admin_login.get("/requests/new")
     assert r.status_code == 200
 
-    create_resp = client.post(
+    create_resp = admin_login.post(
         "/requests/new",
         data={
             "structure_id": str(structure.id),
@@ -57,9 +57,14 @@ def test_full_social_request_flow_html(
     assert "urgence_sociale" in list_html
     assert f"#{req_id}" in list_html
 
-    assignee = db_session.query(User).filter_by(email="flow.assign@test.local").first()
+    assignee = (
+        db_session.query(User)
+        .filter_by(email="flow.assign@test.local", structure_id=structure.id)
+        .first()
+    )
     if not assignee:
         assignee = User(
+            structure_id=structure.id,
             username="flow_assign_user",
             email="flow.assign@test.local",
             password_hash="x",
