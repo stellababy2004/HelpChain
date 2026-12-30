@@ -1,51 +1,33 @@
 import re
+from uuid import uuid4
 
 import pytest
 
-from backend.models import AdminUser, Request, SocialRequest
+from backend.models import Request, SocialRequest
+from tests.test_master_e2e_operational import _admin, _real_admin_login
 
 pytestmark = pytest.mark.mixed_transition
 
 
-def _admin_id_from_client(client) -> int:
-    with client.session_transaction() as sess:
-        val = (
-            sess.get("admin_user_id")
-            or sess.get("admin_id")
-            or sess.get("user_id")
-            or sess.get("_user_id")
-        )
-    return int(val)
-
-
-def _set_admin_role(session, client, role: str) -> None:
-    admin_id = _admin_id_from_client(client)
-    admin = session.get(AdminUser, admin_id)
-    admin.role = role
-    session.commit()
-
-
 @pytest.fixture
-def admin_login(authenticated_admin_client, db_session):
-    _set_admin_role(db_session, authenticated_admin_client, "superadmin")
-    admin_id = _admin_id_from_client(authenticated_admin_client)
-    with authenticated_admin_client.session_transaction() as sess:
-        sess["_user_id"] = str(admin_id)
-        sess["user_id"] = admin_id
-        sess["admin_id"] = admin_id
-        sess["admin_user_id"] = admin_id
-        sess["role"] = "superadmin"
-        sess["is_admin"] = True
-        sess["admin_logged_in"] = True
-        sess["is_authenticated"] = True
-    return authenticated_admin_client
+def admin_login(app, db_session, init_test_data):
+    admin = _admin(
+        db_session,
+        username=f"edge-admin-{uuid4().hex[:8]}",
+        role="superadmin",
+        structure_id=None,
+    )
+    db_session.commit()
+    client = app.test_client()
+    _real_admin_login(client, admin)
+    return client
 
 
-def test_create_request_missing_fields_redirects(client, db_session, init_test_data):
+def test_create_request_missing_fields_redirects(admin_login, db_session, init_test_data):
     structure = init_test_data["structure"]
     before = db_session.query(SocialRequest).count()
 
-    resp = client.post(
+    resp = admin_login.post(
         "/requests/new",
         data={
             "structure_id": str(structure.id),
@@ -63,11 +45,11 @@ def test_create_request_missing_fields_redirects(client, db_session, init_test_d
 
 
 def test_create_request_valid_fields_redirects_to_details_and_list(
-    client, admin_login, init_test_data, db_session
+    admin_login, init_test_data, db_session
 ):
     structure = init_test_data["structure"]
 
-    resp = client.post(
+    resp = admin_login.post(
         "/requests/new",
         data={
             "structure_id": str(structure.id),
@@ -86,8 +68,10 @@ def test_create_request_valid_fields_redirects_to_details_and_list(
     req_id = int(match.group(1))
 
     list_resp = admin_login.get("/requests", follow_redirects=False)
-    assert list_resp.status_code == 303
-    assert list_resp.headers["Location"].startswith("/admin/ops/login?next=/requests")
+    assert list_resp.status_code == 200
+    assert f"#{req_id}" in list_resp.get_data(as_text=True)
+    sr = db_session.get(SocialRequest, req_id)
+    assert sr is not None and sr.structure_id == structure.id
 
 
 def test_admin_listing_requests_shows_new_request(admin_login, init_test_data, db_session):
@@ -118,9 +102,9 @@ def test_admin_listing_requests_shows_new_request(admin_login, init_test_data, d
     assert "Edge Admin Request" in html
 
 
-def test_invalid_status_change_redirects(client, admin_login, init_test_data, db_session):
+def test_invalid_status_change_redirects(admin_login, init_test_data, db_session):
     structure = init_test_data["structure"]
-    create_resp = client.post(
+    create_resp = admin_login.post(
         "/requests/new",
         data={
             "structure_id": str(structure.id),

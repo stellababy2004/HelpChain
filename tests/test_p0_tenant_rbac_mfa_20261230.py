@@ -285,12 +285,14 @@ def test_social_all_reads_and_mutations_are_scoped(app, session, scenario):
         "/requests/%s/assign" % scenario["sa"],
         data={"assigned_to_user_id": foreign_user_id, "csrf_token": csrf},
     )
+    assert response.status_code in (302, 303)
     session.expire_all()
     assert session.get(SocialRequest, scenario["sa"]).assigned_to_user_id is None
     response = c.post(
         "/requests/%s/assign" % scenario["sa"],
         data={"assigned_to_user_id": local_user_id, "csrf_token": csrf},
     )
+    assert response.status_code in (302, 303)
     session.expire_all()
     assert (
         session.get(SocialRequest, scenario["sa"]).assigned_to_user_id == local_user_id
@@ -298,18 +300,21 @@ def test_social_all_reads_and_mutations_are_scoped(app, session, scenario):
     response = c.post(
         "/requests/%s/unassign" % scenario["sa"], data={"csrf_token": csrf}
     )
+    assert response.status_code in (302, 303)
     session.expire_all()
     assert session.get(SocialRequest, scenario["sa"]).assigned_to_user_id is None
     response = c.post(
         "/requests/%s/status" % scenario["sa"],
         data={"status": "resolved", "csrf_token": csrf},
     )
+    assert response.status_code in (302, 303)
     session.expire_all()
     assert session.get(SocialRequest, scenario["sa"]).status == "resolved"
     response = c.post(
         "/requests/%s/note" % scenario["sa"],
         data={"note": "synthetic local note", "csrf_token": csrf},
     )
+    assert response.status_code in (302, 303)
     assert (
         session.query(SocialRequestEvent)
         .filter_by(request_id=scenario["sa"], event_type="internal_note")
@@ -325,6 +330,7 @@ def test_social_all_reads_and_mutations_are_scoped(app, session, scenario):
             "csrf_token": csrf,
         },
     )
+    assert response.status_code in (302, 303)
     assert (
         session.query(SocialRequest)
         .filter_by(description="local create", structure_id=own_structure_id)
@@ -415,6 +421,7 @@ def test_social_ops_can_change_own_status(app, session, scenario):
         "/requests/%s/status" % scenario["sa"],
         data={"status": "resolved", "csrf_token": csrf},
     )
+    assert r.status_code in (302, 303)
     session.expire_all()
     assert session.get(SocialRequest, scenario["sa"]).status == "resolved"
     r = c.post(

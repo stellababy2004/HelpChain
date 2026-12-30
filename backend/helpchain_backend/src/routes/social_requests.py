@@ -72,6 +72,7 @@ def _authorize_social_request():
     }:
         abort(403)
     g.social_actor = actor
+    return None
 
 
 def _structure_scope():
