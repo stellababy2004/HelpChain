@@ -21140,3 +21140,9 @@ msgstr "Проследяване на ситуациите, решения за 
 
 msgid "Rapport opérationnel — illustration avec données fictives"
 msgstr "Оперативен доклад — илюстрация с измислени данни"
+
+msgid "Render, Inc. — Frankfurt (EU Central), Allemagne."
+msgstr "Render, Inc. — Франкфурт (EU Central), Германия."
+
+msgid "Neon — AWS Europe Central 1 (Francfort, Allemagne)."
+msgstr "Neon — AWS Europe Central 1 (Франкфурт, Германия)."

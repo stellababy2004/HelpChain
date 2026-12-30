@@ -21271,3 +21271,24 @@ msgstr "Portrait de Stella Stoyanova, fondatrice de HelpChain"
 
 msgid "Rapport opérationnel — illustration avec données fictives"
 msgstr "Rapport opérationnel — illustration avec données fictives"
+
+msgid "HelpChain accorde une importance particulière à la protection des données personnelles et prend en compte les exigences du Règlement général sur la Protection des Données (RGPD – UE 2016/679)."
+msgstr "HelpChain accorde une importance particulière à la protection des données personnelles et prend en compte les exigences du Règlement général sur la Protection des Données (RGPD – UE 2016/679)."
+
+msgid "HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, avec un hébergement applicatif et une base PostgreSQL configurés à Francfort (Allemagne)."
+msgstr "HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, avec un hébergement applicatif et une base PostgreSQL configurés à Francfort (Allemagne)."
+
+msgid "Hébergement applicatif et PostgreSQL à Francfort (UE)"
+msgstr "Hébergement applicatif et PostgreSQL à Francfort (UE)"
+
+msgid "Illustration conceptuelle — données fictives, interface non contractuelle."
+msgstr "Illustration conceptuelle — données fictives, interface non contractuelle."
+
+msgid "L’application publique est hébergée par Render à Francfort (Allemagne). La base PostgreSQL configurée en production utilise Neon dans la région AWS Europe Central 1 (Francfort, Allemagne). Ces régions ne préjugent pas des éventuels transferts liés aux autres traitements."
+msgstr "L’application publique est hébergée par Render à Francfort (Allemagne). La base PostgreSQL configurée en production utilise Neon dans la région AWS Europe Central 1 (Francfort, Allemagne). Ces régions ne préjugent pas des éventuels transferts liés aux autres traitements."
+
+msgid "Render, Inc. — Frankfurt (EU Central), Allemagne."
+msgstr "Render, Inc. — Frankfurt (EU Central), Allemagne."
+
+msgid "Neon — AWS Europe Central 1 (Francfort, Allemagne)."
+msgstr "Neon — AWS Europe Central 1 (Francfort, Allemagne)."

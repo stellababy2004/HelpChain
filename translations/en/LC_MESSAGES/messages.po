@@ -20924,3 +20924,9 @@ msgstr "Situation tracking, priority decisions, tracking agreed deadlines, opera
 
 msgid "Rapport opérationnel — illustration avec données fictives"
 msgstr "Operational report — illustration with fictional data"
+
+msgid "Render, Inc. — Frankfurt (EU Central), Allemagne."
+msgstr "Render, Inc. — Frankfurt (EU Central), Germany."
+
+msgid "Neon — AWS Europe Central 1 (Francfort, Allemagne)."
+msgstr "Neon — AWS Europe Central 1 (Frankfurt, Germany)."

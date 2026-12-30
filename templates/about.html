@@ -343,7 +343,8 @@
                  width="1254" height="1254" loading="lazy" decoding="async">
           </div>
           <div class="hc-about__founder-copy">
-            <h3 class="hc-about__founder-name">Stella Stoyanova</h3>
+            {% set founder_name = 'Stella Stoyanova' %}
+            <h3 class="hc-about__founder-name" translate="no">{{ founder_name }}</h3>
             <p class="hc-about__founder-role">{{ _('Fondatrice de HelpChain | Analyste SOC & Cybersécurité') }}</p>
             <p class="hc-about__text">{{ _('Informaticienne de formation et analyste en cybersécurité, Stella Stoyanova possède plus de dix ans d’expérience dans les systèmes d’information, acquise notamment au sein d’environnements internationaux exigeants tels que Hermès, Louis Vuitton, Johnson & Johnson, ENGIE et Hogan Lovells.') }}</p>
             <p class="hc-about__text">{{ _('Lauréate Digitalent 2026 – CINOV, elle a fondé HelpChain avec une conviction : la technologie doit simplifier le quotidien des organisations, renforcer la coopération humaine et préserver la sécurité des données.') }}</p>
