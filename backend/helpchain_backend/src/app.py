@@ -334,7 +334,14 @@ def add_security_headers(app: Flask):
             "base-uri 'self'; "
             "object-src 'none'; " + csp_upgrade
         )
-        resp.headers["Content-Security-Policy"] = csp_enforce
+        if request.endpoint in {
+            "main.ecole_public_demo",
+            "main.ecole_public_demo_asset",
+            "admin.admin_ecole_customer_detail",
+        } and resp.headers.get("Content-Security-Policy"):
+            resp.headers.add("Content-Security-Policy", csp_enforce)
+        else:
+            resp.headers["Content-Security-Policy"] = csp_enforce
 
         # Keep Report-Only in parallel for visibility during rollout.
         csp_report_only = f"{csp_enforce.replace('upgrade-insecure-requests', '').rstrip().rstrip(';')}; report-uri /csp-report"
@@ -839,6 +846,10 @@ def create_app(config_object=None) -> Flask:
     # CSRF for browser forms (JWT APIs are exempted per-blueprint)
     csrf.init_app(app)
     limiter.init_app(app)
+
+    from .routes.ecole_customer_intake import register_customer_intake
+
+    register_customer_intake(app, limiter)
 
     @app.before_request
     def _relax_secure_cookie_for_local_http():
@@ -2100,6 +2111,8 @@ button,a{display:inline-flex;align-items:center;justify-content:center;border:1p
             "adaptive_modules": modules,
             "adaptive_module_enabled": (lambda module: module in modules),
             "adaptive_global_admin": is_global_admin,
+            "ecole_sales_director_enabled": os.environ.get("HC_ECOLE_CUSTOMER_REVIEW")
+            == "true",
             "adaptive_organization_type": organization_type,
             "adaptive_dashboard_profile": dashboard_profile,
         }

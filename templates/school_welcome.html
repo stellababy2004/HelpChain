@@ -27,6 +27,7 @@ h1{font-size:clamp(38px,5.5vw,68px);letter-spacing:-2px;line-height:1.13;margin:
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:26px auto 30px}
 .card{background:#fff;border:1px solid #e8eaf4;border-radius:32px;padding:35px;box-shadow:0 16px 35px #29456b12;display:flex;flex-direction:column;align-items:flex-start;min-height:365px}
 .card.teacher{background:linear-gradient(145deg,#fff 40%,#fff4d8)}.card.parent{background:linear-gradient(145deg,#fff 40%,#e0f9f2)}
+.card.director{min-height:0;background:linear-gradient(145deg,#fff 40%,#e6edff);margin:0 auto 30px}.director .cta{margin-top:0}
 .emoji{font-size:52px;background:#fff;border-radius:23px;padding:12px;box-shadow:0 6px 20px #2b456515}
 h2{font-size:30px;letter-spacing:-.7px;margin:25px 0 8px}p{line-height:1.6}.card p{color:#63728b;font-size:17px;margin:0 0 28px}
 .cta{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;background:#326bc9;color:white;font-weight:800;font-size:17px;padding:17px 26px;border-radius:17px;box-shadow:0 5px 0 #204a93;transition:transform .15s,box-shadow .15s}
@@ -39,4 +40,20 @@ nav[aria-label="Langue / Език"]{display:inline-flex;align-items:center;gap:4
 <section class="cards" aria-label="Изберете портал">
 <article class="card teacher"><div class="emoji" aria-hidden="true">👩‍🏫</div><h2 data-bg="За учители" data-fr="Pour les enseignants">{{ _('Pour les enseignants') }}</h2><p data-bg="Организирайте класовете, публикувайте уроци и домашни и споделяйте материали с родителите." data-fr="Organisez vos classes, publiez des leçons et des devoirs et partagez des ressources avec les parents.">{{ _('Organisez vos classes, publiez des leçons et des devoirs et partagez des ressources avec les parents.') }}</p><a class="cta" href="/teachers/"><span data-bg="Защитен вход за учители" data-fr="Accès sécurisé enseignants">{{ _('Accès sécurisé enseignants') }}</span> <span aria-hidden="true">→</span></a></article>
 <article class="card parent"><div class="emoji" aria-hidden="true">👨‍👩‍👧</div><h2 data-bg="За родители" data-fr="Pour les parents">{{ _('Pour les parents') }}</h2><p data-bg="Вижте уроците, домашните и материалите за класа — дори когато детето учи от вкъщи." data-fr="Consultez les leçons, les devoirs et les ressources de la classe, même lorsque votre enfant étudie à la maison.">{{ _('Consultez les leçons, les devoirs et les ressources de la classe, même lorsque votre enfant étudie à la maison.') }}</p><a class="cta" href="/parents/?lang=bg"><span data-bg="Защитен вход за родители" data-fr="Accès sécurisé parents">{{ _('Accès sécurisé parents') }}</span> <span aria-hidden="true">→</span></a></article>
-</section><footer><div class="note" data-bg="🔒 Защитен достъп за учители и родители" data-fr="🔒 Accès sécurisé pour les enseignants et les parents">{{ _('🔒 Accès sécurisé pour les enseignants et les parents') }}</div><p><a class="note" href="{{ url_for('main.school_help_center', lang=school_locale) }}"><span data-bg="Помощен център" data-fr="Centre d’aide">{{ 'Помощен център' if school_locale == 'bg' else 'Centre d’aide' }}</span></a></p></footer></main><script src="/static/js/school_preview_language.js" defer></script></body></html>
+</section>
+{% set customer_offer_available = school_customer_offer_available|default(false) %}
+{% if school_demo_available or school_public_demo_available %}
+<section class="card director" aria-labelledby="school-director-title">
+  <div class="emoji" aria-hidden="true">🏫</div>
+  <h2 id="school-director-title" data-bg="Ръководите училище?" data-fr="Vous dirigez une école ?">{{ {'bg':'Ръководите училище?', 'fr':'Vous dirigez une école ?', 'en':'Do you run a school?'}[school_locale] }}</h2>
+  <p data-bg="Разгледайте тестовата демонстрация и примерното предложение. Само фиктивни данни." data-fr="Explorez la démonstration de test et la proposition indicative. Données fictives uniquement.">{{ {'bg':'Разгледайте тестовата демонстрация и примерното предложение. Само фиктивни данни.', 'fr':'Explorez la démonstration de test et la proposition indicative. Données fictives uniquement.', 'en':'Explore the test demonstration and indicative proposal. Synthetic data only.'}[school_locale] }}</p>
+  <a class="cta" href="{{ url_for('main.ecole_public_demo' if school_public_demo_available else 'main.ecole_demo_preview') }}"><span data-bg="Отворете тестовата демонстрация" data-fr="Découvrir la démonstration de test">{{ {'bg':'Отворете тестовата демонстрация', 'fr':'Découvrir la démonstration de test', 'en':'Explore the test demonstration'}[school_locale] }}</span> <span aria-hidden="true">→</span></a>
+{% if customer_offer_available %}
+<a class="cta customer-offer" href="{{ url_for('ecole_customer_intake.customer_form', lang=school_locale) }}" style="background:#18866d;box-shadow:0 5px 0 #0c5d4c;margin-top:18px">
+<span data-bg="Вижте персонализирана оферта" data-fr="Obtenir une offre personnalisée">{{ {'bg':'Вижте персонализирана оферта', 'fr':'Obtenir une offre personnalisée', 'en':'Get a personalised offer'}[school_locale] }}</span>
+<span aria-hidden="true">&rarr;</span>
+</a>
+{% endif %}
+</section>
+{% endif %}
+<footer><div class="note" data-bg="🔒 Защитен достъп за учители и родители" data-fr="🔒 Accès sécurisé pour les enseignants et les parents">{{ _('🔒 Accès sécurisé pour les enseignants et les parents') }}</div><p><a class="note" href="{{ url_for('main.school_help_center', lang=school_locale) }}"><span data-bg="Помощен център" data-fr="Centre d’aide">{{ 'Помощен център' if school_locale == 'bg' else 'Centre d’aide' }}</span></a></p></footer></main><script src="/static/js/school_preview_language.js" defer></script></body></html>

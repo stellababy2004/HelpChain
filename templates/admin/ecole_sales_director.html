@@ -1,0 +1,79 @@
+{% extends "layouts/admin_workspace.html" %}
+{% block title %}{{ _("Directeur commercial IA | HelpChain") }}{% endblock %}
+{% block admin_content %}
+<section class="hc-admin-wrap hc-admin-wrap--wide hc-admin-shell hc-admin-module-page hc-admin-module-page--pipeline">
+  <div class="hc-card hc-proleads-hero hc-admin-headerCard">
+    <h1 class="hc-admin-title">{{ _("Directeur commercial IA") }}</h1>
+    <p class="hc-muted">{{ _("HelpChain Ecole - Pilotage commercial") }}</p>
+    <span class="hc-proleads-chip">{{ _("Validation humaine requise") }}</span>
+    <span class="hc-proleads-chip">{{ _("Lecture seule") }}</span>
+  </div>
+
+  {% if not available %}
+    <div class="alert alert-warning" role="status">
+      {{ _("File de demandes non initialisee. Aucun indicateur disponible.") }}
+    </div>
+  {% endif %}
+
+  <section class="hc-proleads-kpis" aria-label="Sales indicators">
+    {% for status, label, style in [
+      ('REVIEW_REQUIRED', 'Nouvelles demandes', 'new'),
+      ('APPROVED', 'Approuvees', 'qualified'),
+      ('REJECTED', 'Refusees', 'priority')
+    ] %}
+    <article class="hc-proleads-kpi hc-proleads-kpi--{{ style }}">
+      <span class="hc-proleads-kpi__label">{{ label }}</span>
+      <strong class="hc-proleads-kpi__value">{{ metrics[status] if available else '-' }}</strong>
+    </article>
+    {% endfor %}
+  </section>
+
+
+  {% if available %}
+  <div class="hc-card">
+    <h2>{{ _("Demandes clients") }}</h2>
+    <p class="hc-muted">{{ _("50 dernieres demandes actives") }}</p>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>{{ _("Reference") }}</th>
+            <th>{{ _("Date de la demande") }}</th>
+            <th>{{ _("Statut") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in requests_list %}
+          <tr>
+            <td>
+  <a href="{{ url_for('admin.admin_ecole_customer_detail', request_id=item.request_id) }}">
+    <code>{{ item.request_id }}</code>
+  </a>
+</td>
+            <td>{{ item.created_at.strftime('%d/%m/%Y %H:%M') }} {{ _("Heure UTC") }}</td>
+            <td>
+              {% if item.status == 'APPROVED' %}
+                <span class="badge bg-success">{{ _("Approuvee") }}</span>
+              {% elif item.status == 'REJECTED' %}
+                <span class="badge bg-danger">{{ _("Refusee") }}</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">{{ _("A valider") }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">{{ _("Aucune demande active") }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="hc-card">
+    <h2>{{ _("Pipeline commercial") }}</h2>
+    <p>{{ _("Qualification - Offre - Validation humaine - CRM") }}</p>
+    <p class="hc-muted">{{ _("Aucun envoi automatique ni transfert CRM.") }}</p>
+  </div>
+</section>
+{% endblock %}

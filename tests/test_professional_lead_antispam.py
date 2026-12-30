@@ -183,12 +183,16 @@ def test_admin_professional_leads_hide_screened_statuses_by_default(
     assert "bad@example.com" not in html
     assert "spam@mailinator.com" not in html
 
-    spam_response = authenticated_admin_client.get("/admin/professional-leads?status=spam")
+    spam_response = authenticated_admin_client.get(
+        "/admin/professional-leads?status=spam"
+    )
     spam_html = spam_response.get_data(as_text=True)
     assert spam_response.status_code == 200
     assert "spam@mailinator.com" in spam_html
 
-    invalid_response = authenticated_admin_client.get("/admin/professional-leads?status=invalid")
+    invalid_response = authenticated_admin_client.get(
+        "/admin/professional-leads?status=invalid"
+    )
     invalid_html = invalid_response.get_data(as_text=True)
     assert invalid_response.status_code == 200
     assert "bad@example.com" in invalid_html
@@ -300,7 +304,9 @@ def test_admin_demo_leads_explicit_screened_filters_remain_auditable(
     )
     db_session.commit()
 
-    spam_response = authenticated_admin_client.get("/admin/professional-leads/demo?status=spam")
+    spam_response = authenticated_admin_client.get(
+        "/admin/professional-leads/demo?status=spam"
+    )
     invalid_response = authenticated_admin_client.get(
         "/admin/professional-leads/demo?status=invalid"
     )
@@ -441,7 +447,7 @@ def test_professionnels_pilote_turnstile_failure_preserves_values_and_saves_no_l
     assert ProfessionalLead.query.count() == 0
 
 
-def test_public_search_excludes_screened_professional_lead_rows(client, db_session):
+def test_public_search_excludes_all_private_professional_leads(client, db_session):
     db_session.add_all(
         [
             ProfessionalLead(
@@ -476,7 +482,7 @@ def test_public_search_excludes_screened_professional_lead_rows(client, db_sessi
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "Valid Search Lead" in html
+    assert "Valid Search Lead" not in html
     assert "Spam Search Lead" not in html
     assert "Invalid Search Lead" not in html
 
@@ -493,6 +499,3 @@ def test_local_professionnels_pilote_get_drops_secure_cookie_flag_for_http(app, 
     assert response.status_code == 200
     assert "csrf_token" in response.get_data(as_text=True)
     assert "Secure" not in cookie_header
-
-
-

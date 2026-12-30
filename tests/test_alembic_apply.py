@@ -1,9 +1,11 @@
 import pathlib
+
+import pytest
 import sqlalchemy as sa
-from sqlalchemy import create_engine, inspect
-from alembic.config import Config
 from alembic import command
+from alembic.config import Config
 from flask import Flask
+from sqlalchemy import create_engine, inspect
 
 try:
     # canonical db instance used by the app
@@ -102,8 +104,42 @@ def test_alembic_upgrade_on_clean_sqlite(tmp_path):
         for foreign_key in private_file_foreign_keys
     )
 
+    protected_tables = {
+        "ecole_customer_sales_queue",
+        "ecole_customer_sales_review_audit",
+        "ecole_customer_rate_limit",
+    }
+    assert protected_tables <= set(tables)
+
     with app.app_context():
+        with pytest.raises(RuntimeError, match="Quota history downgrade blocked"):
+            command.downgrade(cfg, "20261219_1200")
+
+    assert protected_tables <= set(inspect(engine).get_table_names())
+
+    with engine.connect() as connection:
+        assert (
+            connection.execute(
+                sa.text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
+            == "20261223_1500"
+        )
+
+    # Independently verify the legacy reversible migration path.
+    legacy_url = _temp_db_url(tmp_path, "alembic_legacy_test.db")
+    legacy_app = Flask(__name__)
+    legacy_app.config["SQLALCHEMY_DATABASE_URI"] = legacy_url
+    canonical_db.init_app(legacy_app)
+    Migrate(legacy_app, canonical_db)
+
+    cfg.set_main_option("sqlalchemy.url", legacy_url)
+
+    with legacy_app.app_context():
+        command.upgrade(cfg, "20261219_1200")
         command.downgrade(cfg, "20261203_1200")
+
+    engine.dispose()
+    engine = create_engine(legacy_url)
 
     inspector = inspect(engine)
     private_file_indexes = {

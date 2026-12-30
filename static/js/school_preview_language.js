@@ -6,6 +6,8 @@
     document.querySelectorAll('[data-bg][data-fr]').forEach(function (el) {
       el.textContent = el.getAttribute('data-' + lang);
     });
+    var offer = document.querySelector('.customer-offer');
+    if (offer) offer.setAttribute('href', '/ecole/customer-request?lang=' + lang);
     var parent = document.querySelector('.card.parent .cta');
     if (parent) parent.setAttribute('href', '/parents/?lang=' + lang);
     var teacher = document.querySelector('.card.teacher .cta');

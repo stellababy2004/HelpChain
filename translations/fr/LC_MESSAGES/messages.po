@@ -942,7 +942,7 @@ msgstr "Demandes"
 #: admin_dashboard.html:223 admin_dashboard.html:297 submit_request.html:275
 #: volunteer_detail.html:30
 msgid "Nom"
-msgstr ""
+msgstr "Nom"
 
 #: admin/calendar.html:72 admin/calendar.html:240 admin_dashboard.html:224
 #: requests/details.html:59 requests/new.html:47 submit_request.html:280
@@ -21576,3 +21576,105 @@ msgstr "Bulgare"
 
 msgid "Français"
 msgstr "Français"
+
+msgid "HelpChain - Demande confidentielle"
+msgstr "HelpChain - Demande confidentielle"
+
+msgid "Retour au tableau de bord"
+msgstr "Retour au tableau de bord"
+
+msgid "HELPCHAIN / AI SALES DIRECTOR"
+msgstr "HELPCHAIN / AI SALES DIRECTOR"
+
+msgid "Demande confidentielle"
+msgstr "Demande confidentielle"
+
+msgid "Langue"
+msgstr "Langue"
+
+msgid "Proposition commerciale"
+msgstr "Proposition commerciale"
+
+msgid "EUR / an"
+msgstr "EUR / an"
+
+msgid "Qualification complementaire requise."
+msgstr "Qualification complementaire requise."
+
+msgid "Conditions commerciales non confirmees."
+msgstr "Conditions commerciales non confirmees."
+
+msgid "Validation humaine obligatoire."
+msgstr "Validation humaine obligatoire."
+
+msgid "Decision administrative"
+msgstr "Decision administrative"
+
+msgid "Aucun envoi automatique. Aucun transfert CRM."
+msgstr "Aucun envoi automatique. Aucun transfert CRM."
+
+msgid "Approuver"
+msgstr "Approuver"
+
+msgid "Directeur commercial IA | HelpChain"
+msgstr "Directeur commercial IA | HelpChain"
+
+msgid "Directeur commercial IA"
+msgstr "Directeur commercial IA"
+
+msgid "HelpChain Ecole - Pilotage commercial"
+msgstr "HelpChain Ecole - Pilotage commercial"
+
+msgid "Validation humaine requise"
+msgstr "Validation humaine requise"
+
+msgid "Lecture seule"
+msgstr "Lecture seule"
+
+msgid "File de demandes non initialisee. Aucun indicateur disponible."
+msgstr "File de demandes non initialisee. Aucun indicateur disponible."
+
+msgid "Demandes clients"
+msgstr "Demandes clients"
+
+msgid "50 dernieres demandes actives"
+msgstr "50 dernieres demandes actives"
+
+msgid "Reference"
+msgstr "Reference"
+
+msgid "Heure UTC"
+msgstr "Heure UTC"
+
+msgid "Approuvee"
+msgstr "Approuvee"
+
+msgid "Refusee"
+msgstr "Refusee"
+
+msgid "A valider"
+msgstr "A valider"
+
+msgid "Aucune demande active"
+msgstr "Aucune demande active"
+
+msgid "Pipeline commercial"
+msgstr "Pipeline commercial"
+
+msgid "Qualification - Offre - Validation humaine - CRM"
+msgstr "Qualification - Offre - Validation humaine - CRM"
+
+msgid "Aucun envoi automatique ni transfert CRM."
+msgstr "Aucun envoi automatique ni transfert CRM."
+
+msgid "Exemple illustratif - aucune donnee client reelle."
+msgstr "Exemple illustratif - aucune donnee client reelle."
+
+msgid "Qualification client"
+msgstr "Qualification client"
+
+msgid "Date de la demande"
+msgstr "Date de la demande"
+
+msgid "Contact professionnel"
+msgstr "Contact professionnel"
