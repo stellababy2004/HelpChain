@@ -502,11 +502,7 @@ msgid ""
 "France, avec un ancrage opérationnel Paris Region, France, destinée à "
 "soutenir la coordination opérationnelle entre structures locales, "
 "associations et professionnels."
-msgstr ""
-"HelpChain е цифрова инфраструктура, разработена и управлявана от Франция, с "
-"оперативно присъствие в Paris Region, France, предназначена да подпомага "
-"оперативната координация между местни организации, сдружения и "
-"професионалисти."
+msgstr "HelpChain е цифрова инфраструктура, разработена и управлявана от Франция, с оперативно присъствие в региона на Париж, предназначена да подпомага оперативната координация между местни организации, сдружения и специалисти."
 
 #: about.html:387
 msgid ""
@@ -690,7 +686,7 @@ msgstr ""
 
 #: admin.html:411 base.html:1221
 msgid "Server"
-msgstr ""
+msgstr "Сървър"
 
 #: admin_2fa.html:6
 msgid "2FA"
@@ -981,7 +977,7 @@ msgstr ""
 #: admin/intervenants_list.html:3 admin_dashboard.html:290
 #: admin_volunteers.html:3 base.html:1040 base.html:1073
 msgid "Intervenants"
-msgstr ""
+msgstr "Участници"
 
 #: admin/roles.html:42 admin_dashboard.html:298 profile_requester.html:42
 #: submit_request.html:127 submit_request.html:276 volunteer_detail.html:45
@@ -1338,7 +1334,7 @@ msgid ""
 "L’architecture de HelpChain est conçue pour évoluer progressivement avec les"
 " usages, les contraintes de sécurité, les besoins des structures et les "
 "exigences de pilotage opérationnel."
-msgstr ""
+msgstr "Архитектурата на HelpChain е проектирана да се развива постепенно според начина на използване, ограниченията за сигурност, нуждите на организациите и изискванията за оперативно управление."
 
 #: architecture.html:123
 msgid "Positionnement de l’architecture"
@@ -1352,20 +1348,20 @@ msgstr "HelpChain не е просто платформа за свързван�
 msgid ""
 "C’est l’infrastructure HelpChain, une plateforme de coordination "
 "opérationnelle conçue pour des environnements structurés."
-msgstr ""
+msgstr "Това е инфраструктурата на HelpChain – платформа за оперативна координация, създадена за структурирани среди."
 
 #: architecture.html:126
 msgid ""
 "Le traitement des demandes, la répartition des responsabilités, la "
 "visibilité sur les situations et le suivi de l’activité y restent lisibles, "
 "contrôlés et traçables."
-msgstr ""
+msgstr "Обработването на заявките, разпределението на отговорностите, видимостта на ситуациите и проследяването на дейността остават ясни, контролирани и проследими."
 
 #: architecture.html:127
 msgid ""
 "Elle permet de transformer un fonctionnement fragmenté en un système "
 "structuré, pilotable, plus fiable et moins exposé à la perte de continuité."
-msgstr ""
+msgstr "Тя позволява да се преобразува фрагментиран начин на работа в структурирана, управляема и по-надеждна система с по-малък риск от прекъсване на непрекъснатостта."
 
 #: architecture_redesign.html:3 architecture_redesign.html:40
 msgid ""
@@ -1385,7 +1381,7 @@ msgstr "Непрекъсната верига на координация"
 
 #: architecture_redesign.html:42
 msgid "Demande / Signalement"
-msgstr ""
+msgstr "Заявка / сигнал"
 
 #: architecture_redesign.html:42
 msgid "Une situation entre dans le dispositif."
@@ -1512,7 +1508,7 @@ msgstr ""
 
 #: architecture_redesign.html:46
 msgid "Positionnement"
-msgstr ""
+msgstr "Позициониране"
 
 #: architecture_redesign.html:46
 msgid ""
@@ -1546,7 +1542,7 @@ msgstr "Към основното съдържание"
 
 #: base.html:809
 msgid "Ouvrir le menu de navigation"
-msgstr ""
+msgstr "Отваряне на навигационното меню"
 
 #: base.html:825
 msgid "Toggle navigation"
@@ -1554,11 +1550,11 @@ msgstr "Превключи навигацията"
 
 #: base.html:844 layouts/admin_workspace.html:72
 msgid "Workspace"
-msgstr ""
+msgstr "Работно пространство"
 
 #: base.html:849 base.html:1093 layouts/admin_workspace.html:78
 msgid "Cas"
-msgstr ""
+msgstr "Случаи"
 
 #: base.html:854 base.html:1097 base.html:1135 base.html:1149 base.html:1240
 #: layouts/admin_workspace.html:84 offre.html:119 volunteer_dashboard.html:113
@@ -1568,7 +1564,7 @@ msgstr "Известия"
 
 #: base.html:860 base.html:863 base.html:1118
 msgid "Déconnexion"
-msgstr ""
+msgstr "Изход"
 
 #: base.html:872 base.html:882 base.html:947 base.html:957 base.html:1265
 #: contact.html:671 contact.html:803 home_new_slim.html:2454
@@ -1631,7 +1627,7 @@ msgstr ""
 
 #: base.html:885 base.html:960
 msgid "Cadres de déploiement"
-msgstr ""
+msgstr "Рамки за внедряване"
 
 #: base.html:885 base.html:960
 msgid ""
@@ -1676,7 +1672,7 @@ msgstr "Цени"
 
 #: base.html:924 base.html:999
 msgid "Doctrine"
-msgstr ""
+msgstr "Принципи"
 
 #: base.html:925 base.html:1000
 msgid ""
@@ -1744,7 +1740,7 @@ msgstr ""
 
 #: base.html:940 base.html:1305
 msgid "Accès pilote"
-msgstr ""
+msgstr "Достъп до пилотния проект"
 
 #: base.html:1035 layouts/admin_workspace.html:111
 #: partials/navbar_public.html:9
@@ -1753,11 +1749,11 @@ msgstr "Платформа"
 
 #: base.html:1039
 msgid "Demandes d’accès"
-msgstr ""
+msgstr "Заявки за достъп"
 
 #: base.html:1041 home_new_slim_before_stats_panel_20260420_075505.html:158
 msgid "Rôles"
-msgstr ""
+msgstr "Роли"
 
 #: base.html:1042 home_new_slim_before_stats_panel_20260420_075505.html:231
 msgid "SLA"
@@ -1765,20 +1761,20 @@ msgstr "АЛС"
 
 #: base.html:1043
 msgid "Demandes de démonstration"
-msgstr ""
+msgstr "Заявки за демонстрация"
 
 #: base.html:1044 base.html:1071
 msgid "Santé du système"
-msgstr ""
+msgstr "Състояние на системата"
 
 #: base.html:1045 home_new_slim_before_stats_panel_20260420_075505.html:230
 #: securite.html:94
 msgid "Audit"
-msgstr ""
+msgstr "Одит"
 
 #: base.html:1046
 msgid "Paramètres"
-msgstr ""
+msgstr "Настройки"
 
 #: base.html:1060 contact.html:1090 requests/details.html:8
 #: requests/new.html:10 tarifs.html:42
@@ -1787,41 +1783,41 @@ msgstr "Организация"
 
 #: base.html:1066
 msgid "Tableau structure"
-msgstr ""
+msgstr "Табло на организацията"
 
 #: base.html:1070
 msgid "Santé"
-msgstr ""
+msgstr "Здраве"
 
 #: base.html:1072
 msgid "Alertes"
-msgstr ""
+msgstr "Сигнали"
 
 #: base.html:1087
 msgid "Opérations"
-msgstr ""
+msgstr "Операции"
 
 #: base.html:1090
 msgid "Tableau opérateur"
-msgstr ""
+msgstr "Операторско табло"
 
 #: base.html:1092
 msgid "Accès historique demandes"
-msgstr ""
+msgstr "Достъп до историята на заявките"
 
 #: admin/referrals/detail.html:14 admin/referrals/index.html:22
 #: admin/referrals/index.html:65 base.html:1094
 #: layouts/admin_workspace.html:81
 msgid "Orientations partenaires"
-msgstr ""
+msgstr "Насочвания към партньори"
 
 #: base.html:1095
 msgid "Carte des professionnels"
-msgstr ""
+msgstr "Карта на специалистите"
 
 #: base.html:1096
 msgid "Carte des risques"
-msgstr ""
+msgstr "Карта на рисковете"
 
 #: base.html:1106
 msgid "S?curit?"
@@ -1829,7 +1825,7 @@ msgstr ""
 
 #: base.html:1125
 msgid "Mon espace"
-msgstr ""
+msgstr "Моето пространство"
 
 #: base.html:1140
 msgid "unread notifications"
@@ -1871,20 +1867,19 @@ msgstr "Изход"
 
 #: base.html:1218
 msgid "Server status: checking"
-msgstr ""
+msgstr "Състояние на сървъра: проверка"
 
 #: base.html:1228
 msgid "Run health check"
-msgstr ""
+msgstr "Извършване на проверка на състоянието"
 
 #: base.html:1230
 msgid "Health check"
-msgstr ""
+msgstr "Проверка на състоянието"
 
 #: base.html:1256 partials/navbar_public.html:1
-#, fuzzy
 msgid "Navigation principale"
-msgstr "Профили за навигация"
+msgstr "Основна навигация"
 
 #: base.html:1259 orienter.html:99
 msgid "Infrastructure numérique de coordination"
@@ -1896,11 +1891,11 @@ msgstr "Навигация"
 
 #: base.html:1261
 msgid "Fermer le menu"
-msgstr ""
+msgstr "Затваряне на менюто"
 
 #: base.html:1289
 msgid "Connexion"
-msgstr ""
+msgstr "Вход"
 
 #: base.html:1296 base.html:1298 base.html:1321
 msgid "Language"
@@ -1908,7 +1903,7 @@ msgstr "Език"
 
 #: base.html:1302 base.html:1967 base.html:1986
 msgid "Installer HelpChain"
-msgstr ""
+msgstr "Инсталиране на HelpChain"
 
 #: base.html:1322 base.html:1427 base.html:1981 volunteer_dashboard.html:244
 #: volunteer_dashboard.html:639
@@ -2173,9 +2168,8 @@ msgid "Speech rate"
 msgstr "Шпиеч."
 
 #: base.html:1655
-#, fuzzy
 msgid "Choose a comfortable reading speed"
-msgstr "Изберете удобен размер за четене"
+msgstr "Изберете удобна скорост на четене"
 
 #: base.html:1658
 msgid "Slow"
@@ -2186,9 +2180,8 @@ msgid "Fast"
 msgstr "Бързо."
 
 #: base.html:1667
-#, fuzzy
 msgid "Volume"
-msgstr "Начало"
+msgstr "Сила на звука"
 
 #: base.html:1668
 msgid "Adjust speech playback volume"
@@ -2229,9 +2222,8 @@ msgid "Accessibility voice test. This is a preview of your audio settings."
 msgstr "Accessibility voice тест. This is prew of your Audio settings."
 
 #: base.html:1700
-#, fuzzy
 msgid "Test voice"
-msgstr "Размер на текста"
+msgstr "Тест на гласа"
 
 #: base.html:1703 base.html:2003
 msgid "Stop"
@@ -2359,7 +2351,7 @@ msgstr "Този профил прилага"
 
 #: base.html:1881
 msgid "Chargement du profil…"
-msgstr ""
+msgstr "Зареждане на профила…"
 
 #: base.html:1886
 msgid "Apply profile"
@@ -2369,9 +2361,7 @@ msgstr "Приложи профил"
 msgid ""
 "HelpChain est une plateforme de coordination opérationnelle conçue et opérée"
 " depuis la France, avec un ancrage opérationnel Paris Region, France."
-msgstr ""
-"HelpChain е платформа за оперативна координация, разработена и управлявана "
-"от Франция, с оперативно присъствие в Paris Region, France."
+msgstr "HelpChain е платформа за оперативна координация, разработена и управлявана от Франция, с оперативно присъствие в региона на Париж."
 
 #: base.html:1909
 msgid "Présentation HelpChain"
@@ -2416,7 +2406,7 @@ msgstr "Архитектура на координацията"
 
 #: base.html:1922
 msgid "Pilotage & indicateurs"
-msgstr "Плъзгане & Показатели"
+msgstr "Оперативно управление и показатели"
 
 #: base.html:1924
 msgid "Déploiement territorial"
@@ -2432,9 +2422,8 @@ msgid "Questions fréquentes"
 msgstr "Често задавани въпроси"
 
 #: base.html:1930
-#, fuzzy
 msgid "Contact & coopération"
-msgstr "Оперативно управление"
+msgstr "Контакти и сътрудничество"
 
 #: base.html:1931
 msgid "Sécurité & conformité"
@@ -2480,7 +2469,7 @@ msgstr ""
 msgid ""
 "Dans Safari, utilisez Partager puis Ajouter à l’écran d’accueil pour "
 "installer HelpChain."
-msgstr ""
+msgstr "В Safari използвайте „Споделяне“, след това „Добавяне към началния екран“, за да инсталирате HelpChain."
 
 #: base.html:1987
 msgid ""
@@ -2492,16 +2481,15 @@ msgstr ""
 
 #: base.html:1989
 msgid "Installer"
-msgstr ""
+msgstr "Инсталиране"
 
 #: base.html:1997
 msgid "Selected text audio controls"
 msgstr "Selected аудио контролен текст"
 
 #: base.html:2000
-#, fuzzy
 msgid "Play"
-msgstr "Визия"
+msgstr "Възпроизвеждане"
 
 #: become_volunteer.html:2 become_volunteer.html:14 volunteer_login.html:25
 msgid "Accès intervenant"
@@ -3402,10 +3390,7 @@ msgid ""
 "Demande de prise de contact institutionnelle avec l’équipe HelpChain, "
 "plateforme de coordination opérationnelle conçue et opérée depuis la France,"
 " avec un ancrage Paris Region, France."
-msgstr ""
-"Заявка за институционален контакт с екипа на HelpChain, платформа за "
-"оперативна координация, разработена и управлявана от Франция, с присъствие в"
-" Paris Region, France."
+msgstr "Заявка за институционален контакт с екипа на HelpChain, платформа за оперативна координация, разработена и управлявана от Франция, с присъствие в региона на Париж."
 
 #: contact.html:6
 msgid "Aperçu de la page Demande d’échange"
@@ -3500,11 +3485,11 @@ msgstr "За общини"
 msgid ""
 "Pour cadrer les demandes, les dossiers et la coordination entre services, "
 "CCAS et partenaires habilités."
-msgstr ""
+msgstr "За структуриране на заявки, досиета и координация между служби, CCAS и оправомощени партньори."
 
 #: contact.html:640
 msgid "Associatif"
-msgstr ""
+msgstr "Сдружение"
 
 #: contact.html:641
 msgid "Pour associations"
@@ -3514,7 +3499,7 @@ msgstr "За сдружения"
 msgid ""
 "Pour structurer les flux entrants, le suivi et les priorités sans dépendre "
 "d’outils dispersés."
-msgstr ""
+msgstr "За структуриране на входящите потоци, проследяването и приоритетите без зависимост от разпръснати инструменти."
 
 #: contact.html:645 home_new_slim.html:2838
 #: home_new_slim_before_stats_panel_20260420_075505.html:215
@@ -3530,7 +3515,7 @@ msgstr "За учреждения"
 msgid ""
 "Pour fiabiliser les circuits internes, les habilitations et la continuité de"
 " prise en charge."
-msgstr ""
+msgstr "За надеждни вътрешни процеси, права за достъп и непрекъснатост на обслужването."
 
 #: contact.html:656
 msgid "Pourquoi maintenant"
@@ -3548,7 +3533,7 @@ msgstr "Разпокъсано управление"
 msgid ""
 "Demandes, emails et tableaux restent dispersés, ce qui fragilise la "
 "continuité de traitement."
-msgstr ""
+msgstr "Заявките, имейлите и таблиците остават разпръснати, което затруднява непрекъснатостта на обработването."
 
 #: contact.html:666 pourquoi_helpchain_redesign.html:22
 #: pourquoi_helpchain_redesign.html:28
@@ -3563,7 +3548,7 @@ msgstr "Нужда от проследимост"
 msgid ""
 "Les équipes veulent savoir qui a fait quoi, quand, et où en est réellement "
 "le dossier."
-msgstr ""
+msgstr "Екипите искат да знаят кой какво е направил, кога и на какъв етап действително е случаят."
 
 #: contact.html:672
 msgid "Coordination multi-acteurs"
@@ -3573,7 +3558,7 @@ msgstr "Координация с много участници"
 msgid ""
 "Services, équipes et partenaires ont besoin d’un cadre commun pour "
 "intervenir sans se perdre."
-msgstr ""
+msgstr "Службите, екипите и партньорите се нуждаят от обща рамка, за да работят съгласувано."
 
 #: contact.html:682
 msgid "Déroulé"
@@ -3585,34 +3570,34 @@ msgstr "Как протича демонстрацията"
 
 #: contact.html:687
 msgid "01"
-msgstr ""
+msgstr "01"
 
 #: contact.html:688
 msgid "Choisissez un créneau / contactez-nous"
-msgstr ""
+msgstr "Изберете час / свържете се с нас"
 
 #: contact.html:689
 msgid ""
 "Vous nous transmettez vos repères de base et le type de structure concerné."
-msgstr ""
+msgstr "Предоставяте ни основните сведения и вида на съответната организация."
 
 #: contact.html:692
 msgid "02"
-msgstr ""
+msgstr "02"
 
 #: contact.html:693
 msgid "Nous comprenons votre contexte"
-msgstr ""
+msgstr "Разбираме вашия контекст"
 
 #: contact.html:694
 msgid ""
 "Nous préparons l’échange à partir de vos enjeux de coordination et de vos "
 "contraintes réelles."
-msgstr ""
+msgstr "Подготвяме разговора според вашите координационни потребности и реални ограничения."
 
 #: contact.html:697
 msgid "03"
-msgstr ""
+msgstr "03"
 
 #: contact.html:698
 msgid "Démo ciblée"
@@ -3622,35 +3607,35 @@ msgstr "Целева демонстрация"
 msgid ""
 "Nous montrons le produit à partir de cas d’usage utiles, sans surcharge ni "
 "jargon inutile."
-msgstr ""
+msgstr "Представяме продукта чрез полезни практически примери, без претоварване и излишен жаргон."
 
 #: contact.html:702
 msgid "04"
-msgstr ""
+msgstr "04"
 
 #: contact.html:703
 msgid "Prochaine étape si pertinent"
-msgstr ""
+msgstr "Следваща стъпка, ако е подходящо"
 
 #: contact.html:704
 msgid ""
 "Si le cadre est adapté, nous échangeons sur un pilote réaliste et "
 "progressif."
-msgstr ""
+msgstr "Ако рамката е подходяща, обсъждаме реалистичен и поетапен пилотен проект."
 
 #: contact.html:714
 msgid "Cadre pilote"
-msgstr ""
+msgstr "Рамка на пилотния проект"
 
 #: contact.html:715
 msgid "Un pilote réaliste peut commencer petit"
-msgstr ""
+msgstr "Реалистичният пилот може да започне в малък мащаб"
 
 #: contact.html:716
 msgid ""
 "Le point de départ peut rester limité pour vérifier l’adéquation avec vos "
 "pratiques avant tout élargissement."
-msgstr ""
+msgstr "Началният обхват може да остане ограничен, за да се провери съответствието с вашите практики преди разширяване."
 
 #: contact.html:720 public/pour_les_structures.html:597
 msgid "Un service"
@@ -3662,7 +3647,7 @@ msgstr "Един екип"
 
 #: contact.html:722
 msgid "Un territoire limité"
-msgstr ""
+msgstr "Ограничена територия"
 
 #: contact.html:723 public/pour_les_structures.html:598
 msgid "Un type de demandes"
@@ -3672,65 +3657,65 @@ msgstr "Един тип заявки"
 msgid ""
 "Le déploiement peut ensuite s’étendre lorsque les usages, le rythme et la "
 "gouvernance sont validés par la structure."
-msgstr ""
+msgstr "Внедряването може да се разшири след потвърждение от организацията на начина на използване, темпото и управлението."
 
 #: contact.html:734
 msgid "Pertinence"
-msgstr ""
+msgstr "Приложимост"
 
 #: contact.html:735
 msgid "HelpChain est généralement pertinent pour"
-msgstr ""
+msgstr "HelpChain обикновено е подходящ за"
 
 #: contact.html:738
 msgid "Collectivités locales"
-msgstr ""
+msgstr "Местни власти"
 
 #: contact.html:738
 msgid ""
 "Traitement de demandes, suivi de dossiers et coordination entre services."
-msgstr ""
+msgstr "Обработване на заявки, проследяване на досиета и координация между служби."
 
 #: contact.html:739
 msgid "CCAS / action sociale"
-msgstr ""
+msgstr "CCAS / социални дейности"
 
 #: contact.html:739
 msgid "Organisation des flux, priorisation et continuité de prise en charge."
-msgstr ""
+msgstr "Организиране на потоците, определяне на приоритети и непрекъснатост на обслужването."
 
 #: contact.html:740
 msgid "Associations structurées"
-msgstr ""
+msgstr "Структурирани сдружения"
 
 #: contact.html:740
 msgid "Cadre commun pour équipes, intervenants et pilotage opérationnel."
-msgstr ""
+msgstr "Обща рамка за екипи, участници и оперативно управление."
 
 #: contact.html:741
 msgid "Établissements avec coordination interne"
-msgstr ""
+msgstr "Институции с вътрешна координация"
 
 #: contact.html:741
 msgid ""
 "Visibilité claire sur les rôles, les étapes et l’historique des actions."
-msgstr ""
+msgstr "Ясна видимост на ролите, етапите и историята на действията."
 
 #: contact.html:742
 msgid "Réseaux multi-sites"
-msgstr ""
+msgstr "Мрежи с множество обекти"
 
 #: contact.html:742
 msgid "Déploiement progressif avec gouvernance et suivi consolidé."
-msgstr ""
+msgstr "Поетапно внедряване с управление и обобщено проследяване."
 
 #: contact.html:743
 msgid "Dispositifs territoriaux"
-msgstr ""
+msgstr "Териториални програми"
 
 #: contact.html:743
 msgid "Cadre partagé pour travailler avec plusieurs acteurs habilités."
-msgstr ""
+msgstr "Обща рамка за работа с няколко оправомощени участници."
 
 #: contact.html:752 offre.html:206
 msgid "Prochaine étape"
@@ -3738,13 +3723,13 @@ msgstr "Следваща стъпка"
 
 #: contact.html:753
 msgid "Présentez votre contexte, nous préparons la bonne démonstration"
-msgstr ""
+msgstr "Представете своя контекст, за да подготвим подходящата демонстрация"
 
 #: contact.html:754
 msgid ""
 "Vous pouvez commencer par une démonstration ciblée, puis décider sereinement"
 " si un pilote mérite d’être cadré."
-msgstr ""
+msgstr "Можете да започнете с целева демонстрация, след което спокойно да решите дали си струва да планирате пилот."
 
 #: contact.html:767
 msgid "CONTACT"
@@ -3764,11 +3749,11 @@ msgstr ""
 
 #: contact.html:777
 msgid "Réponse sérieuse"
-msgstr ""
+msgstr "Сериозен отговор"
 
 #: contact.html:778
 msgid "Cadre adapté"
-msgstr ""
+msgstr "Подходяща рамка"
 
 #: contact.html:779
 msgid "Sans pression commerciale inutile"
@@ -3776,7 +3761,7 @@ msgstr "Без ненужен търговски натиск"
 
 #: contact.html:786
 msgid "Point de contact"
-msgstr ""
+msgstr "Точка за контакт"
 
 #: contact.html:787
 msgid "Un échange cadré, avant toute proposition"
@@ -3784,7 +3769,7 @@ msgstr "Структуриран разговор преди всяко пред
 
 #: contact.html:790 contact.html:802
 msgid "Nouveau projet"
-msgstr ""
+msgstr "Нов проект"
 
 #: contact.html:790
 msgid "Vous cherchez un cadre simple pour démarrer utilement."
@@ -3792,7 +3777,7 @@ msgstr "Търсите проста рамка за полезен старт."
 
 #: contact.html:791 contact.html:803
 msgid "Besoin de coordination"
-msgstr ""
+msgstr "Необходимост от координация"
 
 #: contact.html:791
 msgid "Vous devez mieux suivre demandes, dossiers et responsabilités."
@@ -3800,7 +3785,7 @@ msgstr "Трябва да проследявате по-добре заявки,
 
 #: contact.html:792
 msgid "Pilotage réaliste"
-msgstr ""
+msgstr "Реалистично управление"
 
 #: contact.html:792
 msgid ""
@@ -3809,7 +3794,7 @@ msgstr "Искате да проверите какво може да започ
 
 #: contact.html:802
 msgid "Projet"
-msgstr ""
+msgstr "Проект"
 
 #: contact.html:802
 msgid ""
@@ -3827,7 +3812,7 @@ msgstr ""
 
 #: contact.html:804
 msgid "Modernisation"
-msgstr ""
+msgstr "Модернизация"
 
 #: contact.html:804
 msgid "Modernisation d’un fonctionnement existant"
@@ -3843,7 +3828,7 @@ msgstr ""
 
 #: contact.html:805
 msgid "Territorial"
-msgstr ""
+msgstr "Териториален"
 
 #: contact.html:805
 msgid "Multi-structure / territorial"
@@ -3857,7 +3842,7 @@ msgstr "Трябва да работите между служби, обекти
 
 #: contact.html:814
 msgid "Cadre d’échange"
-msgstr ""
+msgstr "Рамка на разговора"
 
 #: contact.html:815
 msgid "Réponse sérieuse, cadrée, sans pression commerciale inutile"
@@ -3874,7 +3859,7 @@ msgstr ""
 
 #: contact.html:820
 msgid "Analyse du besoin réel"
-msgstr ""
+msgstr "Анализ на действителната потребност"
 
 #: contact.html:821
 msgid "Cadrage adapté à la structure"
@@ -3894,82 +3879,82 @@ msgstr ""
 
 #: contact.html:837 contact.html:853 professionnels_pilote.html:32
 msgid "Demande reçue"
-msgstr ""
+msgstr "Заявката е получена"
 
 #: contact.html:839 professionnels_pilote.html:33
 msgid "Votre demande a bien été reçue et est en cours de vérification."
-msgstr ""
+msgstr "Заявката ви е получена и се проверява."
 
 #: contact.html:842 professionnels_pilote.html:36
 msgid ""
 "Si votre demande relève d’un besoin légitime, notre équipe pourra la traiter"
 " après vérification."
-msgstr ""
+msgstr "Ако заявката ви отговаря на легитимна потребност, екипът ни може да я обработи след проверка."
 
 #: contact.html:846 contact.html:864 contact.html:900
 msgid "Découvrir l’espace structures et collectivités"
-msgstr ""
+msgstr "Разгледайте секцията за организации и местни власти"
 
 #: contact.html:855
 msgid ""
 "Nous vous recontactons sous 24h pour organiser une démonstration adaptée à "
 "votre structure."
-msgstr ""
+msgstr "Ще се свържем с вас до 24 часа, за да организираме демонстрация, подходяща за вашата организация."
 
 #: contact.html:858
 msgid "→ Présentation du cadre de coordination"
-msgstr ""
+msgstr "→ Представяне на рамката за координация"
 
 #: contact.html:859
 msgid "→ Cas d’usage concrets"
-msgstr ""
+msgstr "→ Конкретни примери за използване"
 
 #: contact.html:860
 msgid "→ Possibilité de pilote sur votre périmètre"
-msgstr ""
+msgstr "→ Възможност за пилот във вашия обхват"
 
 #: contact.html:867
 msgid "Demande envoyée"
-msgstr ""
+msgstr "Заявката е изпратена"
 
 #: contact.html:869
 msgid "Votre demande d’échange a bien été transmise."
-msgstr ""
+msgstr "Заявката ви за разговор е изпратена успешно."
 
 #: contact.html:872
 msgid ""
 "Merci. L’équipe HelpChain analysera votre demande et vous recontactera dans "
 "les meilleurs délais pour un échange adapté à votre structure et à votre "
 "contexte territorial."
-msgstr ""
+msgstr "Благодарим. Екипът на HelpChain ще разгледа вашата заявка и ще се свърже с вас възможно най-скоро за разговор, съобразен с организацията и териториалния ви контекст."
 
 #: contact.html:875 contact.html:876
 msgid "Étapes suivantes"
-msgstr ""
+msgstr "Следващи стъпки"
 
 #: contact.html:878
 msgid "Analyse de votre demande"
-msgstr ""
+msgstr "Анализ на вашата заявка"
 
 #: contact.html:879
 msgid "Prise de contact par l’équipe HelpChain"
-msgstr ""
+msgstr "Контакт от екипа на HelpChain"
 
 #: contact.html:880
 msgid ""
 "Proposition d’un échange de cadrage si le besoin correspond au cadre "
 "d’intervention"
-msgstr ""
+msgstr "Предложение за уточняващ разговор, ако потребността попада в обхвата на дейността"
 
 #: contact.html:884 contact.html:885
 msgid "Cadre de fonctionnement"
-msgstr ""
+msgstr "Рамка на работа"
 
 #: contact.html:887
 msgid ""
 "HelpChain s’inscrit dans une logique de coordination, de traçabilité et de "
 "conformité adaptée aux acteurs territoriaux."
-msgstr ""
+msgstr "HelpChain следва подход за координация, проследимост и съответствие, съобразен с териториалните участници."
 
 #: contact.html:890 contact.html:1160 securite.html:156
 msgid "Conçu et opéré depuis la France"
@@ -3977,7 +3962,7 @@ msgstr "Създадено и управлявано от Франция"
 
 #: contact.html:891 contact.html:1161
 msgid "Paris Region, France"
-msgstr ""
+msgstr "Регион Париж, Франция"
 
 #: contact.html:892 contact.html:1162 orienter.html:99
 msgid "Infrastructure sécurisée"
@@ -3990,7 +3975,7 @@ msgstr "Съответствие с GDPR"
 
 #: contact.html:908
 msgid "Demande de démonstration"
-msgstr ""
+msgstr "Заявка за демонстрация"
 
 #: contact.html:910
 msgid "Préparer votre démonstration"
@@ -4004,11 +3989,11 @@ msgstr "Няколко елемента са достатъчни за поле�
 msgid ""
 "Renseignez les repères utiles à l’organisation d’une démonstration adaptée à"
 " votre structure et à votre contexte de coordination."
-msgstr ""
+msgstr "Попълнете необходимите сведения за организиране на демонстрация, съобразена с вашата организация и контекста на координация."
 
 #: contact.html:916
 msgid "Préparer votre demande"
-msgstr ""
+msgstr "Подгответе вашата заявка"
 
 #: contact.html:917
 msgid "Quelques informations pour cadrer le bon échange"
@@ -4025,30 +4010,30 @@ msgstr ""
 
 #: contact.html:925 contact.html:926
 msgid "Ce que comprend la démonstration"
-msgstr ""
+msgstr "Какво включва демонстрацията"
 
 #: contact.html:928
 msgid "Présentation du cadre de coordination"
-msgstr ""
+msgstr "Представяне на рамката за координация"
 
 #: contact.html:930
 msgid "Échanges sur un pilote possible"
-msgstr ""
+msgstr "Разговори за възможен пилотен проект"
 
 #: contact.html:932
 msgid "Repères de démonstration"
-msgstr ""
+msgstr "Основни сведения за демонстрацията"
 
 #: contact.html:933
 msgid "Durée : 20 minutes"
-msgstr ""
+msgstr "Продължителност: 20 минути"
 
 #: contact.html:943
 msgid ""
 "Votre demande a bien été enregistrée, mais une erreur technique a empêché la"
 " notification de notre équipe. Inutile de soumettre à nouveau le formulaire "
 "; vous pouvez nous contacter directement."
-msgstr ""
+msgstr "Заявката ви е успешно регистрирана, но техническа грешка попречи на уведомяването на екипа. Не изпращайте формуляра повторно; можете да се свържете с нас директно."
 
 #: contact.html:948
 msgid "DÉMO PERSONNALISÉE"
@@ -4062,11 +4047,11 @@ msgstr "Разкажете ни за вашата организация"
 msgid ""
 "Quelques informations suffisent pour préparer une démo personnalisée et "
 "utile."
-msgstr ""
+msgstr "Няколко сведения са достатъчни, за да подготвим персонализирана и полезна демонстрация."
 
 #: contact.html:964
 msgid "Votre structure"
-msgstr ""
+msgstr "Вашата организация"
 
 #: contact.html:967 contact.html:1096
 msgid "Type de structure"
@@ -4103,19 +4088,19 @@ msgstr "Размер"
 
 #: contact.html:985
 msgid "1 à 10 personnes"
-msgstr ""
+msgstr "1 до 10 души"
 
 #: contact.html:986
 msgid "11 à 50 personnes"
-msgstr ""
+msgstr "11 до 50 души"
 
 #: contact.html:987
 msgid "51 à 250 personnes"
-msgstr ""
+msgstr "51 до 250 души"
 
 #: contact.html:988
 msgid "Plus de 250 personnes"
-msgstr ""
+msgstr "Над 250 души"
 
 #: contact.html:994
 msgid "Rôle"
@@ -4123,23 +4108,23 @@ msgstr "Роля"
 
 #: contact.html:998
 msgid "Direction"
-msgstr ""
+msgstr "Ръководство"
 
 #: contact.html:999
 msgid "Responsable de service"
-msgstr ""
+msgstr "Ръководител на служба"
 
 #: admin/referrals/detail.html:21 contact.html:1000
 msgid "Coordination opérationnelle"
-msgstr ""
+msgstr "Оперативна координация"
 
 #: contact.html:1001
 msgid "Professionnel de terrain"
-msgstr ""
+msgstr "Специалист на терен"
 
 #: contact.html:1002
 msgid "Autre rôle"
-msgstr ""
+msgstr "Друга роля"
 
 #: contact.html:1009 submit_request.html:54
 msgid "Coordonnées"
@@ -4169,11 +4154,11 @@ msgstr "Опишете накратко потребността си"
 msgid ""
 "Ex : coordination entre services, suivi des demandes, pilotage territorial, "
 "besoin de visibilité sur les responsabilités…"
-msgstr ""
+msgstr "Напр.: координация между служби, проследяване на заявки, териториално управление, необходимост от яснота за отговорностите…"
 
 #: contact.html:1063
 msgid "Aucun engagement"
-msgstr ""
+msgstr "Без ангажимент"
 
 #: contact.html:1084
 msgid "Fonction"
@@ -5373,7 +5358,7 @@ msgstr ""
 
 #: gouvernance.html:67
 msgid "Traçabilité et contrôle"
-msgstr ""
+msgstr "Проследимост и контрол"
 
 #: gouvernance.html:69
 msgid ""
@@ -7404,7 +7389,7 @@ msgstr ""
 
 #: offre.html:63 offre.html:162
 msgid "Suivi opérationnel"
-msgstr ""
+msgstr "Оперативно проследяване"
 
 #: offre.html:64 offre.html:163 pilotage_indicateurs.html:121
 msgid "Un suivi qui ne laisse pas les signaux se perdre"
@@ -9122,7 +9107,7 @@ msgstr "Присъединете се към пилота"
 msgid ""
 "Votre demande a bien été enregistrée, mais une erreur technique a empêché la"
 " notification de notre équipe. Merci de réessayer dans quelques instants."
-msgstr ""
+msgstr "Заявката ви е успешно регистрирана, но техническа грешка попречи на уведомяването на екипа. Моля, опитайте отново след малко."
 
 #: professionnels_pilote.html:61
 msgid "Votre métier"
@@ -9194,21 +9179,21 @@ msgstr "Без спам."
 
 #: professionnels_pilote_thanks.html:2
 msgid "Merci — phase pilote"
-msgstr ""
+msgstr "Благодарим — пилотна фаза"
 
 #: professionnels_pilote_thanks.html:7
 msgid "Merci"
-msgstr ""
+msgstr "Благодарим"
 
 #: professionnels_pilote_thanks.html:9
 msgid ""
 "Votre demande a bien été enregistrée. Nous vous recontacterons "
 "prochainement."
-msgstr ""
+msgstr "Заявката ви е успешно регистрирана. Ще се свържем с вас скоро."
 
 #: professionnels_pilote_thanks.html:12
 msgid "Référence :"
-msgstr ""
+msgstr "Референция:"
 
 #: profile_requester.html:9
 msgid "My profile"
@@ -9357,7 +9342,7 @@ msgid ""
 "Sécurité HelpChain : gouvernance, conformité RGPD, accès par rôles, "
 "traçabilité et cadre européen maîtrisé pour une plateforme de coordination "
 "opérationnelle."
-msgstr ""
+msgstr "Сигурност на HelpChain: управление, съответствие с ОРЗД, достъп според ролите, проследимост и контролирана европейска рамка за платформа за оперативна координация."
 
 #: securite.html:6
 msgid "Aperçu de la page Sécurité et conformité"
@@ -9430,11 +9415,11 @@ msgstr ""
 
 #: securite.html:75
 msgid "Vue consolidée sécurité HelpChain"
-msgstr ""
+msgstr "Обобщен изглед на сигурността на HelpChain"
 
 #: securite.html:87
 msgid "Cadre de sécurité"
-msgstr ""
+msgstr "Рамка за сигурност"
 
 #: securite.html:88
 msgid "Des garanties lisibles pour les structures publiques et associatives"
@@ -9460,7 +9445,7 @@ msgstr ""
 
 #: securite.html:100
 msgid "Accès"
-msgstr ""
+msgstr "Достъп"
 
 #: securite.html:102
 msgid ""
@@ -9481,7 +9466,7 @@ msgstr ""
 
 #: securite.html:112
 msgid "Infrastructure"
-msgstr ""
+msgstr "Инфраструктура"
 
 #: securite.html:114
 msgid ""
@@ -9494,7 +9479,7 @@ msgstr ""
 
 #: securite.html:118
 msgid "Résilience"
-msgstr ""
+msgstr "Устойчивост"
 
 #: securite.html:120
 msgid ""
@@ -9506,7 +9491,7 @@ msgstr ""
 
 #: securite.html:124 volunteer_profile.html:137
 msgid "Disponibilité"
-msgstr ""
+msgstr "Наличност"
 
 #: securite.html:125
 msgid "Continuité d’exploitation"
@@ -9558,7 +9543,7 @@ msgstr ""
 
 #: securite.html:155
 msgid "Pilote en préparation"
-msgstr ""
+msgstr "Пилот в подготовка"
 
 #: securite.html:157
 msgid "Déploiement progressif en Île-de-France"
@@ -11352,11 +11337,11 @@ msgid ""
 "Les présentes conditions encadrent l’utilisation de la plateforme HelpChain,"
 " infrastructure numérique de coordination entre personnes concernées, "
 "intervenants et structures professionnelles."
-msgstr ""
+msgstr "Настоящите условия уреждат използването на платформата HelpChain, цифрова инфраструктура за координация между заинтересованите лица, участниците и професионалните организации."
 
 #: terms.html:51
 msgid "Objet du service"
-msgstr ""
+msgstr "Предмет на услугата"
 
 #: terms.html:53
 msgid ""
@@ -11364,64 +11349,64 @@ msgid ""
 "la coordination et le suivi de situations sociales. Le service structure la "
 "coordination entre acteurs autorisés, sans se substituer aux missions des "
 "structures compétentes."
-msgstr ""
+msgstr "HelpChain предоставя цифрова услуга за насочване, координация и проследяване на социални ситуации. Услугата структурира координацията между оправомощените участници, без да замества функциите на компетентните организации."
 
 #: terms.html:60
 msgid "Accès à la plateforme"
-msgstr ""
+msgstr "Достъп до платформата"
 
 #: terms.html:62
 msgid ""
 "L’accès à certaines fonctionnalités peut être conditionné à la création d’un"
 " compte et à des vérifications adaptées au profil d’usage."
-msgstr ""
+msgstr "Достъпът до определени функции може да изисква създаване на профил и проверки, съобразени с начина на използване."
 
 #: terms.html:65
 msgid ""
 "L’utilisateur est responsable de la confidentialité de ses identifiants et "
 "de l’usage fait de son compte."
-msgstr ""
+msgstr "Потребителят отговаря за поверителността на данните си за достъп и за използването на своя профил."
 
 #: terms.html:72
 msgid "Sécurité et accès"
-msgstr ""
+msgstr "Сигурност и достъп"
 
 #: terms.html:74
 msgid ""
 "Les utilisateurs doivent préserver la sécurité de leurs identifiants et "
 "signaler sans délai tout accès non autorisé, toute perte de contrôle du "
 "compte ou toute suspicion de compromission."
-msgstr ""
+msgstr "Потребителите трябва да защитават данните си за достъп и незабавно да съобщават за неразрешен достъп, загуба на контрол върху профила или съмнение за компрометиране."
 
 #: terms.html:81
 msgid "Responsabilités de l’utilisateur"
-msgstr ""
+msgstr "Отговорности на потребителя"
 
 #: terms.html:83
 msgid "Fournir des informations exactes, loyales et à jour."
-msgstr ""
+msgstr "Да предоставят точна, достоверна и актуална информация."
 
 #: terms.html:84
 msgid ""
 "Utiliser la plateforme dans le respect du cadre légal et des droits des "
 "tiers."
-msgstr ""
+msgstr "Да използват платформата при спазване на законовата рамка и правата на трети лица."
 
 #: terms.html:85
 msgid ""
 "S’abstenir de tout usage abusif, frauduleux ou portant atteinte à la "
 "sécurité du service."
-msgstr ""
+msgstr "Да се въздържат от злоупотреба, измама или използване, което застрашава сигурността на услугата."
 
 #: terms.html:86
 msgid ""
 "Ne pas tenter de contourner les mesures de sécurité, d’accès ou de contrôle "
 "mises en place sur la plateforme."
-msgstr ""
+msgstr "Да не се опитват да заобикалят мерките за сигурност, достъп или контрол, въведени в платформата."
 
 #: terms.html:93
 msgid "Suspension ou restriction d’accès"
-msgstr ""
+msgstr "Спиране или ограничаване на достъпа"
 
 #: terms.html:95
 msgid ""
@@ -11429,11 +11414,11 @@ msgid ""
 "l’accès à tout compte en cas d’usage abusif, frauduleux, contraire aux "
 "présentes conditions ou portant atteinte à la sécurité ou au bon "
 "fonctionnement du service."
-msgstr ""
+msgstr "HelpChain си запазва правото да спре, ограничи или прекрати достъпа до всеки профил при злоупотреба, измама, нарушение на настоящите условия или застрашаване на сигурността или правилното функциониране на услугата."
 
 #: terms.html:102
 msgid "Disponibilité et évolution du service"
-msgstr ""
+msgstr "Наличност и развитие на услугата"
 
 #: terms.html:104
 msgid ""
@@ -11441,37 +11426,37 @@ msgid ""
 " la qualité du service. Des interruptions temporaires peuvent toutefois "
 "survenir, notamment pour maintenance, évolution technique ou contraintes "
 "externes."
-msgstr ""
+msgstr "HelpChain полага разумни усилия за осигуряване на непрекъснатостта и качеството на услугата. Въпреки това са възможни временни прекъсвания, например поради поддръжка, технически промени или външни ограничения."
 
 #: terms.html:107
 msgid ""
 "HelpChain peut faire évoluer, modifier, suspendre ou interrompre certaines "
 "fonctionnalités afin d’améliorer le service, d’en assurer la sécurité ou de "
 "répondre à des contraintes techniques, contractuelles ou réglementaires."
-msgstr ""
+msgstr "HelpChain може да развива, променя, временно спира или прекратява определени функции, за да подобри услугата, да гарантира нейната сигурност или да отговори на технически, договорни или регулаторни ограничения."
 
 #: terms.html:114
 msgid "Limitation de responsabilité"
-msgstr ""
+msgstr "Ограничаване на отговорността"
 
 #: terms.html:116
 msgid ""
 "HelpChain intervient en qualité de plateforme de coordination numérique. La "
 "plateforme ne constitue pas un service d’urgence ni un dispositif médical, "
 "social ou juridique autonome."
-msgstr ""
+msgstr "HelpChain функционира като платформа за цифрова координация. Платформата не е спешна служба, нито самостоятелна медицинска, социална или правна услуга."
 
 #: terms.html:119
 msgid ""
 "En cas d’urgence immédiate, les services compétents doivent être contactés "
 "directement."
-msgstr ""
+msgstr "При непосредствена извънредна ситуация трябва да се свържете директно с компетентните служби."
 
 #: terms.html:122
 msgid ""
 "Chaque utilisateur et chaque structure demeure responsable des décisions et "
 "actions engagées dans son périmètre d’intervention."
-msgstr ""
+msgstr "Всеки потребител и всяка организация носят отговорност за решенията и действията, предприети в рамките на своята дейност."
 
 #: terms.html:129
 msgid "Propriété intellectuelle"
@@ -11483,11 +11468,11 @@ msgid ""
 "composants techniques de la plateforme sont protégés par les règles "
 "applicables en matière de propriété intellectuelle. Toute utilisation non "
 "autorisée est interdite."
-msgstr ""
+msgstr "Марките, съдържанието, интерфейсите, графичните елементи, софтуерът и техническите компоненти на платформата са защитени съгласно приложимите правила за интелектуална собственост. Всяко неразрешено използване е забранено."
 
 #: terms.html:138
 msgid "Données personnelles"
-msgstr ""
+msgstr "Лични данни"
 
 #: terms.html:140
 msgid ""
@@ -11495,18 +11480,18 @@ msgid ""
 "personnelles. Les modalités applicables sont précisées dans la Politique de "
 "confidentialité, qui fait partie du cadre d’information mis à disposition "
 "des utilisateurs."
-msgstr ""
+msgstr "Използването на платформата може да включва обработване на лични данни. Приложимите условия са посочени в Политиката за поверителност, която е част от информацията, предоставена на потребителите."
 
 #: terms.html:147
 msgid "Modification des conditions"
-msgstr ""
+msgstr "Промяна на условията"
 
 #: terms.html:149
 msgid ""
 "Les présentes conditions peuvent être modifiées pour refléter les évolutions"
 " du service ou du cadre réglementaire. La version applicable est celle en "
 "vigueur à la date de consultation de la page."
-msgstr ""
+msgstr "Настоящите условия могат да бъдат изменяни, за да отразяват развитието на услугата или регулаторната рамка. Прилага се версията, действаща към датата на преглед на страницата."
 
 #: terms.html:156
 msgid "Droit applicable"
@@ -11519,7 +11504,7 @@ msgid ""
 "difficulté, les parties rechercheront d’abord une solution amiable. Sous "
 "réserve des dispositions légales applicables, les juridictions françaises "
 "territorialement compétentes pourront être saisies."
-msgstr ""
+msgstr "Настоящите условия се уреждат от френското право, при спазване на евентуално приложимите императивни правила, предоставящи по-висока защита. При възникване на спор страните първо ще търсят доброволно уреждане. При спазване на приложимите законови разпоредби може да бъде сезиран компетентният френски съд."
 
 #: video_chat.html:3 video_chat.html:11
 msgid "Video chat"
@@ -20771,3 +20756,393 @@ msgstr "+ Нова заявка"
 
 msgid "Enregistrer une nouvelle demande"
 msgstr "Регистриране на нова заявка"
+
+msgid "Qui porte HelpChain ?"
+msgstr "Кой стои зад HelpChain?"
+
+msgid "HelpChain est un projet de plateforme numérique fondé et développé par Stella Stoyanova."
+msgstr "HelpChain е проект за дигитална платформа, основан и разработен от Стела Стоянова."
+
+msgid "Le projet est actuellement en phase d’expérimentation et de structuration juridique."
+msgstr "Проектът в момента е във фаза на експериментиране и юридическо структуриране."
+
+msgid "Le module HelpChain École est expérimenté dans un cadre scolaire limité. Les pilotes de coordination sociale sont en préparation."
+msgstr "Модулът HelpChain École се тества в ограничена училищна среда. Пилотите за социална координация се подготвят."
+
+msgid "Les premiers pilotes de coordination sociale sont en préparation avec un périmètre à définir avant tout déploiement."
+msgstr "Първите пилоти за социална координация се подготвят, като обхватът им ще бъде определен преди внедряване."
+
+msgid "Les structures intéressées peuvent demander un échange pour préparer un pilote."
+msgstr "Заинтересованите организации могат да поискат разговор за подготовка на пилот."
+
+msgid "Contacter HelpChain"
+msgstr "Свържете се с HelpChain"
+
+msgid "Illustration du tableau de bord HelpChain – données entièrement fictives."
+msgstr "Илюстрация на таблото HelpChain – изцяло измислени данни."
+
+msgid "Fondatrice de HelpChain | Analyste SOC & Cybersécurité"
+msgstr "Основател на HelpChain | SOC анализатор и киберсигурност"
+
+msgid "Informaticienne de formation et analyste en cybersécurité, Stella Stoyanova possède plus de dix ans d’expérience dans les systèmes d’information, acquise notamment au sein d’environnements internationaux exigeants tels que Hermès, Louis Vuitton, Johnson & Johnson, ENGIE et Hogan Lovells."
+msgstr "С образование по информатика и опит като анализатор по киберсигурност, Стела Стоянова има над десет години опит в информационните системи, натрупан в международни организации като Hermès, Louis Vuitton, Johnson & Johnson, ENGIE и Hogan Lovells."
+
+msgid "Lauréate Digitalent 2026 – CINOV, elle a fondé HelpChain avec une conviction : la technologie doit simplifier le quotidien des organisations, renforcer la coopération humaine et préserver la sécurité des données."
+msgstr "Лауреат на Digitalent 2026 – CINOV, тя основава HelpChain с убеждението, че технологиите трябва да улесняват ежедневието на организациите, да укрепват човешкото сътрудничество и да защитават данните."
+
+msgid "À travers HelpChain, elle associe expertise technique, cybersécurité et innovation entrepreneuriale pour développer des solutions numériques accessibles, responsables et adaptées aux réalités du terrain."
+msgstr "Чрез HelpChain тя съчетава техническа експертиза, киберсигурност и предприемачески иновации, за да разработва достъпни, отговорни дигитални решения, съобразени с реалните нужди."
+
+msgid "La technologie doit rester au service de l’humain, et non l’inverse."
+msgstr "Технологиите трябва да служат на хората, а не обратното."
+
+msgid "Portfolio professionnel"
+msgstr "Професионално портфолио"
+
+msgid "Portrait de Stella Stoyanova, fondatrice de HelpChain"
+msgstr "Портрет на Стела Стоянова, основател на HelpChain"
+
+msgid "HelpChain n’est pas un service d’urgence. Lorsqu’une situation nécessite une intervention immédiate, les utilisateurs doivent contacter directement les services compétents."
+msgstr "HelpChain не е спешна служба. Когато дадена ситуация изисква незабавна намеса, потребителите трябва да се свържат директно с компетентните служби."
+
+msgid "HelpChain permet aux entreprises, associations, établissements, collectivités et autres organisations autorisées de centraliser leurs demandes, d’organiser les responsabilités, de suivre les actions et de coordonner leurs activités."
+msgstr "HelpChain позволява на предприятия, сдружения, институции, местни власти и други оправомощени организации да централизират заявките си, да организират отговорностите, да проследяват действията и да координират дейностите си."
+
+msgid "La plateforme constitue un outil de coordination et de pilotage opérationnel. Elle ne se substitue pas aux logiciels métiers spécialisés, aux obligations propres à chaque organisation ni aux décisions relevant de la responsabilité de ses utilisateurs."
+msgstr "Платформата е инструмент за координация и оперативно управление. Тя не замества специализирания професионален софтуер, специфичните задължения на всяка организация или решенията, за които отговарят потребителите ѝ."
+
+msgid "Les informations affichées dans HelpChain doivent être appréciées dans leur contexte. La plateforme ne dispense pas les utilisateurs de vérifier les informations nécessaires à leurs décisions et à leurs activités."
+msgstr "Информацията, показвана в HelpChain, трябва да се преценява в нейния контекст. Платформата не освобождава потребителите от проверката на информацията, необходима за техните решения и дейности."
+
+msgid "Les présentes conditions définissent les règles d’utilisation de HelpChain, plateforme SaaS de coordination opérationnelle permettant aux organisations de centraliser leurs demandes, de suivre leurs activités et de collaborer avec leurs équipes et partenaires."
+msgstr "Настоящите условия определят правилата за използване на HelpChain, SaaS платформа за оперативна координация, която позволява на организациите да централизират заявките, да проследяват дейността си и да си сътрудничат със своите екипи и партньори."
+
+msgid "L’attribution d’un compte ne donne pas accès à l’ensemble des données, demandes ou dossiers présents sur la plateforme."
+msgstr "Предоставянето на профил не дава достъп до всички данни, заявки или досиета в платформата."
+
+msgid "signaler les erreurs ou incidents susceptibles d’affecter le traitement des demandes ou le suivi des activités"
+msgstr "съобщава за грешки или инциденти, които могат да засегнат обработването на заявки или проследяването на дейности"
+
+msgid "HelpChain accorde une importance particulière à la protection des données personnelles et prend en compte les exigences du Règlement général sur la Protection des Données (RGPD – UE 2016/679)."
+msgstr "HelpChain отдава особено значение на защитата на личните данни и взема предвид изискванията на Общия регламент относно защитата на данните (ОРЗД – ЕС 2016/679)."
+
+msgid "Après avoir contacté HelpChain, les personnes peuvent adresser une réclamation à la CNIL :"
+msgstr "След като се свържат с HelpChain, лицата могат да подадат жалба до CNIL:"
+
+msgid "Aucun délai précis n’est publié pour les journaux techniques et de sécurité, les archives ou les futures données de clients : ces durées doivent être définies et approuvées avant leur utilisation. Les cookies sont conservés selon leur durée technique applicable."
+msgstr "Не е публикуван конкретен срок за техническите дневници и дневниците за сигурност, архивите или бъдещите клиентски данни: тези срокове трябва да бъдат определени и одобрени преди използването им. Бисквитките се съхраняват според приложимия им технически срок."
+
+msgid "Catégories de données collectées"
+msgstr "Категории събирани данни"
+
+msgid "Ces mesures ne constituent ni une certification ni une garantie absolue. Les données réelles de clients ne doivent être utilisées qu’après validation du cadre juridique, contractuel, organisationnel et technique applicable."
+msgstr "Тези мерки не представляват нито сертификация, нито абсолютна гаранция. Реални клиентски данни трябва да се използват само след валидиране на приложимата правна, договорна, организационна и техническа рамка."
+
+msgid "Cookies et traceurs"
+msgstr "Бисквитки и технологии за проследяване"
+
+msgid "Destinataires et sous-traitants"
+msgstr "Получатели и обработващи лични данни"
+
+msgid "Droits des personnes et réclamations auprès de la CNIL"
+msgstr "Права на лицата и жалби до CNIL"
+
+msgid "Durées de conservation"
+msgstr "Срокове на съхранение"
+
+msgid "D’autres fonctions facultatives de mesure d’audience, de protection anti-abus ou de diagnostic peuvent exister selon l’environnement. Leur activation effective et les obligations d’information ou de consentement doivent être confirmées avant de les décrire comme actives."
+msgstr "В зависимост от средата може да съществуват други незадължителни функции за измерване на аудиторията, защита от злоупотреби или диагностика. Действителното им активиране и задълженията за информиране или съгласие трябва да бъдат потвърдени, преди да се описват като активни."
+
+msgid "Finalités et bases juridiques"
+msgstr "Цели и правни основания"
+
+msgid "Formulaire de contact et demandes professionnelles"
+msgstr "Формуляр за контакт и професионални заявки"
+
+msgid "HelpChain met en œuvre des mesures de contrôle des accès, de protection des comptes et de journalisation adaptées au fonctionnement du site et aux démonstrations. Les utilisateurs doivent respecter les habilitations et ne renseigner que les informations nécessaires."
+msgstr "HelpChain прилага мерки за контрол на достъпа, защита на профилите и водене на дневници, съобразени с функционирането на сайта и демонстрациите. Потребителите трябва да спазват предоставените права и да въвеждат само необходимата информация."
+
+msgid "Hébergement et transferts internationaux"
+msgstr "Хостинг и международни трансфери"
+
+msgid "La préférence de langue peut être enregistrée dans le cookie hc_lang pour une durée maximale d’un an. Il est utilisé pour conserver la langue choisie par la personne."
+msgstr "Езиковото предпочитание може да бъде запазено в бисквитката hc_lang за срок до една година. Тя служи за запазване на избрания от лицето език."
+
+msgid "La présente activité publique peut traiter, dans les formulaires de contact ou de demande de démonstration, le nom, la fonction, l’organisation, le type de structure, la taille de la structure, la ville ou le territoire, l’adresse e-mail, le téléphone, l’objet et le contenu du message."
+msgstr "Настоящата публична дейност може да обработва във формулярите за контакт или заявка за демонстрация име, длъжност, организация, вид и размер на структурата, град или територия, имейл адрес, телефон, предмет и съдържание на съобщението."
+
+msgid "La présente politique concerne le site public HelpChain, ses demandes de contact et ses démonstrations. Les démonstrations utilisent uniquement des données fictives."
+msgstr "Настоящата политика се отнася до публичния сайт на HelpChain, заявките за контакт и демонстрациите. Демонстрациите използват единствено измислени данни."
+
+msgid "La présente politique peut être mise à jour lorsque l’activité, les services, les traitements ou le cadre juridique évoluent. La date de dernière mise à jour doit être ajoutée lors de la validation de la version publiée."
+msgstr "Настоящата политика може да бъде актуализирана при промени в дейността, услугите, обработването или правната рамка. Датата на последната актуализация трябва да се добави при одобряване на публикуваната версия."
+
+msgid "Le site peut également traiter les informations nécessaires à la sécurité, au fonctionnement de la session, à la préférence de langue et au diagnostic technique."
+msgstr "Сайтът може да обработва и информацията, необходима за сигурността, функционирането на сесията, езиковите предпочитания и техническата диагностика."
+
+msgid "Le site utilise un cookie de session nécessaire à son fonctionnement. Sa durée exacte dépend de la session et de la configuration de l’environnement concerné."
+msgstr "Сайтът използва сесийна бисквитка, необходима за функционирането му. Точният ѝ срок зависи от сесията и конфигурацията на съответната среда."
+
+msgid "Les demandes de contact et la correspondance professionnelle sont conservées pendant douze mois à compter du dernier contact, sauf obligation légale ou autre fondement applicable justifiant une conservation plus longue. Cette durée constitue une politique approuvée qui doit être effectivement appliquée dans les procédures de gestion des demandes."
+msgstr "Заявките за контакт и професионалната кореспонденция се съхраняват дванадесет месеца от последния контакт, освен ако законово задължение или друго приложимо основание оправдава по-дълго съхранение. Този срок представлява одобрена политика, която трябва действително да се прилага в процедурите за управление на заявките."
+
+msgid "Les demandes peuvent être adressées à"
+msgstr "Заявките могат да се изпращат на"
+
+msgid "Les données des demandes de contact, d’information ou de démonstration sont utilisées pour répondre à la demande, organiser les échanges professionnels et assurer le suivi de la correspondance. La base juridique peut être les mesures précontractuelles ou l’intérêt légitime, selon le contexte et sous réserve de la qualification applicable."
+msgstr "Данните от заявките за контакт, информация или демонстрация се използват за отговор на заявката, организиране на професионалния обмен и проследяване на кореспонденцията. Правното основание може да бъде предприемане на преддоговорни действия или легитимен интерес, в зависимост от контекста и приложимата правна квалификация."
+
+msgid "Les données des demandes publiques sont accessibles aux personnes chargées de répondre aux échanges et, lorsque cela est nécessaire, aux prestataires intervenant pour le fonctionnement du site."
+msgstr "Данните от публичните заявки са достъпни за лицата, отговарящи за кореспонденцията, и при необходимост за доставчиците, участващи във функционирането на сайта."
+
+msgid "Les démonstrations ne doivent pas contenir de données réelles de personnes accompagnées, de données sensibles ou de détails de dossiers clients."
+msgstr "Демонстрациите не трябва да съдържат реални данни за подпомагани лица, чувствителни данни или подробности от клиентски досиета."
+
+msgid "Les formulaires publics permettent de demander des informations, une démonstration ou un échange professionnel. Les informations transmises sont utilisées pour traiter la demande et répondre au demandeur."
+msgstr "Публичните формуляри позволяват да се заявят информация, демонстрация или професионален разговор. Предоставената информация се използва за обработване на заявката и отговор на заявителя."
+
+msgid "Les personnes sont invitées à ne communiquer que les informations nécessaires à cet échange et à ne pas renseigner de données relatives à des situations individuelles ou à des dossiers réels."
+msgstr "Лицата се приканват да предоставят само информацията, необходима за този обмен, и да не въвеждат данни относно индивидуални ситуации или реални досиета."
+
+msgid "Les traitements de données de futurs clients et de leurs utilisateurs ne sont pas présentés comme déjà contractuellement établis."
+msgstr "Обработването на данни на бъдещи клиенти и техните потребители не се представя като вече договорно уредено."
+
+msgid "Les traitements nécessaires au fonctionnement, à la sécurité et à la prévention des abus peuvent relever de l’intérêt légitime lorsqu’il est applicable. Les cookies et traceurs non nécessaires reposent sur le consentement lorsqu’il est requis par la réglementation."
+msgstr "Обработването, необходимо за функционирането, сигурността и предотвратяването на злоупотреби, може да се основава на легитимен интерес, когато е приложим. Незадължителните бисквитки и технологии за проследяване се основават на съгласие, когато това се изисква от нормативната уредба."
+
+msgid "Lorsqu’une organisation utilisera la plateforme pour ses propres finalités, elle pourra être responsable des traitements portant sur ses données opérationnelles. HelpChain pourra, selon le dispositif retenu, agir comme sous-traitant sur instruction de cette organisation. Les rôles, les responsabilités et les garanties devront être définis avant tout démarrage."
+msgstr "Когато организация използва платформата за свои собствени цели, тя може да бъде администратор на обработването на оперативните си данни. В зависимост от избрания модел HelpChain може да действа като обработващ лични данни по указания на тази организация. Ролите, отговорностите и гаранциите трябва да бъдат определени преди започване."
+
+msgid "L’application publique est hébergée par Render à Francfort (Allemagne). La base PostgreSQL configurée en production utilise Neon dans la région AWS Europe Central 1 (Francfort, Allemagne). Ces régions ne préjugent pas des éventuels transferts liés aux autres traitements."
+msgstr "Публичното приложение се хоства от Render във Франкфурт (Германия). Конфигурираната в production средата PostgreSQL база използва Neon в региона AWS Europe Central 1 (Франкфурт, Германия). Тези региони не определят предварително евентуалните трансфери, свързани с други обработки."
+
+msgid "Mise à jour de la politique"
+msgstr "Актуализиране на политиката"
+
+msgid "Objet et champ d’application"
+msgstr "Предмет и обхват на приложение"
+
+msgid "Politique de confidentialité du site public HelpChain et de ses démonstrations."
+msgstr "Политика за поверителност на публичния сайт на HelpChain и неговите демонстрации."
+
+msgid "Pour toute question relative aux données personnelles ou à l’exercice des droits :"
+msgstr "За всички въпроси относно личните данни или упражняването на правата:"
+
+msgid "Render est identifié comme fournisseur d’hébergement et Neon comme fournisseur de base de données PostgreSQL. À COMPLÉTER AVANT PUBLICATION : liste définitive des prestataires, leurs rôles, leurs pays de traitement et les garanties contractuelles applicables. Le fournisseur SMTP actif reste à confirmer."
+msgstr "Render е идентифициран като доставчик на хостинг, а Neon като доставчик на PostgreSQL база данни. ДА СЕ ПОПЪЛНИ ПРЕДИ ПУБЛИКУВАНЕ: окончателен списък на доставчиците, техните роли, държавите на обработване и приложимите договорни гаранции. Активният SMTP доставчик предстои да бъде потвърден."
+
+msgid "Responsable du traitement et contact"
+msgstr "Администратор на лични данни и контакт"
+
+msgid "Sous réserve des conditions et limitations prévues par la réglementation applicable, les personnes peuvent exercer leurs droits d’accès, de rectification, d’effacement, de limitation, d’opposition et, lorsque ce droit s’applique, de portabilité. Elles peuvent retirer leur consentement lorsque le traitement repose sur celui-ci."
+msgstr "При спазване на условията и ограниченията, предвидени в приложимата нормативна уредба, лицата могат да упражняват правата си на достъп, коригиране, изтриване, ограничаване, възражение и, когато е приложимо, преносимост. Те могат да оттеглят съгласието си, когато обработването се основава на него."
+
+msgid "Sécurité et confidentialité"
+msgstr "Сигурност и поверителност"
+
+msgid "Une utilisation par des organisations clientes, avec des comptes, des dossiers réels et une répartition contractuelle des rôles RGPD, ne commencera qu’après les vérifications juridiques, contractuelles et organisationnelles nécessaires."
+msgstr "Използването от клиентски организации с профили, реални досиета и договорно разпределение на ролите по ОРЗД ще започне едва след необходимите правни, договорни и организационни проверки."
+
+msgid "Une vérification raisonnable de l’identité peut être demandée lorsque cela est nécessaire. Une réponse est apportée en principe dans un délai d’un mois, sous réserve des prolongations prévues par la réglementation."
+msgstr "Когато е необходимо, може да бъде поискано разумно удостоверяване на самоличността. По принцип се предоставя отговор в едномесечен срок, при спазване на предвидените в нормативната уредба удължавания."
+
+msgid "Utilisation future de la plateforme B2B et rôles RGPD"
+msgstr "Бъдещо използване на B2B платформата и роли по ОРЗД"
+
+msgid "À COMPLÉTER AVANT PUBLICATION : identité juridique, forme sociale, adresse et coordonnées du responsable du traitement. HelpChain est le nom du projet et ne constitue pas à lui seul l’identification juridique du responsable."
+msgstr "ДА СЕ ПОПЪЛНИ ПРЕДИ ПУБЛИКУВАНЕ: юридическа идентичност, правна форма, адрес и координати за контакт на администратора на лични данни. HelpChain е наименованието на проекта и само по себе си не идентифицира юридически администратора."
+
+msgid "À COMPLÉTER AVANT PUBLICATION : inventaire final des cookies et traceurs, durée, finalité, tiers éventuels et mécanisme de consentement lorsqu’il est requis."
+msgstr "ДА СЕ ПОПЪЛНИ ПРЕДИ ПУБЛИКУВАНЕ: окончателен списък на бисквитките и технологиите за проследяване, срок, цел, евентуални трети страни и механизъм за съгласие, когато се изисква."
+
+msgid "À COMPLÉTER AVANT PUBLICATION : pays de traitement, éventuels transferts hors Espace économique européen, mécanismes de transfert et garanties applicables. La présente politique ne suppose pas que tous les traitements sont réalisés dans l’Union européenne."
+msgstr "ДА СЕ ПОПЪЛНИ ПРЕДИ ПУБЛИКУВАНЕ: държави на обработване, евентуални трансфери извън Европейското икономическо пространство, механизми за трансфер и приложими гаранции. Настоящата политика не предполага, че цялото обработване се извършва в Европейския съюз."
+
+msgid "À COMPLÉTER AVANT PUBLICATION : procédure réelle d’effacement ou d’anonymisation et critères applicables aux catégories autres que les demandes de contact. Aucun effacement automatique ne doit être présenté sans procédure technique confirmée."
+msgstr "ДА СЕ ПОПЪЛНИ ПРЕДИ ПУБЛИКУВАНЕ: действителна процедура за изтриване или анонимизиране и критерии за категориите, различни от заявките за контакт. Не трябва да се представя автоматично изтриване без потвърдена техническа процедура."
+
+msgid "À ce stade, HelpChain est présenté et démontré comme une plateforme de coordination opérationnelle. Les comptes, dossiers réels et données de clients ne sont pas présentés comme un service déjà ouvert à une exploitation commerciale."
+msgstr "На този етап HelpChain се представя и демонстрира като платформа за оперативна координация. Профилите, реалните досиета и клиентските данни не се представят като услуга, вече отворена за търговска експлоатация."
+
+msgid "Centre de pilotage opérationnel HelpChain avec indicateurs et suivi d’une demande partenaire"
+msgstr "Оперативно табло на HelpChain с показатели и проследяване на заявка от партньор"
+
+msgid "Centre de pilotage opérationnel HelpChain utilisé comme illustration de coordination entre organisations"
+msgstr "Оперативно табло на HelpChain, използвано като илюстрация на координацията между организации"
+
+msgid "Coordination d’une campagne inter-associative"
+msgstr "Координация на кампания между сдружения"
+
+msgid "HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, avec un hébergement applicatif et une base PostgreSQL configurés à Francfort (Allemagne)."
+msgstr "HelpChain организира достъпа според ролята, организацията и обхвата. Воденето на дневници, управлението и непрекъснатостта между организациите подпомагат контролирана оперативна координация при участие на партньорски мрежи, като приложението и PostgreSQL базата са конфигурирани във Франкфурт (Германия)."
+
+msgid "Hébergement applicatif et PostgreSQL à Francfort (UE)"
+msgstr "Хостинг на приложението и PostgreSQL във Франкфурт (ЕС)"
+
+msgid "Réseau Horizon"
+msgstr "Мрежа „Хоризонт“"
+
+msgid "Une campagne commune à coordonner avec les organisations partenaires"
+msgstr "Обща кампания за координиране с партньорските организации"
+
+msgid "Valider le calendrier avec les partenaires"
+msgstr "Потвърждаване на графика с партньорите"
+
+msgid "Principes de protection des données"
+msgstr "Принципи за защита на данните"
+
+msgid "1. Coordination entre plusieurs organisations"
+msgstr "1. Координация между няколко организации"
+
+msgid "2. Suivi des demandes et des interventions"
+msgstr "2. Проследяване на заявки и интервенции"
+
+msgid "3. Pilotage d’un réseau de partenaires"
+msgstr "3. Управление на партньорска мрежа"
+
+msgid "4. Gestion des situations prioritaires"
+msgstr "4. Управление на приоритетни ситуации"
+
+msgid "5. Passage d’Excel et des e-mails à un suivi structuré"
+msgstr "5. Преминаване от Excel и имейли към структурирано проследяване"
+
+msgid "Certaines demandes nécessitent une attention plus rapide, une attribution claire ou une mobilisation coordonnée."
+msgstr "Някои заявки изискват по-бързо внимание, ясно разпределяне или координирана мобилизация."
+
+msgid "HelpChain aide les organisations, réseaux, fédérations et structures partenaires à garder une lecture commune des demandes, des responsabilités et des actions engagées."
+msgstr "HelpChain помага на организациите, мрежите, федерациите и партньорските структури да поддържат общ поглед върху заявките, отговорностите и предприетите действия."
+
+msgid "La plateforme peut s’adapter à différents contextes métier : coordination territoriale, réseau multi-sites, équipe opérationnelle ou partenariat entre organisations."
+msgstr "Платформата може да се адаптира към различни професионални контексти: териториална координация, мрежа с множество обекти, оперативен екип или партньорство между организации."
+
+msgid "Les demandes peuvent être enregistrées, qualifiées, attribuées puis suivies jusqu’à leur clôture. Les responsables, statuts, priorités, relances et actions importantes restent accessibles dans un même cadre de suivi."
+msgstr "Заявките могат да се регистрират, квалифицират, разпределят и проследяват до приключването им. Отговорниците, статусите, приоритетите, напомнянията и важните действия остават достъпни в обща рамка за проследяване."
+
+msgid "Lorsque les informations sont réparties entre e-mails, fichiers Excel, tableaux partagés et échanges informels, il devient plus difficile de savoir qui agit, dans quel délai et avec quel contexte."
+msgstr "Когато информацията е разпределена между имейли, Excel файлове, споделени таблици и неформални разговори, става по-трудно да се разбере кой действа, в какъв срок и с какъв контекст."
+
+msgid "Nous pouvons vous présenter un scénario correspondant à votre organisation, à votre périmètre et à votre mode de coordination."
+msgstr "Можем да ви представим сценарий, съответстващ на вашата организация, обхват и начин на координация."
+
+msgid "Plusieurs organisations interviennent autour d’une même demande ou d’un même sujet opérationnel. Chacune conserve son périmètre d’intervention, tandis que la structure coordinatrice dispose d’une vue commune sur les responsabilités, les étapes et les prochaines actions."
+msgstr "Няколко организации работят по една и съща заявка или оперативна тема. Всяка запазва своя обхват на дейност, а координиращата организация разполага с общ поглед върху отговорностите, етапите и следващите действия."
+
+msgid "Une fédération, une tête de réseau ou une organisation coordinatrice peut suivre l’activité de plusieurs structures partenaires sans confondre leurs périmètres."
+msgstr "Федерация, водеща структура на мрежа или координираща организация може да проследява дейността на няколко партньорски организации, без да смесва техните обхвати."
+
+msgid "formaliser le relais entre structures, partager les informations utiles et conserver une trace des actions autorisées."
+msgstr "формализиране на предаването между организации, споделяне на полезна информация и запазване на следа от разрешените действия."
+
+msgid "proposer un cadre progressif pour centraliser les demandes, clarifier les responsabilités et conserver un suivi partagé, sans imposer une transformation brutale des pratiques existantes."
+msgstr "предлагане на поетапна рамка за централизиране на заявките, изясняване на отговорностите и общо проследяване, без рязка промяна на съществуващите практики."
+
+msgid "repérer les situations prioritaires, désigner un responsable, suivre les délais et conserver une mémoire opérationnelle des décisions et actions engagées. La plateforme ne remplace pas les décisions métier ni les services d’urgence."
+msgstr "определяне на приоритетните ситуации, посочване на отговорник, проследяване на сроковете и запазване на оперативна история на решенията и действията. Платформата не замества професионалните решения или спешните служби."
+
+msgid "réduire les pertes de contexte et rendre l’avancement plus lisible pour les équipes concernées."
+msgstr "намаляване на загубата на контекст и по-ясно представяне на напредъка за съответните екипи."
+
+msgid "soutenir les points de coordination, l’identification des blocages et la préparation des décisions, selon le niveau d’accès défini pour chaque organisation."
+msgstr "подпомагане на координационните срещи, установяването на затруднения и подготовката на решения, според определеното за всяка организация ниво на достъп."
+
+msgid "Chaque organisation intervient dans son périmètre, selon les droits d’accès qui lui sont accordés."
+msgstr "Всяка организация действа в рамките на своя обхват и предоставените ѝ права за достъп."
+
+msgid "De l’enregistrement d’une demande à sa résolution, chaque étape reste traçable : attribution des responsabilités, coordination entre structures, suivi des interventions et pilotage opérationnel."
+msgstr "От регистрирането на заявката до нейното разрешаване всеки етап остава проследим: разпределяне на отговорностите, координация между организации, проследяване на интервенциите и оперативно управление."
+
+msgid "HelpChain permet aux réseaux, fédérations et organisations partenaires de coordonner leurs demandes, leurs responsabilités et leurs actions dans un espace de suivi partagé."
+msgstr "HelpChain позволява на мрежите, федерациите и партньорските организации да координират заявките, отговорностите и действията си в общо пространство за проследяване."
+
+msgid "Illustration conceptuelle du suivi des demandes entre organisations partenaires."
+msgstr "Концептуална илюстрация на проследяването на заявки между партньорски организации."
+
+msgid "Illustration conceptuelle — données fictives, interface non contractuelle."
+msgstr "Концептуална илюстрация — измислени данни, интерфейс без договорно обвързване."
+
+msgid "Capture d’écran de démonstration — données fictives."
+msgstr "Демонстрационна екранна снимка — измислени данни."
+
+msgid "Illustration conceptuelle du pilotage opérationnel avec suivi d’une demande partenaire"
+msgstr "Концептуална илюстрация на оперативно управление с проследяване на заявка от партньор"
+
+msgid "Illustration d’un centre de coordination"
+msgstr "Илюстрация на координационен център"
+
+msgid "Chaque organisation dispose d’un espace de travail avec des accès adaptés aux responsabilités de ses équipes."
+msgstr "Всяка организация разполага с работно пространство с достъп, съобразен с отговорностите на екипите ѝ."
+
+msgid "Chaque structure dispose d’un espace de travail avec des accès définis selon les rôles et les autorisations."
+msgstr "Всяка организация разполага с работно пространство с достъп, определен според ролите и разрешенията."
+
+msgid "Comment fonctionne la coordination entre plusieurs organisations ?"
+msgstr "Как функционира координацията между няколко организации?"
+
+msgid "Elle facilite la collaboration entre équipes, services et partenaires en offrant une vision claire des actions en cours, des priorités, des responsables et des prochaines étapes."
+msgstr "Тя улеснява сътрудничеството между екипи, служби и партньори, като осигурява ясна видимост на текущите действия, приоритетите, отговорниците и следващите стъпки."
+
+msgid "Grâce à ses outils de suivi et de pilotage, HelpChain aide les organisations à améliorer leur coordination, leur traçabilité et leur efficacité opérationnelle."
+msgstr "Чрез инструментите си за проследяване и управление HelpChain помага на организациите да подобрят координацията, проследимостта и оперативната си ефективност."
+
+msgid "HelpChain est une plateforme SaaS de coordination opérationnelle qui permet aux organisations de centraliser leurs demandes, de répartir les responsabilités et de suivre leurs activités dans un espace numérique partagé."
+msgstr "HelpChain е SaaS платформа за оперативна координация, която позволява на организациите да централизират заявките, да разпределят отговорностите и да проследяват дейността си в общо цифрово пространство."
+
+msgid "HelpChain facilite la coordination entre équipes, services et organisations partenaires à travers des processus de suivi et de transmission structurés."
+msgstr "HelpChain улеснява координацията между екипи, служби и партньорски организации чрез структурирани процеси за проследяване и предаване на информация."
+
+msgid "HelpChain permet de suivre les demandes, les responsabilités, les actions et leur avancement, tout en offrant une visibilité opérationnelle adaptée aux besoins de chaque organisation."
+msgstr "HelpChain позволява проследяване на заявките, отговорностите, действията и напредъка им, като осигурява оперативна видимост, съобразена с нуждите на всяка организация."
+
+msgid "HelpChain s’adresse aux organisations qui souhaitent centraliser leurs demandes, coordonner leurs équipes et partenaires, et piloter leurs activités depuis un espace numérique partagé."
+msgstr "HelpChain е предназначен за организации, които желаят да централизират заявките си, да координират екипите и партньорите си и да управляват дейността си от общо цифрово пространство."
+
+msgid "La plateforme est adaptée notamment :"
+msgstr "Платформата е подходяща по-специално за:"
+
+msgid "Les demandes, les responsabilités et les étapes de traitement peuvent être suivies selon les autorisations définies pour chaque organisation."
+msgstr "Заявките, отговорностите и етапите на обработване могат да се проследяват според разрешенията, определени за всяка организация."
+
+msgid "Les droits de consultation et de modification dépendent du rôle de chaque utilisateur, de son organisation et de son périmètre d’autorisation."
+msgstr "Правата за преглед и промяна зависят от ролята на всеки потребител, неговата организация и обхвата на разрешенията му."
+
+msgid "Les modalités de collaboration, de partage d’informations et de validation sont précisées lors de la mise en place du dispositif."
+msgstr "Условията за сътрудничество, споделяне на информация и валидиране се уточняват при въвеждането на системата."
+
+msgid "L’ouverture d’un compte ne donne pas automatiquement accès à l’ensemble des demandes ou dossiers de la plateforme."
+msgstr "Създаването на профил не предоставя автоматично достъп до всички заявки или досиета на платформата."
+
+msgid "Qui peut consulter ou modifier une demande ou un dossier ?"
+msgstr "Кой може да преглежда или променя заявка или досие?"
+
+msgid "aux associations et organisations à but non lucratif ;"
+msgstr "сдружения и организации с нестопанска цел;"
+
+msgid "aux collectivités et organismes publics ;"
+msgstr "местни власти и публични органи;"
+
+msgid "aux entreprises et équipes opérationnelles ;"
+msgstr "предприятия и оперативни екипи;"
+
+msgid "aux structures travaillant avec plusieurs partenaires ou intervenants."
+msgstr "организации, работещи с множество партньори или участници."
+
+msgid "aux établissements et réseaux multi-sites ;"
+msgstr "институции и мрежи с множество обекти;"
+
+msgid "Configurer les équipes et les notifications nécessaires au périmètre retenu."
+msgstr "Конфигуриране на екипите и известията, необходими за избрания обхват."
+
+msgid "Illustration conceptuelle du pilotage opérationnel HelpChain"
+msgstr "Концептуална илюстрация на оперативното управление в HelpChain"
+
+msgid "Suivi des situations, arbitrages prioritaires, suivi des délais convenus, lecture opérationnelle et coordination territoriale dans une même interface."
+msgstr "Проследяване на ситуациите, решения за приоритетите, проследяване на договорените срокове, оперативен преглед и териториална координация в един интерфейс."
+
+msgid "Rapport opérationnel — illustration avec données fictives"
+msgstr "Оперативен доклад — илюстрация с измислени данни"
+
+msgid "Render, Inc. — Frankfurt (EU Central), Allemagne."
+msgstr "Render, Inc. — Франкфурт (EU Central), Германия."
+
+msgid "Neon — AWS Europe Central 1 (Francfort, Allemagne)."
+msgstr "Neon — AWS Europe Central 1 (Франкфурт, Германия)."

@@ -21223,3 +21223,72 @@ msgstr "+ Nouvelle demande"
 
 msgid "Enregistrer une nouvelle demande"
 msgstr "Enregistrer une nouvelle demande"
+
+msgid "Qui porte HelpChain ?"
+msgstr "Qui porte HelpChain ?"
+
+msgid "HelpChain est un projet de plateforme numérique fondé et développé par Stella Stoyanova."
+msgstr "HelpChain est un projet de plateforme numérique fondé et développé par Stella Stoyanova."
+
+msgid "Le projet est actuellement en phase d’expérimentation et de structuration juridique."
+msgstr "Le projet est actuellement en phase d’expérimentation et de structuration juridique."
+
+msgid "Le module HelpChain École est expérimenté dans un cadre scolaire limité. Les pilotes de coordination sociale sont en préparation."
+msgstr "Le module HelpChain École est expérimenté dans un cadre scolaire limité. Les pilotes de coordination sociale sont en préparation."
+
+msgid "Les premiers pilotes de coordination sociale sont en préparation avec un périmètre à définir avant tout déploiement."
+msgstr "Les premiers pilotes de coordination sociale sont en préparation avec un périmètre à définir avant tout déploiement."
+
+msgid "Les structures intéressées peuvent demander un échange pour préparer un pilote."
+msgstr "Les structures intéressées peuvent demander un échange pour préparer un pilote."
+
+msgid "Contacter HelpChain"
+msgstr "Contacter HelpChain"
+
+msgid "Illustration du tableau de bord HelpChain – données entièrement fictives."
+msgstr "Illustration du tableau de bord HelpChain – données entièrement fictives."
+
+msgid "Fondatrice de HelpChain | Analyste SOC & Cybersécurité"
+msgstr "Fondatrice de HelpChain | Analyste SOC & Cybersécurité"
+
+msgid "Informaticienne de formation et analyste en cybersécurité, Stella Stoyanova possède plus de dix ans d’expérience dans les systèmes d’information, acquise notamment au sein d’environnements internationaux exigeants tels que Hermès, Louis Vuitton, Johnson & Johnson, ENGIE et Hogan Lovells."
+msgstr "Informaticienne de formation et analyste en cybersécurité, Stella Stoyanova possède plus de dix ans d’expérience dans les systèmes d’information, acquise notamment au sein d’environnements internationaux exigeants tels que Hermès, Louis Vuitton, Johnson & Johnson, ENGIE et Hogan Lovells."
+
+msgid "Lauréate Digitalent 2026 – CINOV, elle a fondé HelpChain avec une conviction : la technologie doit simplifier le quotidien des organisations, renforcer la coopération humaine et préserver la sécurité des données."
+msgstr "Lauréate Digitalent 2026 – CINOV, elle a fondé HelpChain avec une conviction : la technologie doit simplifier le quotidien des organisations, renforcer la coopération humaine et préserver la sécurité des données."
+
+msgid "À travers HelpChain, elle associe expertise technique, cybersécurité et innovation entrepreneuriale pour développer des solutions numériques accessibles, responsables et adaptées aux réalités du terrain."
+msgstr "À travers HelpChain, elle associe expertise technique, cybersécurité et innovation entrepreneuriale pour développer des solutions numériques accessibles, responsables et adaptées aux réalités du terrain."
+
+msgid "La technologie doit rester au service de l’humain, et non l’inverse."
+msgstr "La technologie doit rester au service de l’humain, et non l’inverse."
+
+msgid "Portfolio professionnel"
+msgstr "Portfolio professionnel"
+
+msgid "Portrait de Stella Stoyanova, fondatrice de HelpChain"
+msgstr "Portrait de Stella Stoyanova, fondatrice de HelpChain"
+
+msgid "Rapport opérationnel — illustration avec données fictives"
+msgstr "Rapport opérationnel — illustration avec données fictives"
+
+msgid "HelpChain accorde une importance particulière à la protection des données personnelles et prend en compte les exigences du Règlement général sur la Protection des Données (RGPD – UE 2016/679)."
+msgstr "HelpChain accorde une importance particulière à la protection des données personnelles et prend en compte les exigences du Règlement général sur la Protection des Données (RGPD – UE 2016/679)."
+
+msgid "HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, avec un hébergement applicatif et une base PostgreSQL configurés à Francfort (Allemagne)."
+msgstr "HelpChain organise les accès par rôle, structure et périmètre. La journalisation, la gouvernance et la continuité inter-structures soutiennent une coordination opérationnelle maîtrisée lorsque des réseaux partenaires interviennent, avec un hébergement applicatif et une base PostgreSQL configurés à Francfort (Allemagne)."
+
+msgid "Hébergement applicatif et PostgreSQL à Francfort (UE)"
+msgstr "Hébergement applicatif et PostgreSQL à Francfort (UE)"
+
+msgid "Illustration conceptuelle — données fictives, interface non contractuelle."
+msgstr "Illustration conceptuelle — données fictives, interface non contractuelle."
+
+msgid "L’application publique est hébergée par Render à Francfort (Allemagne). La base PostgreSQL configurée en production utilise Neon dans la région AWS Europe Central 1 (Francfort, Allemagne). Ces régions ne préjugent pas des éventuels transferts liés aux autres traitements."
+msgstr "L’application publique est hébergée par Render à Francfort (Allemagne). La base PostgreSQL configurée en production utilise Neon dans la région AWS Europe Central 1 (Francfort, Allemagne). Ces régions ne préjugent pas des éventuels transferts liés aux autres traitements."
+
+msgid "Render, Inc. — Frankfurt (EU Central), Allemagne."
+msgstr "Render, Inc. — Frankfurt (EU Central), Allemagne."
+
+msgid "Neon — AWS Europe Central 1 (Francfort, Allemagne)."
+msgstr "Neon — AWS Europe Central 1 (Francfort, Allemagne)."

@@ -1121,7 +1121,7 @@ href="{{ url_for('static', filename='css/components/hc-unified-maps.css') }}">
               <li class="nav-item">
                 <a class="nav-link {{ 'active' if ep == 'admin.admin_change_password' else '' }}"
                    href="{{ url_for('admin.admin_change_password') }}">
-                  <i class="fas fa-shield-alt me-1 hc-icon" aria-hidden="true"></i>{{ _('S?curit?') }}
+                  <i class="fas fa-shield-alt me-1 hc-icon" aria-hidden="true"></i>{{ _('Sécurité') }}
                 </a>
               </li>
               {% endif %}
@@ -1499,17 +1499,9 @@ href="{{ url_for('static', filename='css/components/hc-unified-maps.css') }}">
               <span class="hc-a11y-tab__icon" aria-hidden="true"><i class="fas fa-volume-up"></i></span>
               <span class="hc-a11y-tab__label">{{ _('Audio') }}</span>
             </button>
-            <button type="button" class="hc-a11y-tab" id="hcA11yTabMotor" data-a11y-pane-target="motor" role="tab" aria-selected="false" aria-controls="hcA11yPaneMotor">
-              <span class="hc-a11y-tab__icon" aria-hidden="true"><i class="fas fa-hand-paper"></i></span>
-              <span class="hc-a11y-tab__label">{{ _('Motor') }}</span>
-            </button>
             <button type="button" class="hc-a11y-tab" id="hcA11yTabEco" data-a11y-pane-target="eco" role="tab" aria-selected="false" aria-controls="hcA11yPaneEco">
               <span class="hc-a11y-tab__icon" aria-hidden="true"><i class="fas fa-leaf"></i></span>
               <span class="hc-a11y-tab__label">{{ _('Eco') }}</span>
-            </button>
-            <button type="button" class="hc-a11y-tab" id="hcA11yTabMore" data-a11y-pane-target="more" role="tab" aria-selected="false" aria-controls="hcA11yPaneMore">
-              <span class="hc-a11y-tab__icon" aria-hidden="true"><i class="fas fa-sliders-h"></i></span>
-              <span class="hc-a11y-tab__label">{{ _('More') }}</span>
             </button>
           </div>
 
@@ -1655,16 +1647,6 @@ href="{{ url_for('static', filename='css/components/hc-unified-maps.css') }}">
                 </div>
               </div>
               <div class="hc-a11y-row">
-                <label class="hc-a11y-switch">
-                  <input type="checkbox" id="hcA11yVoiceGuidance">
-                  <span class="hc-a11y-switch__content">
-                    <span class="hc-a11y-switch__label">{{ _('Voice guidance') }}</span>
-                    <span class="hc-a11y-switch__hint">{{ _('Allow short spoken confirmations for key actions (future)') }}</span>
-                  </span>
-                  <span class="hc-a11y-toggle" aria-hidden="true"></span>
-                </label>
-              </div>
-              <div class="hc-a11y-row">
                 <div class="hc-a11y-control">
                   <div class="hc-a11y-switch__content">
                     <label for="hcA11ySpeechRate" class="hc-a11y-switch__label">{{ _('Speech rate') }}</label>
@@ -1731,27 +1713,8 @@ href="{{ url_for('static', filename='css/components/hc-unified-maps.css') }}">
                   <span class="hc-a11y-toggle" aria-hidden="true"></span>
                 </label>
               </div>
-              <div class="hc-a11y-row">
-                <label class="hc-a11y-switch">
-                  <input type="checkbox" id="hcA11yAutoRead">
-                  <span class="hc-a11y-switch__content">
-                    <span class="hc-a11y-switch__label">{{ _('Auto-read on page load') }}</span>
-                    <span class="hc-a11y-switch__hint">{{ _('Start reading automatically when supported (future)') }}</span>
-                  </span>
-                  <span class="hc-a11y-toggle" aria-hidden="true"></span>
-                </label>
-              </div>
             </section>
 
-            <section class="hc-a11y-pane" id="hcA11yPaneMotor" data-a11y-pane="motor" role="tabpanel" aria-labelledby="hcA11yTabMotor" hidden>
-              <div class="hc-a11y-pane__head">
-                <h3 class="hc-a11y-pane__title">{{ _('Motor assistance') }}</h3>
-                <p class="hc-a11y-pane__subtitle">{{ _('Placeholder section for click targets, dwell, and keyboard assistance') }}</p>
-              </div>
-              <div class="hc-a11y-note">
-                {{ _('Coming soon: larger touch targets, click delay settings, and keyboard navigation helpers.') }}
-              </div>
-            </section>
 
             <section class="hc-a11y-pane" id="hcA11yPaneLang" data-a11y-pane="lang" role="tabpanel" aria-labelledby="hcA11yTabLang" hidden>
               <div class="hc-a11y-pane__head">
@@ -1804,15 +1767,6 @@ href="{{ url_for('static', filename='css/components/hc-unified-maps.css') }}">
               </div>
             </section>
 
-            <section class="hc-a11y-pane" id="hcA11yPaneMore" data-a11y-pane="more" role="tabpanel" aria-labelledby="hcA11yTabMore" hidden>
-              <div class="hc-a11y-pane__head">
-                <h3 class="hc-a11y-pane__title">{{ _('More options') }}</h3>
-                <p class="hc-a11y-pane__subtitle">{{ _('This section is ready for future accessibility modules') }}</p>
-              </div>
-              <div class="hc-a11y-note">
-                {{ _('You can add more grouped settings here later (audio, keyboard help, reading profiles, etc.).') }}
-              </div>
-            </section>
           </div>
           <hr class="hc-a11y-sep">
           <div class="hc-a11y-actions">
