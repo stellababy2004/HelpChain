@@ -2274,8 +2274,11 @@ def admin_request_unlock(req_id: int):
     if not admin_id:
         abort(403)
 
+    from ..admin_actor import resolve_session_admin_actor
+    from ..admin_policies import can_mutate_request
+
     req = db.session.get(Request, req_id)
-    if not req:
+    if not req or not can_mutate_request(resolve_session_admin_actor(), req):
         abort(404)
 
     old_owner = req.owner_id

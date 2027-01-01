@@ -457,3 +457,332 @@ def test_social_global_superadmin_can_access_both_organizations(app, session, sc
         and "urgence_sociale" in body
     )
     assert c.get("/requests/%s" % scenario["sb"]).status_code == 200
+
+
+# Additional P0 coverage: production-like fixture, existing policy unchanged.
+def _social_write_cases(session, scenario):
+    own = session.get(SocialRequest, scenario["sa"])
+    user = User(
+        username="p0-extra-assignee",
+        email="p0-extra-assignee@test.local",
+        password_hash="x",
+        role="requester",
+        structure_id=own.structure_id,
+        is_active=True,
+    )
+    session.add(user)
+    session.commit()
+    base = f"/requests/{own.id}"
+    return [
+        (f"{base}/assign", {"assigned_to_user_id": str(user.id)}),
+        (f"{base}/unassign", {}),
+        (f"{base}/status", {"status": "resolved"}),
+        (f"{base}/note", {"note": "p0 extra negative note"}),
+        ("/requests/new", {"structure_id": str(own.structure_id),
+                          "need_type": "autre", "description": "p0 extra negative create"}),
+    ]
+
+
+def _social_state(session, scenario):
+    session.expire_all()
+    own = session.get(SocialRequest, scenario["sa"])
+    other = session.get(SocialRequest, scenario["sb"])
+    return (own.status, own.assigned_to_user_id, other.status,
+            other.assigned_to_user_id, session.query(SocialRequest).count(),
+            session.query(SocialRequestEvent).count())
+
+
+@pytest.mark.parametrize("condition", ["pending_mfa", "expired_mfa", "readonly", "suspended",
+                                       "deactivated", "missing_tenant"])
+def test_p0_social_remaining_write_guards(app, session, scenario, condition):
+    from datetime import UTC, datetime, timedelta
+
+    cases = _social_write_cases(session, scenario)
+    admin = scenario["admin"]
+    c = app.test_client()
+    if condition == "pending_mfa":
+        login = password_login(c)
+        csrf = token(c.get(login.headers["Location"]))
+    else:
+        full_login(c, scenario["secret"])
+        csrf = token(c.get(f"/requests/{scenario['sa']}"))
+        if condition == "expired_mfa":
+            with c.session_transaction() as state:
+                state["mfa_ok_until"] = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
+        elif condition == "readonly":
+            admin.role = "readonly"
+        elif condition == "suspended":
+            session.get(Structure, admin.structure_id).status = "suspended"
+        elif condition == "deactivated":
+            admin.is_active = False
+        elif condition == "missing_tenant":
+            admin.structure_id = None
+        session.commit()
+
+    before = _social_state(session, scenario)
+    for path, data in cases:
+        r = c.post(path, data={**data, "csrf_token": csrf}, follow_redirects=False)
+        if condition in {"pending_mfa", "expired_mfa"}:
+            assert r.status_code in (302, 303) and "/admin/mfa/" in r.headers.get("Location", ""), (path, r.status_code)
+        elif condition in {"readonly", "missing_tenant"}:
+            assert r.status_code in (403, 404), (path, r.status_code)
+        else:
+            assert r.status_code in (302, 303, 400, 401, 403, 404), (path, r.status_code)
+        assert _social_state(session, scenario) == before, (condition, path)
+
+
+def test_p0_social_remaining_csrf_guards(app, session, scenario):
+    cases = _social_write_cases(session, scenario)
+    c = app.test_client()
+    full_login(c, scenario["secret"])
+    assert c.get(f"/requests/{scenario['sa']}").status_code == 200
+    before = _social_state(session, scenario)
+    for path, data in cases:
+        for csrf in ({}, {"csrf_token": "invalid-synthetic-csrf"}):
+            # Missing status CSRF already covered in the original suite.
+            if path.endswith("/status") and not csrf:
+                continue
+            r = c.post(path, data={**data, **csrf})
+            assert r.status_code == 400, (path, r.status_code)
+            assert _social_state(session, scenario) == before
+
+
+def test_p0_scoped_superadmin_social_foreign_writes(app, session, scenario):
+    admin = scenario["admin"]
+    admin.role = "superadmin"
+    session.commit()
+    cases = _social_write_cases(session, scenario)
+    c = app.test_client()
+    full_login(c, scenario["secret"])
+    own = c.get(f"/requests/{scenario['sa']}")
+    assert own.status_code == 200
+    csrf = token(own)
+    assert c.get(f"/requests/{scenario['sb']}").status_code == 404
+    before = _social_state(session, scenario)
+    for path, data in cases:
+        if path == "/requests/new":
+            data = {**data, "structure_id": str(session.get(SocialRequest, scenario["sb"]).structure_id)}
+        else:
+            path = path.replace(f"/{scenario['sa']}/", f"/{scenario['sb']}/")
+        r = c.post(path, data={**data, "csrf_token": csrf})
+        assert r.status_code == 404, (path, r.status_code)
+        assert _social_state(session, scenario) == before
+
+
+@pytest.mark.parametrize("action", ["assign", "unassign", "note", "archive", "delete",
+                                    "restore-deleted", "unlock"])
+def test_p0_scoped_superadmin_request_foreign_mutation(app, session, scenario, action):
+    from datetime import UTC, datetime
+    from backend.models import RequestActivity
+
+    scenario["admin"].role = "superadmin"
+    foreign = session.get(Request, scenario["rb"])
+    other = AdminUser(username="p0-foreign-owner", email="p0-foreign-owner@test.local",
+                      role="admin", structure_id=foreign.structure_id, is_active=True)
+    other.set_password(TEST_PASSWORD)
+    session.add(other)
+    session.flush()
+    if action in {"unassign", "unlock"}:
+        foreign.owner_id = other.id
+        foreign.owned_at = datetime.now(UTC)
+    if action in {"delete", "restore-deleted"}:
+        foreign.is_archived = True
+        foreign.archived_at = datetime.now(UTC)
+        if action == "restore-deleted":
+            foreign.deleted_at = datetime.now(UTC)
+    session.commit()
+    def state():
+        session.expire_all()
+        row = session.get(Request, scenario["rb"])
+        return (row.status, row.owner_id, row.owned_at, row.is_archived,
+                row.archived_at, row.deleted_at,
+                session.query(RequestActivity).filter_by(request_id=row.id).count())
+
+    before = state()
+    c = app.test_client()
+    full_login(c, scenario["secret"])
+    own = c.get(f"/admin/requests/{scenario['ra']}")
+    assert own.status_code == 200
+    csrf = token(own)
+    r = c.post(f"/admin/requests/{scenario['rb']}/{action}",
+               data={"csrf_token": csrf, "note": "p0 synthetic foreign note"})
+    assert state() == before, (action, r.status_code)
+    assert r.status_code in (403, 404), (action, r.status_code)
+
+    if action == "unlock":
+        # Keep the existing negative assertion and prove legitimate unlocks.
+        own_row = session.get(Request, scenario["ra"])
+        own_row.owner_id = scenario["admin"].id
+        own_row.owned_at = datetime.now(UTC)
+        session.commit()
+        own_events = session.query(RequestActivity).filter_by(
+            request_id=own_row.id, action="unlock"
+        ).count()
+        r = c.post(
+            f"/admin/requests/{scenario['ra']}/unlock",
+            data={"csrf_token": csrf},
+        )
+        assert r.status_code in (302, 303)
+        session.expire_all()
+        assert own_row.owner_id is None and own_row.owned_at is None
+        assert session.query(RequestActivity).filter_by(
+            request_id=own_row.id, action="unlock"
+        ).count() == own_events + 1
+        assert state() == before
+
+        secret = pyotp.random_base32()
+        global_admin = AdminUser(
+            username="p0-global-unlock",
+            email="p0-global-unlock@test.local",
+            role="superadmin",
+            structure_id=None,
+            is_active=True,
+            mfa_enabled=True,
+            totp_secret=secret,
+        )
+        global_admin.set_password(TEST_PASSWORD)
+        session.add(global_admin)
+        session.commit()
+        global_client = app.test_client()
+        full_login(global_client, secret, global_admin.username)
+        details = global_client.get(f"/admin/requests/{scenario['rb']}")
+        assert details.status_code == 200
+        events = session.query(RequestActivity).filter_by(
+            request_id=scenario["rb"], action="unlock"
+        ).count()
+        r = global_client.post(
+            f"/admin/requests/{scenario['rb']}/unlock",
+            data={"csrf_token": token(details)},
+        )
+        assert r.status_code in (302, 303)
+        session.expire_all()
+        unlocked = session.get(Request, scenario["rb"])
+        assert unlocked.owner_id is None and unlocked.owned_at is None
+        assert session.query(RequestActivity).filter_by(
+            request_id=unlocked.id, action="unlock"
+        ).count() == events + 1
+
+
+def test_p0_request_bulk_mixed_tenants(app, session, scenario):
+    from backend.models import RequestActivity
+
+    scenario["admin"].role = "superadmin"
+    session.commit()
+    c = app.test_client()
+    full_login(c, scenario["secret"])
+    csrf = token(c.get(f"/admin/requests/{scenario['ra']}"))
+    before = session.query(RequestActivity).filter_by(request_id=scenario["rb"]).count()
+    r = c.post("/admin/requests/bulk", data={
+        "csrf_token": csrf, "bulk_action": "set_status_in_progress",
+        "selected_ids": [str(scenario["ra"]), str(scenario["rb"])],
+    })
+    session.expire_all()
+    assert session.get(Request, scenario["rb"]).status == "open"
+    assert session.query(RequestActivity).filter_by(request_id=scenario["rb"]).count() == before
+    assert session.get(Request, scenario["ra"]).status == "in_progress", r.status_code
+
+
+def test_p0_jwt_invalid_claims_and_live_actor(app, session, scenario):
+    from datetime import UTC, datetime, timedelta
+    import jwt
+    from backend.helpchain_backend.src.jwt_utils import encode_access_token, decode_token
+
+    admin = scenario["admin"]
+    admin.role = "ops"
+    session.commit()
+    valid = encode_access_token(admin.id)
+    c = app.test_client()
+
+    def headers(token_value):
+        # The shared app context keeps g alive between simulated HTTP requests.
+        for key in ("api_claims", "api_user_id", "admin_actor", "api_role", "api_is_admin"):
+            g.pop(key, None)
+        return {"Authorization": f"Bearer {token_value}"}
+
+    # Prove this endpoint accepts a valid scoped ops token before rejecting variants.
+    response = c.get("/api/dashboard", headers=headers(valid))
+    assert response.status_code == 200, response.status_code
+    claims = decode_token(valid, "access")
+    variants = [
+        ({**claims, "exp": int((datetime.now(UTC) - timedelta(hours=1)).timestamp())}, app.config["SECRET_KEY"]),
+        ({**claims, "typ": "refresh"}, app.config["SECRET_KEY"]),
+        ({**claims, "aud": "synthetic-wrong-audience"}, app.config["SECRET_KEY"]),
+        ({**claims, "iss": "synthetic-wrong-issuer"}, app.config["SECRET_KEY"]),
+        (claims, secrets.token_hex(32)),
+    ]
+    for payload, key in variants:
+        invalid = jwt.encode(payload, key, algorithm=app.config["JWT_ALG"])
+        response = c.get("/api/dashboard", headers=headers(invalid))
+        assert response.status_code == 401, response.status_code
+    for role, active in [("readonly", True), ("ops", False)]:
+        admin.role = role
+        admin.is_active = active
+        session.commit()
+        response = c.get("/api/dashboard", headers=headers(valid))
+        assert response.status_code in (401, 403), response.status_code
+
+
+def test_p0_ops_social_remaining_foreign_writes(app, session, scenario):
+    admin = scenario["admin"]
+    admin.role = "ops"
+    session.commit()
+    cases = _social_write_cases(session, scenario)
+    c = app.test_client()
+    full_login(c, scenario["secret"])
+    csrf = token(c.get(f"/requests/{scenario['sa']}"))
+    assert c.get(f"/requests/{scenario['sb']}").status_code == 404
+    before = _social_state(session, scenario)
+    for path, data in cases:
+        # The original suite already checks ops foreign status.
+        if path.endswith("/status"):
+            continue
+        if path == "/requests/new":
+            data = {**data, "structure_id": str(session.get(SocialRequest, scenario["sb"]).structure_id)}
+        else:
+            path = path.replace(f"/{scenario['sa']}/", f"/{scenario['sb']}/")
+        r = c.post(path, data={**data, "csrf_token": csrf})
+        assert r.status_code == 404, (path, r.status_code)
+        assert _social_state(session, scenario) == before
+
+
+def test_p0_bearer_request_scope_and_refresh_revocation(app, session, scenario):
+    from backend.models import RequestLog
+
+    admin = scenario["admin"]
+    admin.role = "ops"
+    session.commit()
+    c = app.test_client()
+    login = c.post("/api/auth/login", json={"username": admin.username, "password": TEST_PASSWORD})
+    assert login.status_code == 200
+    issued = login.get_json()
+    access = issued["access_token"]
+    refresh = issued["refresh_token"]
+
+    def headers():
+        for key in ("api_claims", "api_user_id", "admin_actor", "api_role", "api_is_admin"):
+            g.pop(key, None)
+        return {"Authorization": f"Bearer {access}"}
+
+    # Positive bearer read isolates one tenant; positive mutation is not a CSRF rejection.
+    dashboard = c.get("/api/dashboard", headers=headers())
+    assert dashboard.status_code == 200
+    assert dashboard.get_json()["total_requests"] == 1
+    before = session.query(RequestLog).filter_by(request_id=scenario["rb"]).count()
+    own = c.post("/api/admin/change_status", headers=headers(),
+                 json={"request_id": scenario["ra"], "status": "in_progress"})
+    assert own.status_code == 200
+    foreign = c.post("/api/admin/change_status", headers=headers(),
+                     json={"request_id": scenario["rb"], "status": "in_progress"})
+    assert foreign.status_code == 404
+    session.expire_all()
+    assert session.get(Request, scenario["ra"]).status == "in_progress"
+    assert session.get(Request, scenario["rb"]).status == "open"
+    assert session.query(RequestLog).filter_by(request_id=scenario["rb"]).count() == before
+
+    rotated = c.post("/api/auth/refresh", json={"refresh_token": refresh})
+    assert rotated.status_code == 200
+    assert c.post("/api/auth/refresh", json={"refresh_token": refresh}).status_code == 401
+    fresh = rotated.get_json()["refresh_token"]
+    assert c.post("/api/auth/logout", json={"refresh_token": fresh}).status_code == 200
+    revoked = c.post("/api/auth/refresh", json={"refresh_token": fresh})
+    assert revoked.status_code == 401 and revoked.get_json() == {"error": "refresh_revoked"}
