@@ -20,10 +20,10 @@ def test_social_requests_pages(client, app, init_test_data, db_session):
     authenticated_admin_client = app.test_client()
     _real_admin_login(authenticated_admin_client, admin)
 
-    r = client.get("/requests/new")
+    r = authenticated_admin_client.get("/requests/new")
     assert r.status_code == 200
 
-    resp = client.post(
+    resp = authenticated_admin_client.post(
         "/requests/new",
         data={
             "structure_id": str(structure.id),
@@ -44,7 +44,7 @@ def test_social_requests_pages(client, app, init_test_data, db_session):
     detail_path = location
     if detail_path.startswith("http://") or detail_path.startswith("https://"):
         detail_path = "/" + detail_path.split("/", 3)[-1]
-    r3 = client.get(detail_path)
+    r3 = authenticated_admin_client.get(detail_path)
     assert r3.status_code == 200
 
     req_id = int(detail_path.rstrip("/").split("/")[-1])
@@ -60,12 +60,13 @@ def test_social_requests_pages(client, app, init_test_data, db_session):
             email="social.assign@test.local",
             password_hash="x",
             role="admin",
+            structure_id=structure.id,
             is_active=True,
         )
         db_session.add(user)
         db_session.commit()
 
-    assign_resp = client.post(
+    assign_resp = authenticated_admin_client.post(
         f"/requests/{req_id}/assign",
         data={"assigned_to_user_id": str(user.id)},
         follow_redirects=False,
@@ -82,7 +83,7 @@ def test_social_requests_pages(client, app, init_test_data, db_session):
     )
     assert len(assigned_events) == 1
 
-    unassign_resp = client.post(
+    unassign_resp = authenticated_admin_client.post(
         f"/requests/{req_id}/unassign",
         follow_redirects=False,
     )
@@ -97,7 +98,7 @@ def test_social_requests_pages(client, app, init_test_data, db_session):
     )
     assert len(unassigned_events) == 1
 
-    status_resp = client.post(
+    status_resp = authenticated_admin_client.post(
         f"/requests/{req_id}/status",
         data={"status": "in_progress"},
         follow_redirects=False,

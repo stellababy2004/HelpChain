@@ -2,11 +2,16 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from flask_babel import gettext as _
 from sqlalchemy import func
 
-from backend.helpchain_backend.src.routes.admin import operator_required
+from backend.helpchain_backend.src.admin_actor import resolve_session_admin_actor
+from backend.helpchain_backend.src.routes.admin import (
+    enforce_admin_mfa,
+    operator_required,
+    require_admin_session,
+)
 from backend.models import (
     AdminAuditEvent,
     AdminUser,
@@ -47,8 +52,54 @@ def _utcnow():
     return datetime.utcnow()
 
 
+@bp.before_request
+def _authorize_social_request():
+    response = require_admin_session()
+    if response is not None:
+        return response
+    response = enforce_admin_mfa()
+    if response is not None:
+        return response
+    actor = resolve_session_admin_actor()
+    if not actor.is_authenticated or actor.role not in {
+        "readonly", "ops", "admin", "superadmin"
+    }:
+        abort(403)
+    if not actor.is_platform_global and actor.tenant_scope_id is None:
+        abort(403)
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and actor.role not in {
+        "ops", "admin", "superadmin"
+    }:
+        abort(403)
+    g.social_actor = actor
+    return None
+
+
 def _structure_scope():
-    return _safe_int(request.args.get("structure_id"))
+    actor = g.social_actor
+    raw = request.args.get("structure_id")
+    selected = _safe_int(raw)
+    if raw and not selected:
+        abort(400)
+    if not actor.is_platform_global:
+        if selected and selected != actor.tenant_scope_id:
+            abort(404)
+        return actor.tenant_scope_id
+    return selected
+
+
+def _structures():
+    query = Structure.query
+    if not g.social_actor.is_platform_global:
+        query = query.filter(Structure.id == g.social_actor.tenant_scope_id)
+    return query.order_by(Structure.name.asc()).all()
+
+
+def _social_request(req_id):
+    query = SocialRequest.query
+    if not g.social_actor.is_platform_global:
+        query = query.filter(SocialRequest.structure_id == g.social_actor.tenant_scope_id)
+    return query.filter(SocialRequest.id == req_id).first_or_404()
 
 
 def compute_structure_health(structure_id: int | None) -> int:
@@ -157,7 +208,7 @@ def list_requests():
         q = q.filter(SocialRequest.structure_id == sid)
 
     items = q.order_by(SocialRequest.created_at.desc()).limit(200).all()
-    structures = Structure.query.order_by(Structure.name.asc()).all()
+    structures = _structures()
 
     return render_template(
         "requests/list.html",
@@ -171,7 +222,7 @@ def list_requests():
 @operator_required
 def dashboard():
     sid = _structure_scope()
-    structures = Structure.query.order_by(Structure.name.asc()).all()
+    structures = _structures()
 
     base = db.session.query(SocialRequest)
     if sid:
@@ -211,7 +262,7 @@ def dashboard():
 @operator_required
 def operations():
     sid = _structure_scope()
-    structures = Structure.query.order_by(Structure.name.asc()).all()
+    structures = _structures()
 
     active_q = SocialRequest.query.filter(
         SocialRequest.status.in_(["new", "in_progress"])
@@ -277,7 +328,7 @@ def operations():
 
 @bp.get("/new")
 def new_request():
-    structures = Structure.query.order_by(Structure.name.asc()).all()
+    structures = _structures()
     return render_template(
         "requests/new.html",
         need_types=NEED_TYPES,
@@ -292,6 +343,11 @@ def create_request():
     if not structure_id:
         flash(_("Structure is required."), "danger")
         return redirect(url_for("social_requests.new_request"))
+    if (
+        not g.social_actor.is_platform_global
+        and structure_id != g.social_actor.tenant_scope_id
+    ) or not db.session.get(Structure, structure_id):
+        abort(404)
 
     need_type = (request.form.get("need_type") or "").strip()
     urgency = (request.form.get("urgency") or "medium").strip()
@@ -342,10 +398,15 @@ def create_request():
 
 @bp.get("/<int:req_id>")
 def details(req_id: int):
-    sr = SocialRequest.query.get_or_404(req_id)
+    sr = _social_request(req_id)
     structure = Structure.query.get(sr.structure_id)
-    users = User.query.order_by(User.email.asc()).limit(300).all()
-    assignee = User.query.get(sr.assigned_to_user_id) if sr.assigned_to_user_id else None
+    users = (
+        User.query.filter(User.structure_id == sr.structure_id)
+        .order_by(User.email.asc()).limit(300).all()
+    )
+    assignee = User.query.filter_by(
+        id=sr.assigned_to_user_id, structure_id=sr.structure_id
+    ).first() if sr.assigned_to_user_id else None
     events = (
         SocialRequestEvent.query.filter(SocialRequestEvent.request_id == sr.id)
         .order_by(SocialRequestEvent.created_at.desc())
@@ -374,13 +435,13 @@ def details(req_id: int):
 
 @bp.post("/<int:req_id>/assign")
 def assign(req_id: int):
-    sr = SocialRequest.query.get_or_404(req_id)
+    sr = _social_request(req_id)
     user_id = _safe_int(request.form.get("assigned_to_user_id"))
     if not user_id:
         flash(_("User is required."), "danger")
         return redirect(url_for("social_requests.details", req_id=req_id))
 
-    u = User.query.get(user_id)
+    u = User.query.filter_by(id=user_id, structure_id=sr.structure_id).first()
     if not u:
         flash(_("Invalid user."), "danger")
         return redirect(url_for("social_requests.details", req_id=req_id))
@@ -411,7 +472,7 @@ def assign(req_id: int):
 
 @bp.post("/<int:req_id>/unassign")
 def unassign(req_id: int):
-    sr = SocialRequest.query.get_or_404(req_id)
+    sr = _social_request(req_id)
     old_assignee = str(sr.assigned_to_user_id) if sr.assigned_to_user_id else None
     sr.assigned_to_user_id = None
     sr.assigned_at = None
@@ -436,7 +497,7 @@ def unassign(req_id: int):
 
 @bp.post("/<int:req_id>/status")
 def set_status(req_id: int):
-    sr = SocialRequest.query.get_or_404(req_id)
+    sr = _social_request(req_id)
     new_status = (request.form.get("status") or "").strip()
 
     if new_status not in ALLOWED_STATUSES:
@@ -466,7 +527,7 @@ def set_status(req_id: int):
 
 @bp.post("/<int:req_id>/note")
 def add_note(req_id: int):
-    sr = SocialRequest.query.get_or_404(req_id)
+    sr = _social_request(req_id)
     note = (request.form.get("note") or "").strip()
     if len(note) < 3:
         flash(_("Note is too short."), "danger")

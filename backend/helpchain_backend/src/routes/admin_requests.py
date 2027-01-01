@@ -225,8 +225,11 @@ def update_status(req_id):
         if not getattr(current_user, "is_admin", False):
             return jsonify({"error": "Unauthorized"}), 403
 
+    from ..admin_actor import resolve_current_admin_actor
+    from ..admin_policies import can_mutate_request
+
     req = db.session.get(Request, req_id)
-    if not req:
+    if not req or not can_mutate_request(resolve_current_admin_actor(), req):
         return jsonify({"error": "Request not found"}), 404
     if not can_edit_request(req, current_user):
         role = getattr(
@@ -2271,8 +2274,11 @@ def admin_request_unlock(req_id: int):
     if not admin_id:
         abort(403)
 
+    from ..admin_actor import resolve_session_admin_actor
+    from ..admin_policies import can_mutate_request
+
     req = db.session.get(Request, req_id)
-    if not req:
+    if not req or not can_mutate_request(resolve_session_admin_actor(), req):
         abort(404)
 
     old_owner = req.owner_id

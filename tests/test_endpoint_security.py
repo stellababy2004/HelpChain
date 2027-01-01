@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 import pytest
 from werkzeug.security import generate_password_hash
 
@@ -197,7 +199,10 @@ def test_ops_routes_allow_global_admin(global_admin, path):
 def test_ops_routes_block_anonymous(client, path):
     resp = client.get(path, follow_redirects=False)
     assert resp.status_code == 303
-    assert "/admin/ops/login" in (resp.headers.get("Location") or "")
+    expected_login = (
+        "/admin/login" if path == "/requests/operations" else "/admin/ops/login"
+    )
+    assert urlsplit(resp.headers["Location"]).path == expected_login
 
 
 def test_structure_admin_structure_scoping(bound_superadmin, session):
